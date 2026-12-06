@@ -56,9 +56,21 @@ export function MySystems() {
     return;
   }
 
+  // a new selection starts with every available parameter checked
+  function changeSelection(newSelected: string[]) {
+    setSelected(newSelected);
+    setExcludedParams([]);
+  }
+
   const availableParams = nonNullParams(systems, selected);
-  const comparableParams = availableParams.filter(
+  const includedParams = availableParams.filter(
     (k) => !excludedParams.includes(k),
+  );
+  // never compare fewer than 3 parameters, e.g. after an import removes some
+  const comparableParams =
+    includedParams.length >= 3 ? includedParams : availableParams;
+  const sortedSystems = [...systems].sort(
+    (a, b) => b.timeUpdated - a.timeUpdated,
   );
 
   return (
@@ -67,22 +79,20 @@ export function MySystems() {
         systems={systems}
         setSystems={setSystems}
         selected={selected}
-        setSelected={setSelected}
+        setSelected={changeSelection}
       />
       <div className="flex-col">
-        {[...systems]
-          .sort((a, b) => b.timeUpdated - a.timeUpdated)
-          .map((v, index) => (
-            <SystemRow
-              key={v.id}
-              index={index}
-              system={v}
-              systems={systems}
-              setSystems={setSystems}
-              selected={selected}
-              setSelected={setSelected}
-            />
-          ))}
+        {sortedSystems.map((v, index) => (
+          <SystemRow
+            key={v.id}
+            index={index}
+            system={v}
+            systems={systems}
+            setSystems={setSystems}
+            selected={selected}
+            setSelected={changeSelection}
+          />
+        ))}
         <div className="text-xl p-4">Comparison</div>
         {selected.length <= 1 ? (
           <div>Select 2 and more systems to compare...</div>
@@ -99,7 +109,7 @@ export function MySystems() {
               </div>
               <div className="col-span-6">
                 <ComparisonGraph
-                  systems={systems.filter((s) => selected.includes(s.id))}
+                  systems={sortedSystems.filter((s) => selected.includes(s.id))}
                   model={Object.fromEntries(
                     Object.entries(SystemParamsModel).filter(([k, v]) =>
                       comparableParams.includes(k),
