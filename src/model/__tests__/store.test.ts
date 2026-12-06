@@ -1,10 +1,7 @@
-import { beforeEach, describe, expect, test } from "@jest/globals";
+import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { buildSystem, createSystem } from "../store";
 import { getModel, getSystemKinds } from "../system";
-
-function withoutTimestamp(system: object) {
-  return { ...system, timeUpdated: undefined };
-}
+import { unpackValues } from "../system-utils";
 
 describe("buildSystem", () => {
   beforeEach(() => localStorage.clear());
@@ -18,12 +15,37 @@ describe("buildSystem", () => {
     expect(system.candidates.fconverter?.length).toBeGreaterThan(0);
   });
 
-  test("matches createSystem for every system kind", () => {
+  test("applies values from a shared link", () => {
+    jest.spyOn(console, "log").mockImplementation(() => {});
+    const values = unpackValues(
+      JSON.stringify([
+        ["pump", "head", 80],
+        ["cable", "length", 120],
+      ]),
+    );
+    const defaults = buildSystem(getModel("pump-fc"));
+    const system = buildSystem(getModel("pump-fc"), values);
+
+    expect(system.input.pump.head).toBe(80);
+    expect(system.input.cable.length).toBe(120);
+    expect(system.input.pump.flow).toBe(defaults.input.pump.flow);
+    // calculated parameters follow the new values: shaft power ~ head
+    expect(system.input.pump.powerOnShaft).toBeCloseTo(
+      (defaults.input.pump.powerOnShaft * 80) / defaults.input.pump.head,
+    );
+  });
+});
+
+describe("createSystem", () => {
+  beforeEach(() => localStorage.clear());
+
+  test("builds and saves a draft for every system kind", () => {
     for (const { kind } of getSystemKinds()) {
-      const model = getModel(kind);
-      expect(withoutTimestamp(buildSystem(model))).toEqual(
-        withoutTimestamp(createSystem(model)),
-      );
+      const system = createSystem(getModel(kind));
+      expect(system.id).toBe(`draft_${kind}`);
+      expect(
+        JSON.parse(localStorage.getItem(`dc-v1.system.${system.id}`)!),
+      ).toEqual(JSON.parse(JSON.stringify(system)));
     }
     expect(localStorage.length).toBe(getSystemKinds().length);
   });

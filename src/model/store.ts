@@ -139,7 +139,8 @@ export function createSystem(
   return system;
 }
 
-// builds and sizes a new draft system without persisting it
+// builds and sizes a new draft system without persisting it;
+// only model.kind is used: the system is built from the base model of that kind
 export function buildSystem(
   model: SystemModel,
   override?: OverrideFunction,
