@@ -38,7 +38,6 @@ export default function System({
   showReport: boolean;
 }) {
   const [system, setSystem] = useState(undefined as SystemType | undefined);
-  const [name, setName] = useState(system?.name);
   const [copied, setCopied] = useState(false);
   const router = useRouter();
 
@@ -57,13 +56,16 @@ export default function System({
       throw new Error(`id is not found: ${id}`);
     }
 
+    // localStorage is only available in the browser, so the system is
+    // loaded after hydration rather than during the static prerender
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSystem(getSystem(id));
   }, [kind, router, searchParams]);
 
   useEffect(() => {
-    // system is never undefined at this point
-    saveSystem(updateSystem(system as SystemType));
-    setName(system?.name);
+    if (system != null) {
+      saveSystem(updateSystem(system));
+    }
   }, [system]);
 
   if (typeof system == "undefined") {
@@ -80,10 +82,9 @@ export default function System({
   function handleClick(system: SystemType) {
     const newName = prompt(
       "Enter system name:",
-      isDraft(system) ? `New ${getApplicationType(kind)} system` : name,
+      isDraft(system) ? `New ${getApplicationType(kind)} system` : system.name,
     );
     if (newName) {
-      setName(newName);
       if (isDraft(system)) {
         const newSystem = createNamedSystem(system.id, newName);
         setSystem(newSystem);
@@ -121,7 +122,7 @@ export default function System({
             className={(isDraft(system) ? "text-gray-500" : "") + "m-1"}
             data-testid="system-name"
           >
-            {name}
+            {system.name}
           </div>
           <div
             className="m-1 cursor-pointer"
