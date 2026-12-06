@@ -12,6 +12,24 @@ updates:
       npm-dependencies:
         patterns:
           - "*"
+    # Held back until the tools that depend on them support newer versions.
+    # Revisit when the reason no longer holds.
+    ignore:
+      # typescript-eslint (via eslint-config-next) does not support TS 7
+      - dependency-name: "typescript"
+        versions: [">=7.0.0"]
+      # eslint-plugin-react (via eslint-config-next) does not support ESLint 10
+      - dependency-name: "eslint"
+        versions: [">=10.0.0"]
+      # rehype-katex renders with katex ^0.16; the stylesheet must match
+      - dependency-name: "katex"
+        versions: [">=0.17.0"]
+      # match the Node 24 runtime used in CI
+      - dependency-name: "@types/node"
+        versions: [">=25.0.0"]
+      # 7.x and later target Vitest, not Jest
+      - dependency-name: "@testing-library/jest-dom"
+        versions: [">=7.0.0"]
     open-pull-requests-limit: 10
     commit-message:
       prefix: "chore"
