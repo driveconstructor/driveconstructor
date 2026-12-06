@@ -176,6 +176,26 @@ function findEMachineCandidates(
   return distinctEmBySecondaryParams(catalog);
 }
 
+// keeps a selected component only if it is still one of the candidates, so a
+// new upstream choice (for example another motor) clears choices that no
+// longer fit it
+function keepSelection(
+  components: ComponentsType,
+  name: keyof ComponentsType,
+  candidates: unknown[],
+): ComponentsType {
+  const selected = components[name];
+  if (selected == null) {
+    return components;
+  }
+  const json = JSON.stringify(selected);
+  if (candidates.some((c) => JSON.stringify(c) == json)) {
+    return components;
+  }
+  const { [name]: _, ...rest } = components;
+  return rest;
+}
+
 export function withCandidates(system: System): System {
   const applicationType: ApplicationType = getApplicationType(system.kind);
 
@@ -259,6 +279,7 @@ export function withCandidates(system: System): System {
       components = { ...components, cable: cable[0] };
     }
   }
+  components = keepSelection(components, "cable", cable);
   candidates = { ...candidates, cable };
 
   let fconverter: FConverterComponent[] = [];
@@ -282,6 +303,7 @@ export function withCandidates(system: System): System {
       components = { ...components, fconverter: fconverter[0] };
     }
   }
+  components = keepSelection(components, "fconverter", fconverter);
   candidates = { ...candidates, fconverter };
 
   if (
