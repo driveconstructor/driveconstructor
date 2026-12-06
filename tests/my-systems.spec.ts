@@ -1,5 +1,17 @@
 import { expect, test } from "@playwright/test";
+import fs from "fs";
 import path from "path";
+
+const fixture = path.join(__dirname, "test.my-systems.json");
+
+// an import file built from the fixture
+function importFile(content: unknown) {
+  return {
+    name: "import.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(content)),
+  };
+}
 
 test.beforeEach(async ({ browserName, page }) => {
   // for some reason dialogs are not working im chromium
@@ -104,4 +116,56 @@ test("Export and delete", async ({ page }) => {
   await expect(page.getByTestId("system[0].<name>")).toContainText(
     "Test pump system 1",
   );
+});
+
+test("Parameter selection keeps at least 3", async ({ page }) => {
+  await page.getByRole("link", { name: "My systems" }).click();
+  await page.getByTitle("Import").setInputFiles([fixture]);
+  await page.getByTestId("system[0].<duplicate>").click();
+  await page.getByTestId("system[0].<duplicate>").click();
+  await page.getByTestId("system[0].<select>").check();
+  await page.getByTestId("system[1].<select>").check();
+
+  const params = page
+    .locator("div.flow", { hasText: "Parameter selection" })
+    .getByRole("checkbox");
+  const total = await params.count();
+  for (let i = 0; i < total; i++) {
+    await params.nth(i).click();
+  }
+  await expect(params.and(page.locator(":checked"))).toHaveCount(3);
+
+  // a new selection starts with every parameter checked again
+  await page.getByTestId("system[2].<select>").check();
+  await expect(params.and(page.locator(":checked"))).toHaveCount(total);
+});
+
+test("Compare with a selected system without results", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const [system] = JSON.parse(fs.readFileSync(fixture, "utf8"));
+  await page.getByRole("link", { name: "My systems" }).click();
+  await page.getByTitle("Import").setInputFiles(
+    importFile([
+      { ...system, id: "a" },
+      { ...system, id: "b" },
+      { ...system, id: "c", params: null },
+    ]),
+  );
+
+  await page.locator("svg").filter({ hasText: "Select all" }).click();
+  await expect(page.locator("canvas")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("Import rejects an invalid file", async ({ page }) => {
+  const messages: string[] = [];
+  page.on("dialog", (dialog) => messages.push(dialog.message()));
+  await page.getByRole("link", { name: "My systems" }).click();
+  await page.getByTitle("Import").setInputFiles(importFile({ not: "a list" }));
+
+  await expect
+    .poll(() => messages)
+    .toContain("The file does not contain exported systems.");
+  await expect(page.getByTestId("system[0].<name>")).toHaveCount(0);
 });
