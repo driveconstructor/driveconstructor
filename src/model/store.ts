@@ -134,6 +134,17 @@ export function createSystem(
   model: SystemModel,
   override?: OverrideFunction,
 ): System {
+  const system = buildSystem(model, override);
+  saveSystem(system);
+  return system;
+}
+
+// builds and sizes a new draft system without persisting it;
+// only model.kind is used: the system is built from the base model of that kind
+export function buildSystem(
+  model: SystemModel,
+  override?: OverrideFunction,
+): System {
   const baseModel = getModel(model.kind);
   const kind = baseModel.kind;
   const input = updateSystemInput(
@@ -155,12 +166,10 @@ export function createSystem(
     customizeModel(baseModel, reconciled),
     reconciled.input,
   );
-  const system = withCandidates({
+  return withCandidates({
     ...reconciled,
     input: inputWithCalculatedParams,
   } as System);
-  saveSystem(system);
-  return system;
 }
 
 export function updateParam(
