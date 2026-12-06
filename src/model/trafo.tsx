@@ -130,8 +130,8 @@ export const TrafoElement: SystemElement<Trafo> = {
     },
     tappings: {
       label: "Tappings",
-      type: "text",
-      options: [0, 0.05, 0.025, -0.05, -0.025],
+      type: "number",
+      options: [0, 0.05, 0.025, -0.025, -0.05],
       optionLabels: ["0", "+5%", "+2.5%", "-2.5%", "-5%"],
       value: 0,
       advanced: true,
