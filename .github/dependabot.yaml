@@ -27,9 +27,6 @@ updates:
       # match the Node 24 runtime used in CI
       - dependency-name: "@types/node"
         versions: [">=25.0.0"]
-      # 7.x and later target Vitest, not Jest
-      - dependency-name: "@testing-library/jest-dom"
-        versions: [">=7.0.0"]
     open-pull-requests-limit: 10
     commit-message:
       prefix: "chore"
