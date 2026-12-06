@@ -452,21 +452,23 @@ function thdU(
   trafo: TrafoComponent,
   shortCircuitPower: number,
 ): number | null {
+  // THD(u) in % ≈ K / SCR, where K (per topology) already includes the
+  // conversion to %, and SCR = short-circuit power / converter power
   let scr = (shortCircuitPower * 1000) / fconverter.ratedPower;
   if (scr < 20) {
     scr = 20;
   }
 
   if (fconverter.type == "2Q-2L-VSC-6p") {
-    return (200 * 100) / scr;
+    return 200 / scr;
   }
 
   if (fconverter.type == "2Q-2L-VSC-12p" && trafo.typeIII == "3-winding") {
-    return (120 * 100) / scr;
+    return 120 / scr;
   }
 
   if (fconverter.type == "4Q-2L-VSC" && trafo.typeIII == "2-winding") {
-    return (150 * 100) / scr;
+    return 150 / scr;
   }
 
   return null;
