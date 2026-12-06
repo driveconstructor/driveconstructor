@@ -24,9 +24,9 @@ updates:
       # rehype-katex renders with katex ^0.16; the stylesheet must match
       - dependency-name: "katex"
         versions: [">=0.17.0"]
-      # match the Node 24 runtime used in CI
+      # match the Node 26 runtime used in CI
       - dependency-name: "@types/node"
-        versions: [">=25.0.0"]
+        versions: [">=27.0.0"]
     open-pull-requests-limit: 10
     commit-message:
       prefix: "chore"
