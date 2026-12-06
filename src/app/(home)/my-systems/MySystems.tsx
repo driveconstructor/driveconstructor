@@ -1,6 +1,11 @@
 "use client";
 
-import { duplicateSystem, getSystems, saveSystems } from "@/model/store";
+import {
+  duplicateSystem,
+  getSystems,
+  saveSystems,
+  updateSystem,
+} from "@/model/store";
 import { customizeModel, getModel, System } from "@/model/system";
 import {
   getSystemParamModel,
@@ -72,6 +77,11 @@ export function MySystems() {
   const sortedSystems = [...systems].sort(
     (a, b) => b.timeUpdated - a.timeUpdated,
   );
+  // systems without results can be selected (e.g. by "Select all", for export
+  // or delete) but can't be compared
+  const comparedSystems = sortedSystems.filter(
+    (s) => selected.includes(s.id) && s.params != null,
+  );
 
   return (
     <div>
@@ -94,7 +104,7 @@ export function MySystems() {
           />
         ))}
         <div className="text-xl p-4">Comparison</div>
-        {selected.length <= 1 ? (
+        {comparedSystems.length <= 1 ? (
           <div>Select 2 and more systems to compare...</div>
         ) : (
           <>
@@ -109,7 +119,7 @@ export function MySystems() {
               </div>
               <div className="col-span-6">
                 <ComparisonGraph
-                  systems={sortedSystems.filter((s) => selected.includes(s.id))}
+                  systems={comparedSystems}
                   model={Object.fromEntries(
                     Object.entries(SystemParamsModel).filter(([k, v]) =>
                       comparableParams.includes(k),
@@ -192,7 +202,7 @@ function SystemRow({
             onClick={() => {
               const newName = prompt("Enter system name:", system.name);
               if (newName) {
-                const newSystem = { ...system, name: newName };
+                const newSystem = updateSystem({ ...system, name: newName });
                 setSystems([
                   ...systems.filter((s) => s.id != newSystem.id),
                   newSystem,
@@ -314,11 +324,18 @@ function Toolbox({
             accept="application/json"
             data-testid="import"
             onChange={(e) => {
+              const input = e.target;
               const reader = new FileReader();
-              if (e.target.files != null) {
+              if (input.files != null && input.files.length > 0) {
                 reader.onload = () => {
+                  // allow importing the same file again
+                  input.value = "";
                   if (typeof reader.result == "string") {
-                    const imported = JSON.parse(reader.result) as System[];
+                    const imported = parseSystems(reader.result);
+                    if (imported == null) {
+                      alert("The file does not contain exported systems.");
+                      return;
+                    }
                     setSystems([
                       // keep non-matching systems
                       ...systems.filter(
@@ -328,7 +345,7 @@ function Toolbox({
                     ]);
                   }
                 };
-                reader.readAsText(e.target.files[0]);
+                reader.readAsText(input.files[0]);
               }
             }}
           ></input>
@@ -387,6 +404,35 @@ function SystemParams({
       })}
     </div>
   );
+}
+
+// returns null unless the text is a JSON array of systems of known kinds
+function parseSystems(text: string): System[] | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(parsed)) {
+    return null;
+  }
+  const valid = parsed.every((s) => {
+    if (
+      typeof s?.id != "string" ||
+      typeof s?.name != "string" ||
+      typeof s?.kind != "string"
+    ) {
+      return false;
+    }
+    try {
+      getModel(s.kind);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  return valid ? (parsed as System[]) : null;
 }
 
 function saveSelectedSystems(file: string, systems: System[]) {
