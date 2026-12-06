@@ -7,30 +7,27 @@ import path from "path";
 // (src/app/docs/layout.tsx). KaTeX changes its HTML and class names between
 // 0.x minor versions, so the two copies must be the same version.
 
-const nodeModules = path.join(process.cwd(), "node_modules");
-
 function version(packageDir: string): string {
   return JSON.parse(
     fs.readFileSync(path.join(packageDir, "package.json"), "utf8"),
   ).version;
 }
 
-// npm installs rehype-katex's own copy under it only when it differs from the
-// top-level one
-function rehypeKatexKatexDir(): string {
-  const nested = path.join(
-    nodeModules,
-    "rehype-katex",
-    "node_modules",
-    "katex",
+// resolve the way Node does, so the result follows wherever npm installed
+// each copy
+function katexDirFrom(fromDir: string): string {
+  return path.dirname(
+    require.resolve("katex/package.json", { paths: [fromDir] }),
   );
-  return fs.existsSync(nested) ? nested : path.join(nodeModules, "katex");
 }
+
+// rehype-katex exports only its entry point, which is at its package root
+const rehypeKatexDir = path.dirname(require.resolve("rehype-katex"));
 
 describe("katex", () => {
   test("stylesheet version matches the version rehype-katex renders with", () => {
-    expect(version(path.join(nodeModules, "katex"))).toBe(
-      version(rehypeKatexKatexDir()),
+    expect(version(katexDirFrom(__dirname))).toBe(
+      version(katexDirFrom(rehypeKatexDir)),
     );
   });
 });
