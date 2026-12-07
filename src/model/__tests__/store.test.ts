@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { buildSystem, createSystem } from "../store";
+import { withCandidates } from "../sizing";
+import { buildSystem, createSystem, getSystem, saveSystem } from "../store";
 import { getModel, getSystemKinds } from "../system";
 import { unpackValues } from "../system-utils";
 
@@ -48,5 +49,24 @@ describe("createSystem", () => {
       ).toEqual(JSON.parse(JSON.stringify(system)));
     }
     expect(localStorage.length).toBe(getSystemKinds().length);
+  });
+});
+
+describe("getSystem", () => {
+  beforeEach(() => localStorage.clear());
+
+  test("recalculates results saved with an older model", () => {
+    let system = { ...buildSystem(getModel("pump-fc")), id: "saved" };
+    for (const name of ["emachine", "fconverter"] as const) {
+      const components = {
+        ...system.components,
+        [name]: system.candidates[name]![0],
+      };
+      system = withCandidates({ ...system, components });
+    }
+    saveSystem({ ...system, params: { ...system.params!, price: 1 } });
+
+    expect(getSystem("saved").params!.price).toBe(system.params!.price);
+    expect(getSystem("saved").components).toEqual(system.components);
   });
 });
