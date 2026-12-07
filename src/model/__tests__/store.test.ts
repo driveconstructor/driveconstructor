@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { buildSystem, createSystem } from "../store";
+import { withCandidates } from "../sizing";
+import { buildSystem, createSystem, getSystem, saveSystem } from "../store";
 import { getModel, getSystemKinds } from "../system";
 import { unpackValues } from "../system-utils";
 
@@ -36,6 +37,27 @@ describe("buildSystem", () => {
   });
 });
 
+test("ignores shared-link values that are out of range or not numbers", () => {
+  jest.spyOn(console, "log").mockImplementation(() => {});
+  const defaults = buildSystem(getModel("pump-fc"));
+  const system = buildSystem(
+    getModel("pump-fc"),
+    unpackValues(
+      JSON.stringify([
+        ["grid", "voltage", 12000], // range 380..11000
+        ["pump", "ratedEfficiency", "abc"],
+        ["pump", "head", 80],
+      ]),
+    ),
+  );
+
+  expect(system.input.grid.voltage).toBe(defaults.input.grid.voltage);
+  expect(system.input.pump.ratedEfficiency).toBe(
+    defaults.input.pump.ratedEfficiency,
+  );
+  expect(system.input.pump.head).toBe(80);
+});
+
 describe("createSystem", () => {
   beforeEach(() => localStorage.clear());
 
@@ -48,5 +70,24 @@ describe("createSystem", () => {
       ).toEqual(JSON.parse(JSON.stringify(system)));
     }
     expect(localStorage.length).toBe(getSystemKinds().length);
+  });
+});
+
+describe("getSystem", () => {
+  beforeEach(() => localStorage.clear());
+
+  test("recalculates results saved with an older model", () => {
+    let system = { ...buildSystem(getModel("pump-fc")), id: "saved" };
+    for (const name of ["emachine", "fconverter"] as const) {
+      const components = {
+        ...system.components,
+        [name]: system.candidates[name]![0],
+      };
+      system = withCandidates({ ...system, components });
+    }
+    saveSystem({ ...system, params: { ...system.params!, price: 1 } });
+
+    expect(getSystem("saved").params!.price).toBe(system.params!.price);
+    expect(getSystem("saved").components).toEqual(system.components);
   });
 });

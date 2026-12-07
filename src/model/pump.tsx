@@ -67,7 +67,7 @@ export const PumpElement: SystemElement<Pump> = {
       label: "Rated efficiency, %",
       type: "number",
       range: {
-        min: 0,
+        min: 1,
         max: 100,
       },
       value: 81,

@@ -1,5 +1,11 @@
 import { withCandidates } from "./sizing";
-import { customizeModel, getModel, System, SystemModel } from "./system";
+import {
+  customizeModel,
+  getModel,
+  System,
+  SystemModel,
+  SystemParam,
+} from "./system";
 
 const prefix = "dc-v1.system.";
 const draft_prefix = "draft_";
@@ -10,7 +16,17 @@ export function getSystem(id: string): System {
     throw new Error("System is not found: " + id);
   }
 
-  return JSON.parse(json);
+  return recalculate(JSON.parse(json));
+}
+
+// sizes a saved system again with the current model, so its results follow
+// model fixes; the chosen components and the saved time are kept
+function recalculate(system: System): System {
+  try {
+    return { ...withCandidates(system), timeUpdated: system.timeUpdated };
+  } catch {
+    return system;
+  }
 }
 
 export function updateSystem(system: System): System {
@@ -57,17 +73,31 @@ export function updateSystemInput(
 
 export type OverrideFunction = (e: string, p: string, v: any) => any;
 
+// values from a shared link are not checked by the input fields: keep the
+// default for calculated parameters and for numbers that are out of range
+function isValid(param: SystemParam, value: unknown): boolean {
+  if (typeof param.value == "function") {
+    return value === param.value;
+  }
+  if (param.type != "number" || param.options != null) {
+    return true;
+  }
+  if (typeof value != "number" || !Number.isFinite(value)) {
+    return value === param.value;
+  }
+  const range = param.range;
+  return range == null || (value >= range.min && value <= range.max);
+}
+
 function initSystemInput(model: SystemModel, override?: OverrideFunction) {
   // initialize with default values
   return Object.entries(model.input).reduce((a, [e, p]) => {
     return {
       ...a,
       [e]: Object.entries(p.params).reduce((b, [k, v]) => {
-        return {
-          ...b,
-          [k]:
-            typeof override == "undefined" ? v.value : override(e, k, v.value),
-        };
+        const value =
+          typeof override == "undefined" ? v.value : override(e, k, v.value);
+        return { ...b, [k]: isValid(v, value) ? value : v.value };
       }, {}),
     };
   }, {});
