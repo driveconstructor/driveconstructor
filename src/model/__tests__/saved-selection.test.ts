@@ -1,7 +1,9 @@
-import { expect, test } from "@jest/globals";
+import { beforeEach, expect, test } from "@jest/globals";
 import { withCandidates } from "../sizing";
-import { buildSystem } from "../store";
+import { buildSystem, getSystem, saveSystem } from "../store";
 import { getModel } from "../system";
+
+beforeEach(() => localStorage.clear());
 
 test("a saved system keeps its choices after a model change", () => {
   // choose the first candidate of each component, as a user would
@@ -16,15 +18,16 @@ test("a saved system keeps its choices after a model change", () => {
   const current = system.components as any;
 
   // the same system as saved by an older model version
-  const saved = {
+  saveSystem({
     ...system,
+    id: "saved",
     components: {
       emachine: { ...current.emachine, price: 1 },
       cable: { ...current.cable, voltageDrop: 99 },
       fconverter: { ...current.fconverter, footprint: 99 },
     },
-  };
-  const reopened = withCandidates(saved);
+  });
+  const reopened = getSystem("saved");
 
   expect(reopened.components).toEqual(current);
   expect(reopened.params).toEqual(system.params);
