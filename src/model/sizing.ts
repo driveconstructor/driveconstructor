@@ -301,7 +301,13 @@ export function withCandidates(system: System): System {
         system.input.trafo,
         components.emachine,
       ).slice(0, 1);
+    }
+    if (trafo.length > 0) {
       components = { ...components, trafo: trafo[0] };
+    } else {
+      // no transformer fits: the system stays incomplete instead of failing
+      const { trafo: _, ...rest } = components;
+      components = rest;
     }
 
     candidates = { ...candidates, trafo };
