@@ -48,8 +48,32 @@ jobs:
         env:
           FEEDBACK_FORM_URL: ${{ vars.FEEDBACK_FORM_URL }}
 
-      - name: Install playwright dependencies
-        run: npx playwright install --with-deps
+      # The tests use Chromium and Firefox only (playwright.config.ts). WebKit
+      # alone needs most of the system packages, whose download from the
+      # Ubuntu mirror sometimes takes over 10 minutes. Browsers are cached
+      # per Playwright version; system packages are installed every run.
+      - name: Get Playwright version
+        id: playwright
+        run:
+          echo "version=$(node -p
+          "require('@playwright/test/package.json').version")" >>
+          "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key:
+            ${{ runner.os }}-playwright-${{ steps.playwright.outputs.version }}
+
+      - name: Install playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium firefox
+
+      - name: Install playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium firefox
 
       - name: Run playwright
         run: npm run test:e2e
