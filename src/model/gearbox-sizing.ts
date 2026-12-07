@@ -125,14 +125,10 @@ function findStage(
 ): GearboxStageComponent | undefined {
   return torqueCatalog
     .filter((torque) => {
+      // a stage must be within both its ratio range and its limit for the
+      // required torque (Nm): worm 10 kNm, bevel 100 kNm
       if (type == "worm") {
-        if (torque <= 10000) {
-          return true;
-        }
-
-        if (gearRatio >= 10 && gearRatio <= 40) {
-          return true;
-        }
+        return inputTorque <= 10000 && gearRatio >= 10 && gearRatio <= 40;
       }
 
       if (type == "helical" && gearRatio >= 3 && gearRatio <= 8) {
@@ -144,13 +140,7 @@ function findStage(
       }
 
       if (type == "bevel") {
-        if (torque <= 100000) {
-          return true;
-        }
-
-        if (gearRatio >= 2 && gearRatio <= 3) {
-          return true;
-        }
+        return inputTorque <= 100000 && gearRatio >= 2 && gearRatio <= 3;
       }
 
       return false;
