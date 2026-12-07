@@ -74,7 +74,8 @@ export function updateSystemInput(
 export type OverrideFunction = (e: string, p: string, v: any) => any;
 
 // values from a shared link are not checked by the input fields: keep the
-// default for calculated parameters and for numbers that are out of range
+// default for calculated parameters and for values that are not numbers;
+// ranges are checked later, against the customized model (see withinRanges)
 function isValid(param: SystemParam, value: unknown): boolean {
   if (typeof param.value == "function") {
     return value === param.value;
@@ -82,11 +83,34 @@ function isValid(param: SystemParam, value: unknown): boolean {
   if (param.type != "number" || param.options != null) {
     return true;
   }
-  if (typeof value != "number" || !Number.isFinite(value)) {
-    return value === param.value;
-  }
-  const range = param.range;
-  return range == null || (value >= range.min && value <= range.max);
+  return (
+    (typeof value == "number" && Number.isFinite(value)) ||
+    value === param.value
+  );
+}
+
+// replaces numbers that are out of range with the default; ranges can depend
+// on other inputs (a worm stage allows other ratios than a helical one), so
+// this uses the model customized for the system
+function withinRanges(model: SystemModel, input: any): any {
+  return Object.fromEntries(
+    Object.entries(input).map(([e, values]: [string, any]) => [
+      e,
+      Object.fromEntries(
+        Object.entries(values).map(([k, value]) => {
+          const param = model.input[e]?.params[k];
+          const range = param?.range;
+          const outOfRange =
+            param?.type == "number" &&
+            param.options == null &&
+            range != null &&
+            typeof value == "number" &&
+            (value < range.min || value > range.max);
+          return [k, outOfRange ? param.value : value];
+        }),
+      ),
+    ]),
+  );
 }
 
 function initSystemInput(model: SystemModel, override?: OverrideFunction) {
@@ -192,9 +216,10 @@ export function buildSystem(
   } as System;
   const updated = baseModel.update?.(result) ?? result;
   const reconciled = reconcileCustomizedOptions(baseModel, updated);
+  const customizedModel = customizeModel(baseModel, reconciled);
   const inputWithCalculatedParams = updateSystemInput(
-    customizeModel(baseModel, reconciled),
-    reconciled.input,
+    customizedModel,
+    withinRanges(customizedModel, reconciled.input),
   );
   return withCandidates({
     ...reconciled,
