@@ -58,6 +58,23 @@ test("ignores shared-link values that are out of range or not numbers", () => {
   expect(system.input.pump.head).toBe(80);
 });
 
+test("checks a shared gear ratio against the range of its stage type", () => {
+  jest.spyOn(console, "log").mockImplementation(() => {});
+  const link = (ratio: number) =>
+    buildSystem(
+      getModel("conveyor-gb-fc"),
+      unpackValues(
+        JSON.stringify([
+          ["gearbox", "stage1Type", "worm"],
+          ["gearbox", "stage1Ratio", ratio],
+        ]),
+      ),
+    ).input.gearbox;
+
+  expect(link(20).stage1Ratio).toBe(20); // worm: 10..40
+  expect(link(50).stage1Ratio).toBe(10); // out of range: worm default
+});
+
 describe("createSystem", () => {
   beforeEach(() => localStorage.clear());
 
