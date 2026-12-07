@@ -44,16 +44,12 @@ export function findCableComponent(
             const isDfim = emachine.type == "DFIM";
             const installedLength =
               cable.length * (isDfim ? DFIM_CABLE_QUANTITY_FACTOR : 1);
+            // each of the parallel runs carries an equal share of the current
+            const currentPerRun = emachine.workingCurrent / numberOfRuns;
             const voltageDrop = Math.sqrt(
-              Math.pow(
-                emachine.workingCurrent * resistancePerMeter * cable.length,
-                2,
-              ) +
+              Math.pow(currentPerRun * resistancePerMeter * cable.length, 2) +
                 Math.pow(
-                  (emachine.workingCurrent *
-                    reactancePerHz *
-                    cable.length *
-                    50) /*Gz*/ /
+                  (currentPerRun * reactancePerHz * cable.length * 50) /*Gz*/ /
                     1000,
                   2,
                 ),
