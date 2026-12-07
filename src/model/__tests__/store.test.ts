@@ -36,6 +36,27 @@ describe("buildSystem", () => {
   });
 });
 
+test("ignores shared-link values that are out of range or not numbers", () => {
+  jest.spyOn(console, "log").mockImplementation(() => {});
+  const defaults = buildSystem(getModel("pump-fc"));
+  const system = buildSystem(
+    getModel("pump-fc"),
+    unpackValues(
+      JSON.stringify([
+        ["grid", "voltage", 12000], // range 380..11000
+        ["pump", "ratedEfficiency", "abc"],
+        ["pump", "head", 80],
+      ]),
+    ),
+  );
+
+  expect(system.input.grid.voltage).toBe(defaults.input.grid.voltage);
+  expect(system.input.pump.ratedEfficiency).toBe(
+    defaults.input.pump.ratedEfficiency,
+  );
+  expect(system.input.pump.head).toBe(80);
+});
+
 describe("createSystem", () => {
   beforeEach(() => localStorage.clear());
 
