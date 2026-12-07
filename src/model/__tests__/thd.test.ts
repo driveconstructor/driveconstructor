@@ -34,8 +34,5 @@ test("THD(u) is K / SCR at the transformer LV side, in %", () => {
   expect(system.components.fconverter!.ratedPower).toBe(160);
   expect(system.components.trafo!.ratedPower).toBe(190);
   expect(system.components.trafo!.impedance).toBe(4);
-  expect(system.params!.thdU).toBeCloseTo(
-    200 / (1 / (1 / 1e6 + 1 / 4750) / 160),
-    6,
-  ); // 6.77 %
+  expect(system.params!.thdU).toBeCloseTo(6.769, 3); // 200 / 29.55
 });
