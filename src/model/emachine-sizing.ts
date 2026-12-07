@@ -257,7 +257,9 @@ function getCosFi(typeSpeedTorque: TypeSpeedTorque, k: number): number {
   if (typeSpeedTorque.type == "SCIM" || typeSpeedTorque.type == "SyRM") {
     const coeff = 0.09 * Math.pow(typeSpeedTorque.ratedSpeed, 0.28);
     const inpower = 114 * Math.pow(typeSpeedTorque.ratedSpeed, -1.19);
-    return coeff * Math.pow(typeSpeedTorque.ratedPower, inpower) * (k ? k : 1);
+    const cosFi = coeff * Math.pow(typeSpeedTorque.ratedPower, inpower);
+    // the fit exceeds 1 for large low-speed machines; a power factor cannot
+    return Math.min(cosFi, 1) * (k ? k : 1);
   } else if (typeSpeedTorque.type == "PMSM") {
     return 0.95;
   } else if (typeSpeedTorque.type == "DFIM") {
