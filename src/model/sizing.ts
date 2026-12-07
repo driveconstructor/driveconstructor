@@ -179,18 +179,21 @@ function findEMachineCandidates(
 // keeps a selected component only if it is still one of the candidates, so a
 // new upstream choice (for example another motor) clears choices that no
 // longer fit it
+// keeps a chosen component if the same product (designation) is still a
+// candidate, with its recalculated values: a saved system reopened after a
+// model change keeps the user's choices
 function keepSelection(
   components: ComponentsType,
   name: keyof ComponentsType,
-  candidates: unknown[],
+  candidates: { designation: string }[],
 ): ComponentsType {
-  const selected = components[name];
+  const selected = components[name] as { designation: string } | undefined;
   if (selected == null) {
     return components;
   }
-  const json = JSON.stringify(selected);
-  if (candidates.some((c) => JSON.stringify(c) == json)) {
-    return components;
+  const same = candidates.find((c) => c.designation == selected.designation);
+  if (same) {
+    return { ...components, [name]: same };
   }
   const { [name]: _, ...rest } = components;
   return rest;
@@ -270,6 +273,7 @@ export function withCandidates(system: System): System {
   if (emachine.length == 1) {
     components = { ...components, emachine: emachine[0] };
   }
+  components = keepSelection(components, "emachine", emachine);
   candidates = { ...candidates, emachine };
 
   let cable: CableComponent[] = [];
