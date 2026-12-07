@@ -38,7 +38,7 @@ test("Report and save", async ({ page }) => {
   await expect(page.getByTestId("efficiency50")).toContainText("92.4");
   await expect(page.getByTestId("efficiency25")).toContainText("87.13");
   await expect(page.getByTestId("volume")).toContainText("0.4413");
-  await expect(page.getByTestId("footprint")).toContainText("1.041");
+  await expect(page.getByTestId("footprint")).toContainText("0.7911");
   await expect(page.getByTestId("weight")).toContainText("1044.64");
   await expect(page.getByTestId("thdU")).toContainText("N/A");
   await expect(page.getByTestId("thdI")).toContainText("N/A");

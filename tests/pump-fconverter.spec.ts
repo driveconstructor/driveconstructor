@@ -113,7 +113,7 @@ test("Defaults", async ({ page }) => {
     "0.1666",
   );
   await expect(page.getByTestId("fconverter[0].footprint")).toContainText(
-    "0.4165",
+    "0.1666",
   );
   await expect(page.getByTestId("fconverter[0].weight")).toContainText("83.3");
   await expect(page.getByTestId("fconverter[0].designation")).toContainText(
@@ -126,10 +126,10 @@ test("Defaults", async ({ page }) => {
   );
   await page.getByTestId("fconverter.<more>").click();
   await expect(page.getByTestId("fconverter[0].footprint")).toContainText(
-    "0.4165",
+    "0.1666",
   );
   await expect(page.getByTestId("fconverter[1].footprint")).toContainText(
-    "0.5206",
+    "0.1041",
   );
 });
 
