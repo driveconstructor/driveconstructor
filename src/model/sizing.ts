@@ -260,13 +260,18 @@ export function withCandidates(system: System): System {
     }
   }
 
-  const emachine = findEMachineCandidates(
-    system.input.emachine,
-    system.input.grid,
-    mechanism,
-    trafoRatio,
-    system,
-  );
+  // without a gearbox the machine would be sized for the wrong speed and
+  // torque, so a geared system with no gearbox candidate stops here
+  const noGearbox = candidates.gearbox?.length === 0;
+  const emachine = noGearbox
+    ? []
+    : findEMachineCandidates(
+        system.input.emachine,
+        system.input.grid,
+        mechanism,
+        trafoRatio,
+        system,
+      );
   if (emachine.length == 1) {
     components = { ...components, emachine: emachine[0] };
   }
