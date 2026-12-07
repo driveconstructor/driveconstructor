@@ -48,8 +48,11 @@ export function systemGraphData(system: System): GraphData {
 function pumpGraphData(system: PumpFc | PumpGbFc | PumpFcTr | PumpGbFcTr) {
   const pump = system.input.pump;
 
-  const numberOfPoints = Math.round(
-    (1 - pump.minimalSpeed / pump.ratedSpeed) * 15,
+  // at least one interval, so a minimal speed equal to the rated speed does
+  // not divide by zero
+  const numberOfPoints = Math.max(
+    1,
+    Math.round((1 - pump.minimalSpeed / pump.ratedSpeed) * 15),
   );
   const maximumSpeed = pump.ratedSpeed;
 
