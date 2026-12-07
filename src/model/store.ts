@@ -20,12 +20,37 @@ export function getSystem(id: string): System {
 }
 
 // sizes a saved system again with the current model, so its results follow
-// model fixes; the chosen components and the saved time are kept
-function recalculate(system: System): System {
+// model fixes. The chosen components are picked again in order by
+// designation (the same product, with recalculated values); a choice that is
+// no longer a candidate ends the selection there. The saved time is kept.
+function recalculate(saved: System): System {
   try {
-    return { ...withCandidates(system), timeUpdated: system.timeUpdated };
+    let system = withCandidates({ ...saved, components: {} });
+    for (const name of [
+      "gearbox",
+      "emachine",
+      "cable",
+      "fconverter",
+      "trafo",
+    ]) {
+      const chosen = (saved.components as any)[name];
+      if (chosen == null || (system.components as any)[name] != null) {
+        continue; // not chosen, or the only candidate
+      }
+      const same = ((system.candidates as any)[name] ?? []).find(
+        (c: { designation: string }) => c.designation == chosen.designation,
+      );
+      if (same == null) {
+        break;
+      }
+      system = withCandidates({
+        ...system,
+        components: { ...system.components, [name]: same },
+      });
+    }
+    return { ...system, timeUpdated: saved.timeUpdated };
   } catch {
-    return system;
+    return saved;
   }
 }
 
