@@ -16,7 +16,17 @@ export function getSystem(id: string): System {
     throw new Error("System is not found: " + id);
   }
 
-  return JSON.parse(json);
+  return recalculate(JSON.parse(json));
+}
+
+// sizes a saved system again with the current model, so its results follow
+// model fixes; the chosen components and the saved time are kept
+function recalculate(system: System): System {
+  try {
+    return { ...withCandidates(system), timeUpdated: system.timeUpdated };
+  } catch {
+    return system;
+  }
 }
 
 export function updateSystem(system: System): System {
