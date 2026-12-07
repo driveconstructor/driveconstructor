@@ -27,6 +27,7 @@ import { System } from "./system";
 import { SystemParamsType } from "./system-params";
 import { TrafoComponent, TrafoComponentModel } from "./trafo-component";
 import { findTrafoCandidates } from "./trafo-sizing";
+import { getShortCircuitImpedance } from "./trafo-utils";
 import { haveSameContent } from "./utils";
 import { findVoltageY } from "./voltage";
 import { Winch } from "./winch";
@@ -452,9 +453,16 @@ function thdU(
   trafo: TrafoComponent,
   shortCircuitPower: number,
 ): number | null {
-  // THD(u) in % ≈ K / SCR, where K (per topology) already includes the
-  // conversion to %, and SCR = short-circuit power / converter power
-  let scr = (shortCircuitPower * 1000) / fconverter.ratedPower;
+  // THD(u) in % ≈ K / SCR at the converter's supply terminals (transformer LV
+  // side). SCR = short-circuit power there / converter power; the grid and
+  // the transformer impedance in series limit the short-circuit power.
+  const gridSsc = shortCircuitPower * 1000; // kVA
+  // systems saved before the impedance was added do not have it
+  const impedance =
+    trafo.impedance ?? getShortCircuitImpedance(trafo.ratedPower);
+  const trafoSsc = trafo.ratedPower / (impedance / 100); // kVA
+  const lvSsc = 1 / (1 / gridSsc + 1 / trafoSsc);
+  let scr = lvSsc / fconverter.ratedPower;
   if (scr < 20) {
     scr = 20;
   }

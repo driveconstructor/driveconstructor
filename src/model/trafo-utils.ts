@@ -62,6 +62,18 @@ export function getWeight(
   );
 }
 
+// short-circuit impedance in %, minimum values for transformers with two
+// separate windings by rated power in kVA (IEC 60076-5, Table 1)
+export function getShortCircuitImpedance(ratedPower: number): number {
+  if (ratedPower <= 630) return 4;
+  if (ratedPower <= 1250) return 5;
+  if (ratedPower <= 2500) return 6;
+  if (ratedPower <= 6300) return 7;
+  if (ratedPower <= 25000) return 8;
+  if (ratedPower <= 40000) return 10;
+  return 11;
+}
+
 export function getRatedCoolantTemperature(cooling: FcCoolingType) {
   switch (cooling) {
     case "air":

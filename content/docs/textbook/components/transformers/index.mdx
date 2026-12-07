@@ -34,6 +34,17 @@ on the R10 series: 10, 12.5, 16, 20, 25, 31.5, 40, 50, 63, 80, 100, and
 multiples of 10n. For example, the preferred transformer sizes from 500 kVA to
 4000 kVA are: 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000.
 
+### Short-circuit impedance
+
+The short-circuit impedance $$u_k$$ limits the short-circuit power on the LV
+side and therefore the voltage distortion caused by the FC (see _Influence on
+the grid_). DriveConstructor uses the minimum values of IEC 60076-5 for
+transformers with two separate windings:
+
+| Rated power, kVA | ≤ 630 | 631–1250 | 1251–2500 | 2501–6300 | 6301–25000 | 25001–40000 | > 40000 |
+| ---------------- | ----- | -------- | --------- | --------- | ---------- | ----------- | ------- |
+| $$u_k$$, %       | 4.0   | 5.0      | 6.0       | 7.0       | 8.0        | 10.0        | 11.0    |
+
 ### Voltages at higher voltage (HV) side and lower voltage (LV) side
 
 ABB claims that the VSD supply transformer is usually fed by a medium voltage

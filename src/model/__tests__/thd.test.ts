@@ -5,7 +5,7 @@ import { getModel } from "../system";
 import { unpackValues } from "../system-utils";
 
 // exercise SYS-3: 6-pulse converter on a 1000 MVA, 6 kV grid
-test("THD(u) is K / SCR in %", () => {
+test("THD(u) is K / SCR at the transformer LV side, in %", () => {
   jest.spyOn(console, "log").mockImplementation(() => {});
   let system = buildSystem(
     getModel("pump-fc-tr"),
@@ -29,7 +29,13 @@ test("THD(u) is K / SCR in %", () => {
     });
   }
 
-  // SCR = 1,000,000 kVA / 160 kW = 6250
+  // 190 kVA transformer, 4 % impedance: 190 / 0.04 = 4750 kVA, in series with
+  // the 1,000,000 kVA grid gives 4727.5 kVA; SCR = 4727.5 / 160 = 29.5
   expect(system.components.fconverter!.ratedPower).toBe(160);
-  expect(system.params!.thdU).toBeCloseTo(0.032, 4); // 200 / 6250, in %
+  expect(system.components.trafo!.ratedPower).toBe(190);
+  expect(system.components.trafo!.impedance).toBe(4);
+  expect(system.params!.thdU).toBeCloseTo(
+    200 / (1 / (1 / 1e6 + 1 / 4750) / 160),
+    6,
+  ); // 6.77 %
 });

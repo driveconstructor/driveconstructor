@@ -12,6 +12,7 @@ import { TrafoComponent } from "./trafo-component";
 import {
   getDesignation,
   getRatedCoolantTemperature,
+  getShortCircuitImpedance,
   getWeight,
 } from "./trafo-utils";
 import { splitRange } from "./utils";
@@ -99,6 +100,7 @@ export function findTrafoCandidates(
                           ratedPower,
                         );
                         const footprint = height * width;
+                        const impedance = getShortCircuitImpedance(ratedPower);
 
                         return {
                           designation,
@@ -121,6 +123,7 @@ export function findTrafoCandidates(
                           protection,
                           footprint,
                           volume,
+                          impedance,
                         };
                       }),
                   ),
