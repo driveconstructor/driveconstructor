@@ -1,17 +1,21 @@
-import { expect, jest, test } from "@jest/globals";
+import { expect, test } from "@jest/globals";
+import { withCandidates } from "../sizing";
 import { buildSystem } from "../store";
-import { getModel } from "../system";
-import { unpackValues } from "../system-utils";
+import { getModel, System } from "../system";
 
 test("a system with no fitting transformer is incomplete, not an error", () => {
-  jest.spyOn(console, "log").mockImplementation(() => {});
-  // 12 kV is above the transformer range (shared links are not range-checked)
-  const system = buildSystem(
-    getModel("wind-gb-fc-tr"),
-    unpackValues(JSON.stringify([["grid", "voltage", 12000]])),
-  );
+  const system = buildSystem(getModel("wind-gb-fc-tr"));
+  // 12 kV is above every transformer's HV range (the inputs allow 11 kV)
+  const sized = withCandidates({
+    ...system,
+    input: {
+      ...system.input,
+      trafo: { ...system.input.trafo, sideVoltageHV: 12000 },
+    },
+    components: {},
+  } as System);
 
-  expect(system.candidates.trafo).toEqual([]);
-  expect(system.components.trafo).toBeUndefined();
-  expect(system.params).toBeNull();
+  expect(sized.candidates.trafo).toEqual([]);
+  expect(sized.components.trafo).toBeUndefined();
+  expect(sized.params).toBeNull();
 });
