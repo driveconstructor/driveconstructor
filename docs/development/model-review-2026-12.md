@@ -13,6 +13,7 @@ exercise and no textbook text have been merged; everything else waits for you.
 | [#118](https://github.com/driveconstructor/driveconstructor/pull/118) | Footprint = floor area (width × depth) for converters, transformers and gearboxes                           | footprint numbers of all exercises; cheapest designs unchanged                        | 3              |
 | [#122](https://github.com/driveconstructor/driveconstructor/pull/122) | Cable efficiency relative to the power the cable carries, not the motor's rated power                       | system efficiency of all exercises (−0.02 to −1.2 points); cheapest designs unchanged | 2              |
 | [#125](https://github.com/driveconstructor/driveconstructor/pull/125) | Low-speed derating only for self-ventilated (IC411) motors in conveyors and winches, as for pumps           | SYS-2 (IC416), C-1 and EM-6 (water-cooled)                                            | 3              |
+| [#126](https://github.com/driveconstructor/driveconstructor/pull/126) | Duty and torque derating size the motor of winches, conveyors and wind turbines, as for pumps               | C-1, C-2, EM-10                                                                       | 4              |
 
 Each PR lists its changes, the effect on the exercises and its questions.
 
@@ -96,8 +97,9 @@ ranges change? Which overload cycle range is right for conveyors (winches allow
 Each will be a separate PR. Items 1–4 change exercise results and are for your
 review.
 
-1. **Derating and duty are ignored for winches, conveyors and wind turbines.**
-   Only pumps divide the torque by the motor's overall torque derating; the duty
+1. **Derating and duty are ignored for winches, conveyors and wind turbines**
+   ([#126](https://github.com/driveconstructor/driveconstructor/pull/126)). Only
+   pumps divide the torque by the motor's overall torque derating; the duty
    correction is used only in the torque chart, and the conveyor starting torque
    is not used at all. Example: conveyor 50 kNm, 75–150 rpm (C-2) gives the same
    800 kW motor for 100, 70 and 50 % duty.
