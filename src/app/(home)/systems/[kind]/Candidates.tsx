@@ -5,9 +5,10 @@ import {
   renderComponentParam,
 } from "@/model/component";
 import { findColorEntry } from "@/model/emachine-utils";
+import { explainNoCandidates } from "@/model/no-candidates";
 import { System } from "@/model/system";
 import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/24/solid";
-import { useContext, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { SystemContext } from "./System";
 
 export default function Candidates({
@@ -16,6 +17,10 @@ export default function Candidates({
   onSelect: (k: string, v: any) => void;
 }) {
   const context = useContext(SystemContext);
+  const reasons = useMemo(
+    () => explainNoCandidates(context.system),
+    [context.system],
+  );
   return (
     <div className="break-all">
       {Object.entries(context.system.candidates).map(([k, v]) => {
@@ -30,6 +35,7 @@ export default function Candidates({
               system={context.system}
               kind={k}
               values={v}
+              reason={(reasons as Record<string, string>)[k]}
               selected={selected}
               setSelected={(i) => onSelect(k, v[i])}
             />
@@ -44,12 +50,14 @@ function Candidate({
   system,
   kind,
   values,
+  reason,
   selected,
   setSelected,
 }: {
   system: System;
   kind: string;
   values: any[];
+  reason?: string;
   selected: number;
   setSelected: (i: number) => void;
 }) {
@@ -89,6 +97,14 @@ function Candidate({
           </>
         ) : null}
       </div>
+      {!collapsed && values.length == 0 && reason ? (
+        <div
+          className="px-2 pb-2 text-sm text-gray-500 break-normal"
+          data-testid={`${kind}.<reason>`}
+        >
+          {reason}
+        </div>
+      ) : null}
       <div>
         {values
           .filter(() => !collapsed)
