@@ -19,6 +19,14 @@ const DfimExtendedTorque = [
   50000000, 70000000,
 ];
 
+// the largest stage input torque in Nm
+export function largestStageTorque(allowDfimExtendedTorque = false): number {
+  const torqueCatalog = allowDfimExtendedTorque
+    ? DfimExtendedTorque
+    : ExistingTorque;
+  return torqueCatalog[torqueCatalog.length - 1];
+}
+
 export function findGearbox(
   gearbox: Gearbox,
   mechanismRatedTorque: number,
