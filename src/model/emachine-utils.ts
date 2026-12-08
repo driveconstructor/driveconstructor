@@ -211,6 +211,11 @@ export function emachineTypeFilter(
       if (em.efficiencyClass != "IE4" || em.frameMaterial == "aluminum") {
         return false;
       }
+      // IP21/23 is not offered for DFIM (see the protection options), also
+      // when the motor type is "any"
+      if (em.protection == "IP21/23") {
+        return false;
+      }
       if (
         em.ratedSpeed < 1000 ||
         em.ratedSpeed >= 3000 ||
