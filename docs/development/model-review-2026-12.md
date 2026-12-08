@@ -65,7 +65,85 @@ In proposed order. Each would become a PR for your review, like the ones above.
    km cable on 400 V: −11 %). Reject designs with efficiency ≤ 0 or with a
    voltage drop above a limit? Which limit?
 
-## 4. Already fixed
+## 4. Solving the exercises with the current model
+
+All exercises were solved with the current model (the version on the staging
+site) and the results compared with the textbook. Shaft power and torque, the
+torque curves, system price, weight and efficiency (sums and products of the
+components), the life-cycle cost comparisons (P-4, EM-3, EM-4), THD(i) and the
+DFIM slip and converter sizing agree with the textbook.
+
+### 4.1 Exercises that cannot be done as written
+
+| Exercise              | What happens                                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------------------- |
+| C-3 (c–e), FC-5 (1,3) | Overload cycles of 5–10 min cannot be entered: the conveyor cycle period is limited to 30–120 s       |
+| P-1                   | Starting torque 220 % cannot be entered: the range is 0–200 %                                         |
+| C-2, EM-6, EM-10      | Duty, temperature and altitude do not change the motor of a conveyor or winch (see 4.2, item 1)       |
+| P-6                   | Pump at 2000 m on 10 kV: a "complete" design that cannot work (see 4.2, item 2)                       |
+| WT-1 (2 MW)           | No LV generator: the generator is sized for 1.2 × overspeed, i.e. 2.33 MW, above the 2 MW LV limit    |
+| SYS-3, SYS-5 (worm)   | Answers change with #106 and #114                                                                     |
+| W-2, W-3, WT-3        | Drum length and gearbox inertia are not model outputs; C-1 passage width and P-5 layout cannot be set |
+
+Questions: should P-1 and C-3 / FC-5 use values the model accepts, or should the
+ranges change? Which overload cycle range is right for conveyors (winches allow
+30–1200 s)?
+
+### 4.2 Code errors to be fixed
+
+Each will be a separate PR. Items 1 and 2 change exercise results and will be
+for your review.
+
+1. **Derating and duty are ignored for winches, conveyors and wind turbines.**
+   Only pumps divide the torque by the motor's overall torque derating; the duty
+   correction is used only in the torque chart, and the conveyor starting torque
+   is not used at all. Example: conveyor 50 kNm, 75–150 rpm (C-2) gives the same
+   800 kW motor for 100, 70 and 50 % duty.
+   - Required motor torque = torque × duty correction / torque derating, and the
+     starting torque checked against the motor's maximum torque?
+2. **Altitude: motor and converter voltages do not match.** The motor voltage is
+   divided by the voltage derating, which can move the motor to the next voltage
+   class, while the converter stays at the grid voltage and is sized from the
+   motor current at the higher voltage. Example (P-6): a 3.3 kV motor drawing
+   128 kW on a 660 V, 37 kW converter, shown as complete.
+   - Should the motor keep the grid voltage class (and be derated in power), or
+     should such designs be rejected?
+3. **Cable efficiency** is the losses at the working current divided by the
+   motor's rated power, so an oversized motor makes the cable look more
+   efficient (SYS-1: 99.47 % with 132 kW, 99.66 % with 200 kW, same load). It
+   should be divided by the power the cable carries.
+4. **IC416 at low speed:** for pumps the low-speed derating applies only to
+   IC411; for conveyors and winches it also applies to IC416 (SYS-2, C-4: the
+   same motor for IC411 and IC416).
+5. **DFIM:** the machine-side filter is sized for the full stator current (the
+   grid-side filter for 30 %); IP21/23 is excluded for DFIM only when the motor
+   type is set to DFIM, not when it is "any"; LV DFIM go up to 7.1 MW (the
+   textbook says LV machines up to 2 MW).
+
+### 4.3 Model and textbook disagree
+
+Which one should change?
+
+| Topic                    | Textbook                                                           | Model                                                                   |
+| ------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Altitude, voltage        | machine and transformer 90 % at 2000 m, 72 % at 4000 m (Table 2)   | machine 1 − 0.00015·(h − 1000): 85 %, 55 %; transformer 100 % at 2000 m |
+| Altitude, cables         | 99 / 96 / 90 % at 2000 / 3000 / 4000 m                             | no derating                                                             |
+| Ambient temperature      | machine and transformer 108 % at 30 °C; converter 102 %            | machine 100 % below 40 °C; converter 105 %                              |
+| Coolant temperature      | machine 108 % at 30 °C, 100 % at 40 °C                             | 1 − 0.008·(T − 35): 104 % at 30 °C, 100 % at 35 °C                      |
+| Helical stage efficiency | 98 %                                                               | 99 % (helical, planetary and bevel)                                     |
+| Wind converter           | "a wind turbine requires 4Q FC"                                    | 2Q accepted (the default)                                               |
+| 12-pulse converter       | differs in size, weight, efficiency; needs a 3-winding transformer | only the price differs (+10 %); a 2-winding transformer is accepted     |
+| LV converter voltage     | 380–440 V                                                          | 360–420 V: no converter for a 440 V grid                                |
+| MV machines              | up to 7.1 MW                                                       | SCIM and PMSM up to 5 MW                                                |
+| Machine efficiency class | as chosen                                                          | above 375 kW (LV) the class is dropped without notice ("any")           |
+| PMSM part load           | —                                                                  | efficiency at 25 % load higher than at 50 % (0.987 vs 0.9825 × rated)   |
+| IC416 vs IC411 price     | IC416 has an extra fan                                             | IC416 is cheaper (price divided by 0.925 instead of 0.9)                |
+| Dry vs oil transformer   | oil-immersed is more efficient                                     | identical efficiency, weight and price                                  |
+| Water-cooled converter   | about half the weight                                              | 0.7 × the weight                                                        |
+| Sine filter              | 30–40 % of converter cost, 3–10 % voltage drop                     | about 22 %, drop not applied; no filters for MV converters              |
+| DFIM limits              | 70–130 % of synchronous speed                                      | also 1000–3000 rpm synchronous, 1–7.1 MW, IE4 and B3 only               |
+
+## 5. Already fixed
 
 Code errors that changed no exercise and no textbook text:
 
@@ -81,3 +159,4 @@ Code errors that changed no exercise and no textbook text:
 | #116       | Faster test runs                                                           |
 | #117       | Saved systems keep their chosen components after a model change            |
 | #119       | Motor power factor at most 1                                               |
+| #121       | An empty candidate list says why                                           |
