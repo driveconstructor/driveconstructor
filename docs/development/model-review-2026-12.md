@@ -118,10 +118,15 @@ review.
 4. **IC416 at low speed:** for pumps the low-speed derating applies only to
    IC411; for conveyors and winches it also applies to IC416 (SYS-2, C-4: the
    same motor for IC411 and IC416).
-5. **DFIM:** the machine-side filter is sized for the full stator current (the
-   grid-side filter for 30 %); IP21/23 is excluded for DFIM only when the motor
-   type is set to DFIM, not when it is "any"; LV DFIM go up to 7.1 MW (the
-   textbook says LV machines up to 2 MW).
+5. **DFIM:** the machine-side filter was sized for the full stator current
+   ([#124](https://github.com/driveconstructor/driveconstructor/pull/124)), and
+   IP21/23 DFIM were offered when the motor type is "any"
+   ([#123](https://github.com/driveconstructor/driveconstructor/pull/123)); both
+   change no exercise. LV DFIM go up to 7.1 MW, while the textbook says LV
+   machines up to 2 MW. Typical wind DFIM are 690 V, 2–3 MW, and the PR #78
+   reference case is 2.5 MW on LV.
+   - Should the 2 MW LV limit apply to DFIM, or should the textbook name the
+     DFIM range?
 
 ### 4.3 Model and textbook disagree
 
