@@ -4,7 +4,11 @@ import { findTypeSpeedTorque } from "./emachine-sizing";
 import { converterOptionsList } from "./fconverter";
 import { FConverterVoltageTypes } from "./fconverter-types";
 import { FcVoltage, FcVoltageY, findFcVoltageY } from "./fconverter-voltage";
-import { largestStageTorque } from "./gearbox-sizing";
+import {
+  findGearboxStages,
+  largestStageTorque,
+  StageTorqueLimit,
+} from "./gearbox-sizing";
 import {
   createMechanism,
   getTrafoRatio,
@@ -35,12 +39,25 @@ function explain(system: System): NoCandidateReasons {
   let mechanism = createMechanism(system);
 
   if (candidates.gearbox?.length === 0) {
-    const required = mechanism.ratedTorque;
-    const largest = largestStageTorque(input.emachine.type == "DFIM");
+    const allowDfim = input.emachine.type == "DFIM";
+    const fits = findGearboxStages(
+      input.gearbox,
+      mechanism.ratedTorque,
+      allowDfim,
+    );
+    const failed = fits[fits.length - 1];
+    const stage =
+      input.gearbox.numberOfStages > 1
+        ? `Stage ${fits.length} (${failed.type} 1:${failed.ratio})`
+        : `The ${failed.type} stage`;
+    const limit = StageTorqueLimit[failed.type];
+    const largest = largestStageTorque(allowDfim);
     reasons.gearbox =
-      required > largest
-        ? `No gearbox stage for the required torque of ${kNm(required)} kNm: the largest stage is ${kNm(largest)} kNm.`
-        : "No gearbox stage fits the stage types and ratios.";
+      failed.stage == null && limit != null && failed.requiredTorque > limit
+        ? `${stage} must carry ${kNm(failed.requiredTorque)} kNm, above the ${failed.type} stage limit of ${kNm(limit)} kNm.`
+        : failed.stage == null && failed.requiredTorque > largest
+          ? `${stage} must carry ${kNm(failed.requiredTorque)} kNm: the largest stage is ${kNm(largest)} kNm.`
+          : "No gearbox stage fits the stage types and ratios.";
   }
   // as in sizing, the gearbox applies only when exactly one is found
   if (candidates.gearbox?.length === 1) {
@@ -51,7 +68,10 @@ function explain(system: System): NoCandidateReasons {
     );
   }
 
-  if (candidates.emachine?.length === 0) {
+  if (candidates.gearbox?.length === 0) {
+    // sizing does not offer motors for a system without its gearbox
+    reasons.emachine = "No gearbox, so no motor is sized.";
+  } else if (candidates.emachine?.length === 0) {
     const derating = input.emachine.voltageDerating;
     const voltage = input.grid.voltage / derating / trafoRatio;
     const voltageY = findVoltageY(voltage);

@@ -1,6 +1,7 @@
 import { expect, test } from "@jest/globals";
 import { Gearbox } from "../gearbox";
 import { findGearbox } from "../gearbox-sizing";
+import { explainNoCandidates } from "../no-candidates";
 import { buildSystem, updateParam } from "../store";
 import { getModel } from "../system";
 
@@ -32,4 +33,26 @@ test("no machine is sized when no gearbox fits", () => {
 
   expect(system.candidates.gearbox).toEqual([]);
   expect(system.candidates.emachine).toEqual([]);
+  expect(explainNoCandidates(system)).toMatchObject({
+    gearbox:
+      "The worm stage must carry 12 kNm, above the worm stage limit of 10 kNm.",
+    emachine: "No gearbox, so no motor is sized.",
+  });
+});
+
+test("a gearbox is offered only if every stage fits", () => {
+  // helical 1:3, then worm 1:10: the worm stage carries about 15 kNm
+  const gearbox = buildSystem(getModel("conveyor-gb-fc")).input
+    .gearbox as Gearbox;
+  const twoStages: Gearbox = {
+    ...gearbox,
+    numberOfStages: 2,
+    stage1Type: "helical",
+    stage1Ratio: 3,
+    stage2Type: "worm",
+    stage2Ratio: 10,
+  };
+
+  expect(findGearbox(twoStages, 9000)).toHaveLength(1);
+  expect(findGearbox(twoStages, 45000)).toHaveLength(0);
 });
