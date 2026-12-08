@@ -81,6 +81,9 @@ function explain(system: System): NoCandidateReasons {
       findTypeSpeedTorque(input.emachine.type, mechanism).length == 0
     ) {
       reasons.emachine = `No motor rating for ${kNm(mechanism.ratedTorque)} kNm at ${rpm(mechanism.ratedSpeed)}.`;
+    } else if (onlyDfimWithOtherProtection(system)) {
+      reasons.emachine =
+        "Only a DFIM fits, and DFIM is not offered with IP21/23 protection. Choose IP54/55.";
     } else {
       reasons.emachine =
         withAny(
@@ -192,6 +195,24 @@ function list(items: string[]) {
 
 // the options set by the user that, each set to "any" on its own, would give
 // candidates
+// DFIM are not offered with IP21/23, and protection has no "any" option
+function onlyDfimWithOtherProtection(system: System): boolean {
+  const input = system.input as Record<string, any>;
+  if (input.emachine.type != null || input.emachine.protection != "IP21/23") {
+    return false;
+  }
+  const components = system.components.gearbox
+    ? { gearbox: system.components.gearbox }
+    : {};
+  const relaxed = withCandidates({
+    ...system,
+    input: { ...input, emachine: { ...input.emachine, protection: "IP54/55" } },
+    components,
+  } as System);
+  const found = relaxed.candidates.emachine ?? [];
+  return found.length > 0 && found.every((em) => em.type == "DFIM");
+}
+
 function blockingOptions(
   system: System,
   element: "emachine" | "fconverter",
