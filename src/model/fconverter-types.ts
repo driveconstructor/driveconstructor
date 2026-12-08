@@ -1,5 +1,6 @@
 import { FConverterTypeAlias } from "./fconverter";
 import { FConverterComponent } from "./fconverter-component";
+import { FcVoltageYType } from "./fconverter-voltage";
 
 function lowVoltage(fc: FConverterComponent) {
   if (fc.mounting == "wall" && fc.ratedPower > 250) {
@@ -69,4 +70,18 @@ export const FConverterVoltageFiltering: Record<
   "4Q-3L-NPC-VSC": mediumVoltage1,
   "2Q-ML-SCHB-VSC": mediumVoltage2,
   "4Q-ML-SCHB-VSC": mediumVoltage2,
+};
+
+// the voltage types each converter type is filtered to above
+export const FConverterVoltageTypes: Record<
+  FConverterTypeAlias,
+  readonly FcVoltageYType[]
+> = {
+  "2Q-2L-VSC-6p": ["LV"],
+  "2Q-2L-VSC-12p": ["LV"],
+  "4Q-2L-VSC": ["LV"],
+  "2Q-3L-NPC-VSC": ["MV1"],
+  "4Q-3L-NPC-VSC": ["MV1"],
+  "2Q-ML-SCHB-VSC": ["MV1", "MV2"],
+  "4Q-ML-SCHB-VSC": ["MV1", "MV2"],
 };
