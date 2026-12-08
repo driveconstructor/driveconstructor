@@ -5,7 +5,7 @@ import { CandidatesType, ComponentsType } from "./component";
 import { Conveyor } from "./conveyor";
 import { ConveyorFc } from "./conveyor-system";
 import { DFIM_MAX_SLIP } from "./dfim";
-import { EfficiencyClass, EMachine } from "./emachine";
+import { EfficiencyClass, EMachine, EMachineCoolingType } from "./emachine";
 import {
   EMachineComponent,
   EMachineComponentModel,
@@ -123,7 +123,7 @@ export function createMechanism(system: System): Mechanism {
     system.kind == "winch-gb-fc-tr"
   ) {
     const input = system.input as WinchFc["input"];
-    return createWinchOrConveyor(input.winch);
+    return createWinchOrConveyor(input.winch, input.emachine.cooling);
   } else if (
     system.kind == "conveyor-fc" ||
     system.kind == "conveyor-gb-fc" ||
@@ -131,13 +131,16 @@ export function createMechanism(system: System): Mechanism {
     system.kind == "conveyor-gb-fc-tr"
   ) {
     const input = system.input as ConveyorFc["input"];
-    return createWinchOrConveyor(input.conveyor);
+    return createWinchOrConveyor(input.conveyor, input.emachine.cooling);
   } else {
     throw new Error("Unsupported type");
   }
 }
 
-function createWinchOrConveyor(input: Winch | Conveyor) {
+function createWinchOrConveyor(
+  input: Winch | Conveyor,
+  cooling: EMachineCoolingType,
+) {
   const currentK = getCurrentK(input);
 
   return {
@@ -145,7 +148,9 @@ function createWinchOrConveyor(input: Winch | Conveyor) {
     ratedTorque: input.ratedTorque * 1000,
     powerOnShaft: input.powerOnShaft,
     minimalSpeed: input.minimalSpeed,
-    ratedMinimalSpeed: input.minimalSpeed,
+    // as for pumps: only a self-ventilated (IC411) motor loses cooling at low
+    // speed; IC416 and IC71W keep their cooling
+    ratedMinimalSpeed: cooling == "IC411" ? input.minimalSpeed : null,
     torqueOverload: input.torqueOverload * 1000,
     currentK,
   };
