@@ -101,9 +101,12 @@ export function findFcConverters(
                           emachineWorkingCurrent * converterPowerFraction,
                           voltage.value,
                         );
+                  // both filters carry the converter current; for DFIM the
+                  // converter is in the rotor circuit and carries only the
+                  // slip share
                   const machineSideFilter = findFiler(
                     fconverter.machineSideFilter,
-                    emachineWorkingCurrent,
+                    emachineWorkingCurrent * converterPowerFraction,
                     voltage.value,
                   );
 
