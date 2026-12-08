@@ -17,7 +17,7 @@ import {
   FConverterComponentModel,
 } from "./fconverter-component";
 import { findFcConverters } from "./fconverter-sizing";
-import { GearboxComponentModel } from "./gearbox-component";
+import { GearboxComponent, GearboxComponentModel } from "./gearbox-component";
 import { findGearbox } from "./gearbox-sizing";
 import { Grid } from "./grid";
 import { getCurrentK } from "./mechanism-params";
@@ -74,7 +74,7 @@ function distinctEmBySecondaryParams(emachines: EMachineComponent[]) {
     .sort((a, b) => a.ratedSynchSpeed - b.ratedSynchSpeed);
 }
 
-function createMechanism(system: System): Mechanism {
+export function createMechanism(system: System): Mechanism {
   if (
     system.kind == "pump-fc" ||
     system.kind == "pump-fc-tr" ||
@@ -196,6 +196,48 @@ function keepSelection(
   return rest;
 }
 
+export function getTrafoRatio(system: System): number {
+  return system.kind == "pump-fc-tr" ||
+    system.kind == "pump-gb-fc-tr" ||
+    system.kind == "wind-fc-tr" ||
+    system.kind == "wind-gb-fc-tr" ||
+    system.kind == "winch-fc-tr" ||
+    system.kind == "winch-gb-fc-tr" ||
+    system.kind == "conveyor-fc-tr" ||
+    system.kind == "conveyor-gb-fc-tr"
+    ? system.input.trafo.ratio
+    : 1;
+}
+
+// the mechanism as seen by the motor, on the input side of the gearbox
+export function withGearbox(
+  mechanism: Mechanism,
+  gearbox: GearboxComponent,
+  applicationType: ApplicationType,
+): Mechanism {
+  const gearRatio = gearbox.gearRatio;
+  const gearEfficiency = gearbox.efficiency100;
+  const K =
+    applicationType == "wind"
+      ? (gearRatio * 100) / gearEfficiency
+      : (gearRatio * gearEfficiency) / 100;
+
+  return {
+    ...mechanism,
+    ratedSpeed: mechanism.ratedSpeed * gearRatio,
+    minimalSpeed: mechanism.minimalSpeed * gearRatio,
+    ratedTorque: mechanism.ratedTorque / K,
+    ratedMinimalSpeed:
+      mechanism.ratedMinimalSpeed == null
+        ? null
+        : mechanism.ratedMinimalSpeed * gearRatio,
+    torqueOverload:
+      mechanism.torqueOverload == null
+        ? null
+        : mechanism.torqueOverload / gearRatio,
+  };
+}
+
 export function withCandidates(system: System): System {
   const applicationType: ApplicationType = getApplicationType(system.kind);
 
@@ -204,17 +246,7 @@ export function withCandidates(system: System): System {
   let required: string[] = [];
 
   let mechanism = createMechanism(system);
-  const trafoRatio =
-    system.kind == "pump-fc-tr" ||
-    system.kind == "pump-gb-fc-tr" ||
-    system.kind == "wind-fc-tr" ||
-    system.kind == "wind-gb-fc-tr" ||
-    system.kind == "winch-fc-tr" ||
-    system.kind == "winch-gb-fc-tr" ||
-    system.kind == "conveyor-fc-tr" ||
-    system.kind == "conveyor-gb-fc-tr"
-      ? system.input.trafo.ratio
-      : 1;
+  const trafoRatio = getTrafoRatio(system);
 
   if (
     system.kind == "pump-gb-fc" ||
@@ -235,27 +267,7 @@ export function withCandidates(system: System): System {
     candidates = { ...candidates, gearbox };
 
     if (gearbox.length == 1) {
-      const gearRatio = gearbox[0].gearRatio;
-      const gearEfficiency = gearbox[0].efficiency100;
-      const K =
-        applicationType == "wind"
-          ? (gearRatio * 100) / gearEfficiency
-          : (gearRatio * gearEfficiency) / 100;
-
-      mechanism = {
-        ...mechanism,
-        ratedSpeed: mechanism.ratedSpeed * gearRatio,
-        minimalSpeed: mechanism.minimalSpeed * gearRatio,
-        ratedTorque: mechanism.ratedTorque / K,
-        ratedMinimalSpeed:
-          mechanism.ratedMinimalSpeed == null
-            ? null
-            : mechanism.ratedMinimalSpeed * gearRatio,
-        torqueOverload:
-          mechanism.torqueOverload == null
-            ? null
-            : mechanism.torqueOverload / gearRatio,
-      };
+      mechanism = withGearbox(mechanism, gearbox[0], applicationType);
       components = { ...components, gearbox: gearbox[0] };
     }
   }
