@@ -12,6 +12,7 @@ exercise and no textbook text have been merged; everything else waits for you.
 | [#114](https://github.com/driveconstructor/driveconstructor/pull/114) | Gearbox: worm (10 kNm) and bevel (100 kNm) torque limits enforced                                           | none                                                                                  | 2              |
 | [#118](https://github.com/driveconstructor/driveconstructor/pull/118) | Footprint = floor area (width × depth) for converters, transformers and gearboxes                           | footprint numbers of all exercises; cheapest designs unchanged                        | 3              |
 | [#122](https://github.com/driveconstructor/driveconstructor/pull/122) | Cable efficiency relative to the power the cable carries, not the motor's rated power                       | system efficiency of all exercises (−0.02 to −1.2 points); cheapest designs unchanged | 2              |
+| [#125](https://github.com/driveconstructor/driveconstructor/pull/125) | Low-speed derating only for self-ventilated (IC411) motors in conveyors and winches, as for pumps           | SYS-2 (IC416), C-1 and EM-6 (water-cooled)                                            | 3              |
 
 Each PR lists its changes, the effect on the exercises and its questions.
 
@@ -92,7 +93,7 @@ ranges change? Which overload cycle range is right for conveyors (winches allow
 
 ### 4.2 Code errors to be fixed
 
-Each will be a separate PR. Items 1–3 change exercise results and are for your
+Each will be a separate PR. Items 1–4 change exercise results and are for your
 review.
 
 1. **Derating and duty are ignored for winches, conveyors and wind turbines.**
@@ -115,9 +116,10 @@ review.
    oversized motor makes the cable look more efficient (SYS-1: 99.47 % with 132
    kW, 99.66 % with 200 kW, same load). It should be divided by the power the
    cable carries.
-4. **IC416 at low speed:** for pumps the low-speed derating applies only to
-   IC411; for conveyors and winches it also applies to IC416 (SYS-2, C-4: the
-   same motor for IC411 and IC416).
+4. **IC416 at low speed**
+   ([#125](https://github.com/driveconstructor/driveconstructor/pull/125)): for
+   pumps the low-speed derating applies only to IC411; for conveyors and winches
+   it also applies to IC416 (SYS-2, C-4: the same motor for IC411 and IC416).
 5. **DFIM:** the machine-side filter was sized for the full stator current
    ([#124](https://github.com/driveconstructor/driveconstructor/pull/124)), and
    IP21/23 DFIM were offered when the motor type is "any"
