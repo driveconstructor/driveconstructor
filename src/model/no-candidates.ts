@@ -1,6 +1,7 @@
 import { getApplicationType } from "./application";
 import { CandidatesType, ComponentsType } from "./component";
 import { findTypeSpeedTorque } from "./emachine-sizing";
+import { converterOptionsList } from "./fconverter";
 import { FConverterVoltageTypes } from "./fconverter-types";
 import { FcVoltage, FcVoltageY, findFcVoltageY } from "./fconverter-voltage";
 import { largestStageTorque } from "./gearbox-sizing";
@@ -11,7 +12,7 @@ import {
   withGearbox,
 } from "./sizing";
 import { getModel, System } from "./system";
-import { findVoltageY } from "./voltage";
+import { findVoltageY, Voltage } from "./voltage";
 
 export type NoCandidateReasons = Partial<Record<keyof CandidatesType, string>>;
 
@@ -41,10 +42,11 @@ function explain(system: System): NoCandidateReasons {
         ? `No gearbox stage for the required torque of ${kNm(required)} kNm: the largest stage is ${kNm(largest)} kNm.`
         : "No gearbox stage fits the stage types and ratios.";
   }
-  if (components.gearbox) {
+  // as in sizing, the gearbox applies only when exactly one is found
+  if (candidates.gearbox?.length === 1) {
     mechanism = withGearbox(
       mechanism,
-      components.gearbox,
+      candidates.gearbox[0],
       getApplicationType(system.kind),
     );
   }
@@ -54,7 +56,7 @@ function explain(system: System): NoCandidateReasons {
     const voltage = input.grid.voltage / derating / trafoRatio;
     const voltageY = findVoltageY(voltage);
     if (voltageY == null) {
-      reasons.emachine = `The motor would need ${volts(voltage)}${deratingNote(derating)}, above the highest motor voltage (10,000 V).`;
+      reasons.emachine = `The motor would need ${volts(voltage)}${deratingNote(derating)}, above the highest motor voltage (${volts(Voltage[Voltage.length - 1])} + 5 %).`;
     } else if (
       findTypeSpeedTorque(input.emachine.type, mechanism).length == 0
     ) {
@@ -89,20 +91,23 @@ function explain(system: System): NoCandidateReasons {
   if (candidates.fconverter?.length === 0) {
     reasons.fconverter =
       noMotor("converter") ??
-      (components.cable == null
+      (candidates.cable?.length === 0
         ? "No cable, so no converter is sized."
-        : converterReason(
-            input.fconverter.type,
-            input.grid.voltage,
-            input.fconverter.voltageDerating,
-            trafoRatio,
-            () =>
-              blockingOptions(system, "fconverter", [
-                "gearbox",
-                "emachine",
-                "cable",
-              ]),
-          ));
+        : components.cable == null
+          ? "Select a cable to size the converter."
+          : converterReason(
+              input.fconverter.type,
+              components.emachine!.type,
+              input.grid.voltage,
+              input.fconverter.voltageDerating,
+              trafoRatio,
+              () =>
+                blockingOptions(system, "fconverter", [
+                  "gearbox",
+                  "emachine",
+                  "cable",
+                ]),
+            ));
   }
 
   if (candidates.trafo?.length === 0) {
@@ -116,11 +121,17 @@ function explain(system: System): NoCandidateReasons {
 
 function converterReason(
   type: keyof typeof FConverterVoltageTypes,
+  emachineType: keyof typeof converterOptionsList,
   gridVoltage: number,
   derating: number,
   trafoRatio: number,
   blockingOptions: () => string[],
 ): string {
+  const allowed = converterOptionsList[emachineType];
+  if (!allowed.includes(type)) {
+    return `${type} converters are not used with ${emachineType} motors, only ${list([...allowed])}.`;
+  }
+
   const voltage = gridVoltage / derating / trafoRatio;
   const ranges = FcVoltage.map(findFcVoltageY).filter(
     (v): v is FcVoltageY => v != null,
@@ -189,7 +200,7 @@ function blockingOptions(
     .map(([name, param]) => {
       const [label, unit] = String(param.label).split(/, (?=[^,]*$)/);
       const value = input[element][name];
-      return `${label.toLowerCase()} ${value}${unit ? " " + unit : ""}`;
+      return `${label[0].toLowerCase()}${label.slice(1)} ${value}${unit ? " " + unit : ""}`;
     });
 }
 
