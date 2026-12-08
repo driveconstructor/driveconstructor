@@ -6,11 +6,12 @@ exercise and no textbook text have been merged; everything else waits for you.
 
 ## 1. Waiting for your review
 
-| PR                                                                    | Change                                                                                                      | Exercises                                                      | Your questions |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | -------------- |
-| [#106](https://github.com/driveconstructor/driveconstructor/pull/106) | THD(u): ×100 error fixed; estimated at the converter terminals, including the transformer u_k (IEC 60076-5) | SYS-3 answers change                                           | 4              |
-| [#114](https://github.com/driveconstructor/driveconstructor/pull/114) | Gearbox: worm (10 kNm) and bevel (100 kNm) torque limits enforced                                           | none                                                           | 2              |
-| [#118](https://github.com/driveconstructor/driveconstructor/pull/118) | Footprint = floor area (width × depth) for converters, transformers and gearboxes                           | footprint numbers of all exercises; cheapest designs unchanged | 3              |
+| PR                                                                    | Change                                                                                                      | Exercises                                                                             | Your questions |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | -------------- |
+| [#106](https://github.com/driveconstructor/driveconstructor/pull/106) | THD(u): ×100 error fixed; estimated at the converter terminals, including the transformer u_k (IEC 60076-5) | SYS-3 answers change                                                                  | 4              |
+| [#114](https://github.com/driveconstructor/driveconstructor/pull/114) | Gearbox: worm (10 kNm) and bevel (100 kNm) torque limits enforced                                           | none                                                                                  | 2              |
+| [#118](https://github.com/driveconstructor/driveconstructor/pull/118) | Footprint = floor area (width × depth) for converters, transformers and gearboxes                           | footprint numbers of all exercises; cheapest designs unchanged                        | 3              |
+| [#122](https://github.com/driveconstructor/driveconstructor/pull/122) | Cable efficiency relative to the power the cable carries, not the motor's rated power                       | system efficiency of all exercises (−0.02 to −1.2 points); cheapest designs unchanged | 2              |
 
 Each PR lists its changes, the effect on the exercises and its questions.
 
@@ -91,8 +92,8 @@ ranges change? Which overload cycle range is right for conveyors (winches allow
 
 ### 4.2 Code errors to be fixed
 
-Each will be a separate PR. Items 1 and 2 change exercise results and will be
-for your review.
+Each will be a separate PR. Items 1–3 change exercise results and are for your
+review.
 
 1. **Derating and duty are ignored for winches, conveyors and wind turbines.**
    Only pumps divide the torque by the motor's overall torque derating; the duty
@@ -108,10 +109,12 @@ for your review.
    128 kW on a 660 V, 37 kW converter, shown as complete.
    - Should the motor keep the grid voltage class (and be derated in power), or
      should such designs be rejected?
-3. **Cable efficiency** is the losses at the working current divided by the
-   motor's rated power, so an oversized motor makes the cable look more
-   efficient (SYS-1: 99.47 % with 132 kW, 99.66 % with 200 kW, same load). It
-   should be divided by the power the cable carries.
+3. **Cable efficiency**
+   ([#122](https://github.com/driveconstructor/driveconstructor/pull/122)) is
+   the losses at the working current divided by the motor's rated power, so an
+   oversized motor makes the cable look more efficient (SYS-1: 99.47 % with 132
+   kW, 99.66 % with 200 kW, same load). It should be divided by the power the
+   cable carries.
 4. **IC416 at low speed:** for pumps the low-speed derating applies only to
    IC411; for conveyors and winches it also applies to IC416 (SYS-2, C-4: the
    same motor for IC411 and IC416).
