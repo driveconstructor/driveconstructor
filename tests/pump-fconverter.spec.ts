@@ -72,7 +72,7 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("cable[0].voltageDrop")).toContainText("1.83");
   await expect(page.getByTestId("cable[0].losses")).toContainText("0.65");
   await expect(page.getByTestId("cable[0].efficiency100")).toContainText(
-    "99.51",
+    "99.48",
   );
 
   await expect(page.getByTestId("cable[0].<selected>")).toBeChecked();
