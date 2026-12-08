@@ -127,6 +127,9 @@ review.
    reference case is 2.5 MW on LV.
    - Should the 2 MW LV limit apply to DFIM, or should the textbook name the
      DFIM range?
+   - DFIM are not offered with IP21/23 (from #78; GB/T 23479-2023 asks for at
+     least IP54 for LV DFIG enclosures, ABB offers "up to IP54"). Should IP54/55
+     be the minimum for DFIM, and should the textbook say so?
 
 ### 4.3 Model and textbook disagree
 
