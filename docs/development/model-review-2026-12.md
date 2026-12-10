@@ -164,6 +164,15 @@ would need the 200 kW converter, while the 1500 rpm design (242.4 A) keeps the
 160 kW one. Should the converter current also be divided by the cable
 efficiency?
 
+Self-ventilated (IC411) motors below their rated speed: for pumps the model
+checks the cooling only for positive-displacement pumps at their minimal speed.
+In SYS-1 the 1500 rpm motor (200 kW, 1283 Nm) runs continuously at 1050 rpm, 70
+% of its speed, with 1141 Nm, 89 % of its rated torque, and no derating is
+applied. Should the reduced cooling at the operating speed be checked for
+centrifugal pumps too? With a typical loadability curve for converter-fed
+self-ventilated motors this may change the 1500 rpm motor, and with it the SYS-1
+comparison.
+
 ### 4.4 Wind turbine design: weight and cost
 
 Found while designing a 1.3 MW turbine for the lowest top head mass, the highest
