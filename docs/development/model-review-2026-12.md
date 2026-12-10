@@ -156,6 +156,14 @@ Which one should change?
 | Sine filter              | 30–40 % of converter cost, 3–10 % voltage drop                     | about 22 %, drop not applied; no filters for MV converters              |
 | DFIM limits              | 70–130 % of synchronous speed                                      | also 1000–3000 rpm synchronous, 1–7.1 MW, IE4 and B3 only               |
 
+The converter ambient factor decides SYS-1. The 1000 rpm motor (132 kW) draws
+245.3 A at the operating point. The model divides this by 1.05 (and by the cable
+efficiency, 99.47 %), which gives 234.9 A, so the 160 kW converter (240.5 A)
+fits. With the textbook's 102 % it would be 241.8 A, and the 1000 rpm design
+would need the 200 kW converter, while the 1500 rpm design (242.4 A) keeps the
+160 kW one. Should the converter current also be divided by the cable
+efficiency?
+
 ### 4.4 Wind turbine design: weight and cost
 
 Found while designing a 1.3 MW turbine for the lowest top head mass, the highest
