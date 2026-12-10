@@ -176,10 +176,10 @@ Which one should change?
 
 The converter ambient factor decides SYS-1. The 1000 rpm motor (132 kW) draws
 245.3 A at the operating point. The model divides this by 1.05 (and by the cable
-efficiency, 99.47 %), which gives 234.9 A, so the 160 kW converter (240.5 A)
-fits. With the textbook's 102 % it would be 241.8 A, and the 1000 rpm design
-would need the 200 kW converter, while the 1500 rpm design (242.4 A) keeps the
-160 kW one. Should the converter current also be divided by the cable
+efficiency, 99.43 % since #122), which gives 234.9 A, so the 160 kW converter
+(240.5 A) fits. With the textbook's 102 % it would be 241.9 A, and the 1000 rpm
+design would need the 200 kW converter, while the 1500 rpm design (242.4 A)
+keeps the 160 kW one. Should the converter current also be divided by the cable
 efficiency?
 
 Self-ventilated (IC411) motors below their rated speed: for pumps the model
