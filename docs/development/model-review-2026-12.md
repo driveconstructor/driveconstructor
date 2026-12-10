@@ -4,23 +4,39 @@ For A. Matveev. This note lists what has been fixed, what is waiting for your
 review, and what needs your decision next. Pure code errors that change no
 exercise and no textbook text have been merged; everything else waits for you.
 
-## 1. Waiting for your review
+## 1. Your review
 
-| PR                                                                    | Change                                                                                                      | Exercises                                                                             | Your questions |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | -------------- |
-| [#106](https://github.com/driveconstructor/driveconstructor/pull/106) | THD(u): ×100 error fixed; estimated at the converter terminals, including the transformer u_k (IEC 60076-5) | SYS-3 answers change                                                                  | 4              |
-| [#114](https://github.com/driveconstructor/driveconstructor/pull/114) | Gearbox: worm (10 kNm) and bevel (100 kNm) torque limits enforced                                           | none                                                                                  | 2              |
-| [#118](https://github.com/driveconstructor/driveconstructor/pull/118) | Footprint = floor area (width × depth) for converters, transformers and gearboxes                           | footprint numbers of all exercises; cheapest designs unchanged                        | 3              |
-| [#122](https://github.com/driveconstructor/driveconstructor/pull/122) | Cable efficiency relative to the power the cable carries, not the motor's rated power                       | system efficiency of all exercises (−0.02 to −1.2 points); cheapest designs unchanged | 2              |
-| [#125](https://github.com/driveconstructor/driveconstructor/pull/125) | Low-speed derating only for self-ventilated (IC411) motors in conveyors and winches, as for pumps           | SYS-2 (IC416), C-1 and EM-6 (water-cooled)                                            | 3              |
-| [#126](https://github.com/driveconstructor/driveconstructor/pull/126) | Duty and torque derating size the motor of winches, conveyors and wind turbines, as for pumps               | C-1, C-2, EM-10                                                                       | 4              |
+Updated on 10 December 2026 after your review.
+
+Approved and merged:
+
+| PR                                                                    | Change                                                                                        | Exercises                                                                             |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [#114](https://github.com/driveconstructor/driveconstructor/pull/114) | Gearbox: worm (10 kNm) and bevel (100 kNm) torque limits enforced                             | none                                                                                  |
+| [#118](https://github.com/driveconstructor/driveconstructor/pull/118) | Footprint = floor area (width × depth) for converters, transformers and gearboxes             | footprint numbers of all exercises; cheapest designs unchanged                        |
+| [#122](https://github.com/driveconstructor/driveconstructor/pull/122) | Cable efficiency relative to the power the cable carries, not the motor's rated power         | system efficiency of all exercises (−0.02 to −1.2 points); cheapest designs unchanged |
+| [#126](https://github.com/driveconstructor/driveconstructor/pull/126) | Duty and torque derating size the motor of winches, conveyors and wind turbines, as for pumps | C-1, C-2, EM-10                                                                       |
+
+Still open:
+
+| PR                                                                    | Change                                                                                                      | Exercises                                  | Status                          |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------- |
+| [#106](https://github.com/driveconstructor/driveconstructor/pull/106) | THD(u): ×100 error fixed; estimated at the converter terminals, including the transformer u_k (IEC 60076-5) | SYS-3 answers change                       | waiting for your review         |
+| [#125](https://github.com/driveconstructor/driveconstructor/pull/125) | Low-speed derating only for self-ventilated (IC411) motors in conveyors and winches, as for pumps           | SYS-2 (IC416), C-1 and EM-6 (water-cooled) | you disagreed; see the question |
+
+Question on #125: which rule do you want for the low-speed derating?
+
+- (a) Keep the model as it is: conveyors and winches derate IC411 and IC416 (and
+  water-cooled) motors, pumps derate only IC411. #125 is then closed.
+- (b) Derate IC416 in all applications, pumps included.
+- (c) Another rule (please describe).
 
 Each PR lists its changes, the effect on the exercises and its questions.
 
 ## 2. Exercise cases without a complete design today
 
-These exercise inputs give no complete design with the current model (before any
-of the changes above):
+These exercise inputs give no complete design with the current model (checked
+before the merges above):
 
 | Exercise      | Inputs                                                                        | What happens                             |
 | ------------- | ----------------------------------------------------------------------------- | ---------------------------------------- |
@@ -82,10 +98,11 @@ DFIM slip and converter sizing agree with the textbook.
 | --------------------- | ----------------------------------------------------------------------------------------------------- |
 | C-3 (c–e), FC-5 (1,3) | Overload cycles of 5–10 min cannot be entered: the conveyor cycle period is limited to 30–120 s       |
 | P-1                   | Starting torque 220 % cannot be entered: the range is 0–200 %                                         |
-| C-2, EM-6, EM-10      | Duty, temperature and altitude do not change the motor of a conveyor or winch (see 4.2, item 1)       |
+| C-2, EM-10            | Fixed by #126: duty, temperature and altitude now change the motor of a conveyor or winch             |
+| EM-6                  | Temperature fixed by #126; the water-cooled motor at low speed depends on the #125 question           |
 | P-6                   | Pump at 2000 m on 10 kV: a "complete" design that cannot work (see 4.2, item 2)                       |
 | WT-1 (2 MW)           | No LV generator: the generator is sized for 1.2 × overspeed, i.e. 2.33 MW, above the 2 MW LV limit    |
-| SYS-3, SYS-5 (worm)   | Answers change with #106 and #114                                                                     |
+| SYS-3, SYS-5 (worm)   | SYS-5 changed with #114 (merged); SYS-3 answers change with #106                                      |
 | W-2, W-3, WT-3        | Drum length and gearbox inertia are not model outputs; C-1 passage width and P-5 layout cannot be set |
 
 Questions: should P-1 and C-3 / FC-5 use values the model accepts, or should the
@@ -94,10 +111,11 @@ ranges change? Which overload cycle range is right for conveyors (winches allow
 
 ### 4.2 Code errors to be fixed
 
-Each will be a separate PR. Items 1–4 change exercise results and are for your
-review.
+Items 1 and 3 are merged (#126, #122). Item 4 (#125) waits for your answer in
+section 1. Item 2 is open.
 
-1. **Derating and duty are ignored for winches, conveyors and wind turbines**
+1. **Fixed (#126).** **Derating and duty are ignored for winches, conveyors and
+   wind turbines**
    ([#126](https://github.com/driveconstructor/driveconstructor/pull/126)). Only
    pumps divide the torque by the motor's overall torque derating; the duty
    correction is used only in the torque chart, and the conveyor starting torque
@@ -112,7 +130,7 @@ review.
    128 kW on a 660 V, 37 kW converter, shown as complete.
    - Should the motor keep the grid voltage class (and be derated in power), or
      should such designs be rejected?
-3. **Cable efficiency**
+3. **Fixed (#122).** **Cable efficiency**
    ([#122](https://github.com/driveconstructor/driveconstructor/pull/122)) is
    the losses at the working current divided by the motor's rated power, so an
    oversized motor makes the cable look more efficient (SYS-1: 99.47 % with 132
@@ -214,6 +232,9 @@ PMSM 3000 rpm, 11 kV grid).
 The default 2Q converter for wind turbines is in 4.3.
 
 ## 5. Already fixed
+
+Reviewed by you and merged (changes to exercise results): #114, #118, #122, #126
+(see section 1).
 
 Code errors that changed no exercise and no textbook text:
 
