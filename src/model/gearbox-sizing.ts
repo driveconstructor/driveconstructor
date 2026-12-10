@@ -97,7 +97,7 @@ export function findGearbox(
   const efficiency50 = stage.efficiency100 * 0.992;
   const efficiency75 = stage.efficiency100 * 0.9997;
   const volume = stage.height * stage.width * stage.length;
-  const footprint = stage.height * stage.width;
+  const footprint = stage.width * stage.length;
 
   return [
     {
