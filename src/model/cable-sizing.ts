@@ -63,8 +63,17 @@ export function findCableComponent(
               (1000 * numberOfRuns);
             const losses = statorLosses * (isDfim ? DFIM_CABLE_LOSS_FACTOR : 1);
 
+            // the losses are at the working current, so they are compared
+            // with the power the cable carries at that current, not with the
+            // motor's rated power
+            const carriedPower =
+              (Math.sqrt(3) *
+                emachine.ratedVoltageY.value *
+                emachine.workingCurrent *
+                emachine.cosFi100) /
+              1000;
             const efficiency100 =
-              ((emachine.ratedPower - losses) / emachine.ratedPower) * 100;
+              ((carriedPower - losses) / carriedPower) * 100;
 
             return {
               length: installedLength,
