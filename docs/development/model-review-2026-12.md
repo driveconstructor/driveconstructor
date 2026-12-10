@@ -156,6 +156,46 @@ Which one should change?
 | Sine filter              | 30–40 % of converter cost, 3–10 % voltage drop                     | about 22 %, drop not applied; no filters for MV converters              |
 | DFIM limits              | 70–130 % of synchronous speed                                      | also 1000–3000 rpm synchronous, 1–7.1 MW, IE4 and B3 only               |
 
+### 4.4 Wind turbine design: weight and cost
+
+Found while designing a 1.3 MW turbine for the lowest top head mass, the highest
+efficiency and the lowest cost (90 m rotor, 9 m/s, 3-stage gearbox P-H-H-192,
+PMSM 3000 rpm, 11 kV grid).
+
+1. **Cable weight is not calculated.** The cable has no weight, so the system
+   weight leaves it out. For the top head mass the cable from the generator to a
+   converter at the tower base counts: calculated by hand, four 690 V CU-3x150
+   cables over 90 m weigh about 1.5 t, one 3.3 kV AL-3x95 cable about 70 kg.
+   - Should the model give the cable weight (and include it in the system
+     weight)?
+2. **Water cooling makes the system cheaper.** Same design, air against water
+   cooling: €498,007 (IC411 IP21/23, air-cooled converter and transformer)
+   against €488,537 (IC71W, water-cooled converter and transformer), without the
+   cooling circuit.
+   - Generator: IC71W divides the price by 0.85 (IC411 IP21/23: 0.9), but the
+     price grows with weight^0.9 and the water-cooled machine is 13 % lighter,
+     so it is 6 % cheaper (€86,790 against €92,436).
+   - Converter: the price does not depend on the cooling (€111,245 for both);
+     the water-cooled one is 16 % lighter.
+   - Transformer: the price is 15 · weight^0.88 only, so the lighter
+     water-cooled one is 18 % cheaper (€17,628 against €21,453).
+   - Is this intended? Should the water-cooled converter and transformer have a
+     price factor, or should the textbook say that the cooling circuit is not
+     included?
+3. **Synchronous speeds 100 and 200 rpm.** With a 1-stage gearbox of ratio 8 the
+   generator turns at 107 rpm (128 rpm at overspeed). No 690 V generator fits: a
+   100 rpm machine is allowed up to 120 rpm, and a 200 rpm machine needs 2.5 MW
+   for the torque, above the 2 MW LV limit. At 3.3 kV the model offers PM-2500
+   and IM-2500 at 200 rpm. With ratio 6 the only generator weighs about 52 t.
+   - Are the steps between 100, 200 and 300 rpm intended for low-speed
+     generators, which are usually wound for the required speed?
+4. **DFIM speed.** With a 2-stage gearbox (at most ratio 64, 1027 rpm at
+   overspeed) only a 1000 rpm DFIM fits; a 1500 rpm DFIM needs a 3-stage ratio
+   of about 65–120 (e.g. P-H-H-100), and 3000 rpm DFIM are not offered. Worth a
+   sentence in the exercise text?
+
+The default 2Q converter for wind turbines is in 4.3.
+
 ## 5. Already fixed
 
 Code errors that changed no exercise and no textbook text:
