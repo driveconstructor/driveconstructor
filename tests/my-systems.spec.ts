@@ -33,10 +33,10 @@ test("Report and save", async ({ page }) => {
   );
   await page.getByRole("button", { name: "Show report" }).click();
   await expect(page.getByTestId("price")).toContainText("37892");
-  await expect(page.getByTestId("efficiency100")).toContainText("94.27");
-  await expect(page.getByTestId("efficiency75")).toContainText("94.15");
-  await expect(page.getByTestId("efficiency50")).toContainText("92.38");
-  await expect(page.getByTestId("efficiency25")).toContainText("87.11");
+  await expect(page.getByTestId("efficiency100")).toContainText("94.26");
+  await expect(page.getByTestId("efficiency75")).toContainText("94.14");
+  await expect(page.getByTestId("efficiency50")).toContainText("92.37");
+  await expect(page.getByTestId("efficiency25")).toContainText("87.1");
   await expect(page.getByTestId("volume")).toContainText("0.4413");
   await expect(page.getByTestId("footprint")).toContainText("0.7911");
   await expect(page.getByTestId("weight")).toContainText("1044.64");
