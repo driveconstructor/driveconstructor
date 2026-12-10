@@ -27,61 +27,70 @@ export function largestStageTorque(allowDfimExtendedTorque = false): number {
   return torqueCatalog[torqueCatalog.length - 1];
 }
 
-export function findGearbox(
+// the largest required torque (Nm) a stage type is used for
+export const StageTorqueLimit: Partial<Record<StageTypeAlias, number>> = {
+  worm: 10000,
+  bevel: 100000,
+};
+
+export type GearboxStageFit = {
+  type: StageTypeAlias;
+  ratio: number;
+  // the torque the stage must carry, Nm
+  requiredTorque: number;
+  stage?: GearboxStageComponent;
+};
+
+// sizes the stages from the load side; stops at the first stage that does
+// not fit, which has no `stage`
+export function findGearboxStages(
   gearbox: Gearbox,
   mechanismRatedTorque: number,
   allowDfimExtendedTorque = false,
-): GearboxComponent[] {
+): GearboxStageFit[] {
   // Selecting DFIM opts into the extension without changing candidate results
   // for SCIM, PMSM, SyRM, or calls made without a machine type.
   const torqueCatalog = allowDfimExtendedTorque
     ? [...ExistingTorque, ...DfimExtendedTorque]
     : ExistingTorque;
-  const designation: string[] = [];
+  const stages = [
+    [gearbox.stage1Type, gearbox.stage1Ratio],
+    [gearbox.stage2Type, gearbox.stage2Ratio],
+    [gearbox.stage3Type, gearbox.stage3Ratio],
+  ] as const;
 
-  const stage1 = findStage(
-    gearbox.stage1Type,
-    gearbox.stage1Ratio,
+  const result: GearboxStageFit[] = [];
+  let requiredTorque = mechanismRatedTorque;
+  for (const [type, ratio] of stages.slice(0, gearbox.numberOfStages)) {
+    const stage = findStage(type, ratio, requiredTorque, torqueCatalog);
+    result.push({ type, ratio, requiredTorque, stage });
+    if (stage == null) {
+      break;
+    }
+    requiredTorque = stage.torque * 1000;
+  }
+  return result;
+}
+
+export function findGearbox(
+  gearbox: Gearbox,
+  mechanismRatedTorque: number,
+  allowDfimExtendedTorque = false,
+): GearboxComponent[] {
+  const fits = findGearboxStages(
+    gearbox,
     mechanismRatedTorque,
-    torqueCatalog,
+    allowDfimExtendedTorque,
   );
 
-  // If no usable stage can be found for the selected gearbox configuration and
-  // torque, we must return an empty candidate list instead of crashing. This
-  // can happen when the required torque is above the cataloged range for the
-  // selected stage type / ratio.
-  if (!stage1) {
+  // every stage must fit, otherwise there is no gearbox
+  const stages = fits.flatMap((f) => (f.stage ? [f.stage] : []));
+  if (stages.length < gearbox.numberOfStages) {
     return [];
   }
 
-  let stage = stage1;
-  designation.push(typeDesignation(gearbox.stage1Type));
-
-  if (gearbox.numberOfStages > 1) {
-    stage = combine(
-      stage,
-      findStage(
-        gearbox.stage2Type,
-        gearbox.stage2Ratio,
-        stage.torque * 1000,
-        torqueCatalog,
-      ),
-    );
-    designation.push(typeDesignation(gearbox.stage2Type));
-  }
-
-  if (gearbox.numberOfStages > 2) {
-    stage = combine(
-      stage,
-      findStage(
-        gearbox.stage3Type,
-        gearbox.stage3Ratio,
-        stage.torque * 1000,
-        torqueCatalog,
-      ),
-    );
-    designation.push(typeDesignation(gearbox.stage3Type));
-  }
+  const stage = stages.reduce((a, b) => combine(a, b));
+  const designation: string[] = fits.map((f) => typeDesignation(f.type));
   designation.push(stage.gearRatio.toFixed());
 
   const efficiency25 = stage.efficiency100 * 0.975;
@@ -106,12 +115,8 @@ export function findGearbox(
 
 function combine(
   a: GearboxStageComponent,
-  b?: GearboxStageComponent,
+  b: GearboxStageComponent,
 ): GearboxStageComponent {
-  if (typeof b == "undefined") {
-    return a;
-  }
-
   return {
     inputTorque: a.inputTorque,
     torque: b.torque,
@@ -133,14 +138,14 @@ function findStage(
 ): GearboxStageComponent | undefined {
   return torqueCatalog
     .filter((torque) => {
+      // a stage must be within both its ratio range and its limit for the
+      // required torque (Nm): worm 10 kNm, bevel 100 kNm
       if (type == "worm") {
-        if (torque <= 10000) {
-          return true;
-        }
-
-        if (gearRatio >= 10 && gearRatio <= 40) {
-          return true;
-        }
+        return (
+          inputTorque <= StageTorqueLimit.worm! &&
+          gearRatio >= 10 &&
+          gearRatio <= 40
+        );
       }
 
       if (type == "helical" && gearRatio >= 3 && gearRatio <= 8) {
@@ -152,13 +157,11 @@ function findStage(
       }
 
       if (type == "bevel") {
-        if (torque <= 100000) {
-          return true;
-        }
-
-        if (gearRatio >= 2 && gearRatio <= 3) {
-          return true;
-        }
+        return (
+          inputTorque <= StageTorqueLimit.bevel! &&
+          gearRatio >= 2 &&
+          gearRatio <= 3
+        );
       }
 
       return false;
