@@ -23,6 +23,9 @@ Still open:
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------- |
 | [#106](https://github.com/driveconstructor/driveconstructor/pull/106) | THD(u): ×100 error fixed; estimated at the converter terminals, including the transformer u_k (IEC 60076-5) | SYS-3 answers change                       | waiting for your review         |
 | [#125](https://github.com/driveconstructor/driveconstructor/pull/125) | Low-speed derating only for self-ventilated (IC411) motors in conveyors and winches, as for pumps           | SYS-2 (IC416), C-1 and EM-6 (water-cooled) | you disagreed; see the question |
+| [#128](https://github.com/driveconstructor/driveconstructor/pull/128) | Motor current follows torque below base speed, power above it (EM-2)                                        | SYS-1: converters 200 / 250 kW             | waiting for your review         |
+| [#129](https://github.com/driveconstructor/driveconstructor/pull/129) | Converter current at 30 °C: 102 % as in the textbook (was 105 %)                                            | SYS-1: converters 200 / 160 kW             | waiting for your review         |
+| [#130](https://github.com/driveconstructor/driveconstructor/pull/130) | Converter current not divided by the cable efficiency                                                       | none with default inputs; long cables      | waiting for your review         |
 
 Question on #125: which rule do you want for the low-speed derating?
 
@@ -31,7 +34,9 @@ Question on #125: which rule do you want for the low-speed derating?
 - (b) Derate IC416 in all applications, pumps included.
 - (c) Another rule (please describe).
 
-Each PR lists its changes, the effect on the exercises and its questions.
+Each PR lists its changes, the effect on the exercises and its questions. From
+#128 on, each PR is one decision with a recommended solution: accept (merge) or
+decline (close). They are independent of each other.
 
 ## 2. Exercise cases without a complete design today
 
@@ -51,13 +56,8 @@ model or the exercise data change?
 
 In proposed order. Each would become a PR for your review, like the ones above.
 
-1. **Motor working current (EM-2).** Below base speed the current is scaled with
-   power, above base speed with torque; it should be the other way round, and
-   the magnetising current is ignored at part load. Example: 30 kW at 1000 rpm
-   on a 45 kW, 1481 rpm motor gives 61.5 A; about 90 A is expected. Converters
-   and cables are sized from this current, so they can be too small.
-   - Use `I ≈ Ir·T/Tr` below base speed (or include the magnetising current) and
-     `I ≈ Ir·P/Pr` above?
+1. **Motor working current (EM-2).** Now
+   [#128](https://github.com/driveconstructor/driveconstructor/pull/128).
 2. **Winch drum diameters (AP-4, AP-5).**
    - An empty drum larger than the full drum is accepted and undersizes the
      motor (1.0 / 0.5 m: torque computed for 2.5 kNm, 5 kNm needed). Should this
@@ -174,22 +174,13 @@ Which one should change?
 | Sine filter              | 30–40 % of converter cost, 3–10 % voltage drop                     | about 22 %, drop not applied; no filters for MV converters              |
 | DFIM limits              | 70–130 % of synchronous speed                                      | also 1000–3000 rpm synchronous, 1–7.1 MW, IE4 and B3 only               |
 
-The converter ambient factor decides SYS-1. The 1000 rpm motor (132 kW) draws
-245.3 A at the operating point. The model divides this by 1.05 (and by the cable
-efficiency, 99.43 % since #122), which gives 234.9 A, so the 160 kW converter
-(240.5 A) fits. With the textbook's 102 % it would be 241.9 A, and the 1000 rpm
-design would need the 200 kW converter, while the 1500 rpm design (242.4 A)
-keeps the 160 kW one. Should the converter current also be divided by the cable
-efficiency?
+The SYS-1 converter depends on three decisions, now separate PRs: the motor
+current (#128), the ambient factor (#129) and the cable efficiency (#130).
 
-Self-ventilated (IC411) motors below their rated speed: for pumps the model
-checks the cooling only for positive-displacement pumps at their minimal speed.
-In SYS-1 the 1500 rpm motor (200 kW, 1283 Nm) runs continuously at 1050 rpm, 70
-% of its speed, with 1141 Nm, 89 % of its rated torque, and no derating is
-applied. Should the reduced cooling at the operating speed be checked for
-centrifugal pumps too? With a typical loadability curve for converter-fed
-self-ventilated motors this may change the 1500 rpm motor, and with it the SYS-1
-comparison.
+Self-ventilated (IC411) motors below their rated speed (SYS-1, 1500 rpm motor at
+1050 rpm with 89 % of its rated torque): checked with the model's own
+loadability curve, the motor may carry 1546 Nm there, more than the 1141 Nm
+needed, so the result does not change. No decision needed.
 
 ### 4.4 Wind turbine design: weight and cost
 
