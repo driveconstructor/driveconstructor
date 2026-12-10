@@ -99,7 +99,7 @@ export function findTrafoCandidates(
                           voltageHVmax,
                           ratedPower,
                         );
-                        const footprint = height * width;
+                        const footprint = width * depth;
                         const impedance = getShortCircuitImpedance(ratedPower);
 
                         return {

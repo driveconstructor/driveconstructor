@@ -95,9 +95,10 @@ test("Defaults", async ({ page }) => {
   // Change duty cycle from 100% to 80%
   await page.getByLabel("Duty, %:").selectOption("80");
 
-  // With lower duty cycle, should still get same motor selection
+  // With lower duty cycle, the thermally equivalent torque is lower, so a
+  // smaller motor fits
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
-    "PM-630-LV-400-SH630-ACS-IP2x-CI-200-B3-IE4",
+    "PM-500-LV-400-SH560-ACS-IP2x-CI-200-B3-IE4",
   );
 
   await page.getByTestId("emachine[0].<selected>").click();

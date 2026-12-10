@@ -221,7 +221,7 @@ export function findFcConverters(
                     efficiency75: efficiency75(efficiency100, applicationType),
                     efficiency50: efficiency50(efficiency100, applicationType),
                     efficiency25: efficiency25(efficiency100, applicationType),
-                    footprint: width * height,
+                    footprint: width * depth,
                     volume,
                     ratedPower: ratedPowerLO,
                     mounting,

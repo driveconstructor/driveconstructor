@@ -108,8 +108,9 @@ export function createMechanism(system: System): Mechanism {
 
     return {
       ratedSpeed: input.wind.ratedSpeed,
-      // kNm => Nm
-      ratedTorque: input.wind.ratedTorque * 1000,
+      // kNm => Nm; derated as for pumps
+      ratedTorque:
+        (input.wind.ratedTorque * 1000) / input.emachine.overallTorqueDerating,
       powerOnShaft: input.wind.powerOnShaft,
       minimalSpeed: 0,
       ratedMinimalSpeed: input.wind.ratedSpeedOfBlades,
@@ -123,7 +124,7 @@ export function createMechanism(system: System): Mechanism {
     system.kind == "winch-gb-fc-tr"
   ) {
     const input = system.input as WinchFc["input"];
-    return createWinchOrConveyor(input.winch);
+    return createWinchOrConveyor(input.winch, input.emachine);
   } else if (
     system.kind == "conveyor-fc" ||
     system.kind == "conveyor-gb-fc" ||
@@ -131,18 +132,21 @@ export function createMechanism(system: System): Mechanism {
     system.kind == "conveyor-gb-fc-tr"
   ) {
     const input = system.input as ConveyorFc["input"];
-    return createWinchOrConveyor(input.conveyor);
+    return createWinchOrConveyor(input.conveyor, input.emachine);
   } else {
     throw new Error("Unsupported type");
   }
 }
 
-function createWinchOrConveyor(input: Winch | Conveyor) {
+function createWinchOrConveyor(input: Winch | Conveyor, emachine: EMachine) {
   const currentK = getCurrentK(input);
 
   return {
     ratedSpeed: input.ratedSpeed,
-    ratedTorque: input.ratedTorque * 1000,
+    // the thermally equivalent torque for the duty, derated as for pumps
+    ratedTorque:
+      (input.ratedTorque * 1000 * input.dutyCorrection) /
+      emachine.overallTorqueDerating,
     powerOnShaft: input.powerOnShaft,
     minimalSpeed: input.minimalSpeed,
     ratedMinimalSpeed: input.minimalSpeed,
@@ -272,13 +276,18 @@ export function withCandidates(system: System): System {
     }
   }
 
-  const emachine = findEMachineCandidates(
-    system.input.emachine,
-    system.input.grid,
-    mechanism,
-    trafoRatio,
-    system,
-  );
+  // without a gearbox the machine would be sized for the wrong speed and
+  // torque, so a geared system with no gearbox candidate stops here
+  const noGearbox = candidates.gearbox?.length === 0;
+  const emachine = noGearbox
+    ? []
+    : findEMachineCandidates(
+        system.input.emachine,
+        system.input.grid,
+        mechanism,
+        trafoRatio,
+        system,
+      );
   if (emachine.length == 1) {
     components = { ...components, emachine: emachine[0] };
   }
