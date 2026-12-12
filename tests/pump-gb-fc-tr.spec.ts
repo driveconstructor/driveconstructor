@@ -22,20 +22,20 @@ test("Defaults", async ({ page }) => {
     "2Q-2L-660-200-IP2x-AC-F-6p",
   );
   await expect(page.getByTestId("trafo[0].designation")).toContainText(
-    "D-S-00190-06600-AC-IP5x",
+    "D-S-00175-06600-AC-IP5x",
   );
   await expect(page.getByTestId("trafo[0].voltageLVmax")).toContainText("700");
   await expect(page.getByTestId("trafo[0].voltageHVmax")).toContainText("6600");
   await expect(page.getByTestId("trafo[0].currentHVmax")).toContainText(
-    "16.62",
+    "16.84",
   );
   await expect(page.getByTestId("trafo[0].currentLVmax")).toContainText(
-    "156.71",
+    "144.34",
   );
   await expect(page.getByTestId("trafo[0].efficiency100")).toContainText(
     "98.01",
   );
-  await expect(page.getByTestId("trafo[0].ratedPower")).toContainText("190");
+  await expect(page.getByTestId("trafo[0].ratedPower")).toContainText("175");
   await expect(page.getByTestId("trafo[0].typeII")).toContainText("dry");
   await expect(page.getByTestId("trafo[0].typeIII")).toContainText("2-winding");
   await expect(page.getByTestId("trafo[0].typeIV")).toContainText(
@@ -45,13 +45,13 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("trafo[0].protection")).toContainText(
     "IP54/55",
   );
-  await expect(page.getByTestId("trafo[0].weight")).toContainText("909.7");
-  await expect(page.getByTestId("trafo[0].height")).toContainText("1.26");
-  await expect(page.getByTestId("trafo[0].width")).toContainText("1.05");
-  await expect(page.getByTestId("trafo[0].price")).toContainText("6025");
-  await expect(page.getByTestId("trafo[0].depth")).toContainText("0.6976");
+  await expect(page.getByTestId("trafo[0].weight")).toContainText("859.94");
+  await expect(page.getByTestId("trafo[0].height")).toContainText("1.24");
+  await expect(page.getByTestId("trafo[0].width")).toContainText("1.03");
+  await expect(page.getByTestId("trafo[0].price")).toContainText("5734");
+  await expect(page.getByTestId("trafo[0].depth")).toContainText("0.6847");
   await expect(page.getByTestId("trafo[0].designation")).toContainText(
-    "D-S-00190-06600-AC-IP5x",
+    "D-S-00175-06600-AC-IP5x",
   );
   await page.getByTestId("trafo.<icon>").click();
   await page.getByText("More...").first().click();
@@ -64,7 +64,7 @@ test("Defaults", async ({ page }) => {
   );
   await page.getByTestId("trafo[0].designation").click();
   await expect(page.getByTestId("trafo[0].designation")).toContainText(
-    "D-I-00190-06600-AC-IP5x",
+    "D-I-00175-06600-AC-IP5x",
   );
 });
 
