@@ -2,7 +2,8 @@ import { isIn, VoltageY } from "./voltage";
 export type FcVoltageYType = "LV" | "MV1" | "MV2" | "LVX";
 export type FcVoltageY = VoltageY<FcVoltageYType>;
 
-const LowVoltage = [400, 660];
+// 480 V for 440–500 V grids (e.g. 480 V in North America, 440 V on ships)
+const LowVoltage = [400, 480, 660];
 const MediumVoltage1 = [2460, 3300, 4160];
 const MediumVoltage2 = [6000, 6600, 10000, 11000];
 

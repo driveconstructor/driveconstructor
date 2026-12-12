@@ -23,7 +23,7 @@ describe("sizing utilities", () => {
     expect(findVoltageY(100)?.value).toBe(400);
     expect(findVoltageY(400)?.value).toBe(400);
     expect(findVoltageY(405)?.value).toBe(400);
-    expect(findVoltageY(450)?.value).toBe(660);
+    expect(findVoltageY(450)?.value).toBe(480);
     expect(findVoltageY(600)?.value).toBe(660);
     expect(findVoltageY(1000)?.value).toBe(3300);
     expect(findVoltageY(3000)?.value).toBe(3300);
