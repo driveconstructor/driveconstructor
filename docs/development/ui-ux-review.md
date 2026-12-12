@@ -9,7 +9,7 @@ the student where they are, what is missing or what to do next. Five of
 Nielsen's ten heuristics score 2 out of 5. Key actions also fail basic keyboard
 and screen-reader access.
 
-The five changes that matter most, all possible in the current static GitHub
+The six changes that matter most, all possible in the current static GitHub
 Pages setup:
 
 1. **Show progress and a "done" state** on the design page, and keep Save and
@@ -22,6 +22,8 @@ Pages setup:
    price, power, speed and efficiency.
 5. **Make every action a labelled button,** which fixes keyboard access and the
    icon-only toolbars in one pass.
+6. **Fix My systems:** correct the spider diagram students hand in, and stop
+   unsaved work from being overwritten.
 
 The full list is 22 changes in three phases; Phase 1 is about two weeks of work.
 Each change is validated by expert review against established practice, and
@@ -202,6 +204,96 @@ or clickable divs that a keyboard or screen reader cannot use.
   below about 768 px.
 - The docs already handle mobile well, since Fumadocs is responsive.
 
+## My systems redesign
+
+My systems is the weakest page and the one exercises depend on: P-6, the
+drive-system exercises and the electric-machine exercises ask students to
+compare variants on a spider diagram, and this page is the only place it exists.
+Today its numbers cannot be trusted, and student work can be lost without
+warning.
+
+### Problems found
+
+**Comparison**
+
+- **Wrong tooltip values.** The tooltip reads values by position in the full
+  parameter list (`ComparisonGraph.tsx`). Once a middle parameter is unticked
+  (e.g. efficiency at 75 %), every later axis shows its neighbour's value.
+- **A bigger polygon is not better.** Efficiency is better higher; price,
+  volume, weight and THD are better lower. All axes point outward the same way.
+- **Axis labels are code keys** (`efficiency100`, `footprint`); the textbook
+  figure uses "Efficiency @ 100% load", "System price".
+- **Pale blue/violet palette**, only 10 colours: an 11th system gets none.
+- **Any systems can be compared**, a pump against a winch included.
+
+**List**
+
+- Each row repeats all ten labels beside its values; there is no column header.
+- No sort, filter, search or grouping by application; the topology shows only as
+  schema icons.
+- No status: incomplete systems have a disabled checkbox with no reason, yet
+  "Select all" selects them.
+- No link from a row to its report.
+
+**Data safety**
+
+- **A new system of the same topology overwrites the unsaved draft without
+  warning.** A student who never clicks the save icon loses earlier work.
+- Systems live only in this browser's localStorage; the page does not say so or
+  suggest a backup.
+- Delete has no undo; an import with an existing id replaces that system without
+  asking.
+
+**Controls**
+
+- Four unlabelled toolbar icons; name, rename and duplicate use `prompt()`; the
+  delete message reads "Confirm removal of 1 systems?".
+
+### Target design
+
+```
+ My systems                                        [+ New system] [Import] [Back up all]
+ Saved in this browser only. Last backup: never.
+ [All] [Pumps 4] [Wind 1] [Winch 0] [Conveyor 2]          Search by name
+
+  3 selected:  [Compare]  [Export]  [Delete]
+ [ ] Name           Topology   Status           Price EUR  Eff 100 %  Volume m3  Weight kg  Updated
+ [x] P-2 cheapest   FC         Complete            37,893       92.1       0.44      1,045  today
+ [x] P-3 efficient  GbFc       Complete            41,210       94.3       0.51      1,190  today
+ [ ] P-6 mountain   FcTr       Pick converter           -          -          -          -  2 days
+                                                     [Open] [Report] [... Duplicate / Rename]
+ Unsaved drafts (2): Pump FC draft, Winch GbFc draft              [Save] [Discard]
+```
+
+```
+ Comparing 3 pump systems                                    [Print / save as image]
+ +----------- table -------------+   +-------- spider diagram ---------+
+ |            P-2     P-3    P-4 |   | outward = better on every axis  |
+ | Price EUR  37,893* 41,210 ... |   | "Price (lower is better)"       |
+ | Eff 100 %  92.1    94.3*  ... |   | legend, distinct colours,       |
+ | vs P-2     -       +8.8 % ... |   | real values on hover            |
+ +-------------------------------+   +---------------------------------+
+```
+
+The best value in each row is starred; the diagram follows the textbook figure:
+readable axis names, a legend, clearly distinct colours. The list and comparison
+keep their current places on the page.
+
+### Plan
+
+| Step                       | What                                                                                                                                                                                                 | Effort |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| M1. Fix the comparison     | Fix the tooltip bug (with a test); flip lower-is-better axes and say so in the label; readable axis names; distinct colours with no 10-system limit; compare systems of one application only         | S      |
+| M2. Protect students' work | Show unsaved drafts with Save / Discard; "Saved in this browser only" notice and "Back up all"; undo after delete; ask before an import replaces a system                                            | M      |
+| M3. A real list            | Table with one header, units and sortable columns; status column ("Pick converter"); filter by application; search; labelled buttons; actions bar for selected systems; row links to Open and Report | M      |
+| M4. Comparison for hand-in | Values table beside the diagram, best value starred, difference against a chosen system; print or save as image                                                                                      | M      |
+| M5. Phones                 | Rows become cards; the comparison stacks                                                                                                                                                             | S      |
+
+M1 and M2 come first: M1 corrects numbers students already hand in, M2 stops
+silent loss of work. M1's axis direction and same-application rule change what
+the spider diagram shows, so A. Matveev approves them; the tooltip fix is a
+plain bug fix. M1–M5 replace backlog item 15.
+
 ## Improvement backlog
 
 22 changes in three phases, ordered so the first phase fixes the exercise
@@ -234,7 +326,7 @@ Effort: S = under a day, M = 1–3 days, L = a week or more.
 | 12  | In-page dialogs for name, rename and export instead of `prompt()` / `confirm()`                                                                                                     | Browser dialogs          | M      |
 | 13  | Number formatting: thousands separators, unit superscripts, 2 decimals for sizes                                                                                                    | Hard-to-read numbers     | S      |
 | 14  | Report as a hand-in page: inputs, chosen components, chart, date, print stylesheet; if incomplete, list what is missing with links back                                             | Report not usable        | M      |
-| 15  | My systems: empty state that explains how to save a system; labelled toolbar; radar axes with readable labels and a distinct palette                                                | Empty, cryptic page      | M      |
+| 15  | My systems: see My systems redesign, steps M1–M5 (M1 and M2 go into Phase 1)                                                                                                        | Empty, cryptic page      | M      |
 | 16  | Clearer home page, layout unchanged: one sentence on what the tool does, a small "New here? Start with an exercise" link under the intro, plain-word subtitles under topology names | Unclear entry point      | S      |
 
 ### Phase 3: accessibility, mobile, docs
