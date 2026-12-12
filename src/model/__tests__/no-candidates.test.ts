@@ -58,7 +58,7 @@ test("explains why exercise cases have no motor or converter", () => {
 });
 
 test("a load below the smallest motor is named, not shown as 0 kNm", () => {
-  // 1 l/s at 1 m: about 14 W, far below the smallest motor (1.1 kW)
+  // 1 l/s at 1 m: about 12 W, far below the smallest motor (1.1 kW)
   const reasons = size("pump-fc", [
     ["pump", "flow", 1],
     ["pump", "head", 1],
