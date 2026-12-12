@@ -114,6 +114,14 @@ export default function Input({
             Reset
           </button>
         </div>
+        {system.problems ? (
+          <div
+            className="px-2 pb-2 text-sm text-gray-500 break-normal"
+            data-testid="system.<problems>"
+          >
+            {["The results are not shown:", ...system.problems].join(" ")}
+          </div>
+        ) : null}
         <div hidden={errors.length == 0}>
           <Errors errors={errors} handleDismissClick={resetErrors}></Errors>
         </div>

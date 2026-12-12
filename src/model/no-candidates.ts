@@ -12,7 +12,9 @@ import {
 } from "./gearbox-sizing";
 import {
   createMechanism,
+  findConverterCandidates,
   getTrafoRatio,
+  Mechanism,
   withCandidates,
   withGearbox,
 } from "./sizing";
@@ -130,7 +132,8 @@ function explain(system: System): NoCandidateReasons {
         ? "No cable, so no converter is sized."
         : components.cable == null
           ? "Select a cable to size the converter."
-          : converterReason(
+          : (cableLossReason(system, mechanism) ??
+            converterReason(
               input.fconverter.type,
               components.emachine!.type,
               input.grid.voltage,
@@ -142,7 +145,7 @@ function explain(system: System): NoCandidateReasons {
                   "emachine",
                   "cable",
                 ]),
-            ));
+            )));
   }
 
   if (candidates.trafo?.length === 0) {
@@ -191,6 +194,23 @@ function converterReason(
   }
 
   return withAny(`No ${type} converter fits`, blockingOptions(), "converters");
+}
+
+// the converter current is raised by the cable losses: when converters fit
+// with a lossless cable, the cable is the reason
+function cableLossReason(system: System, mechanism: Mechanism): string | null {
+  const { emachine, cable } = system.components;
+  if (
+    cable!.efficiency100 >= 100 ||
+    findConverterCandidates(system, mechanism, emachine!, 100).length == 0
+  ) {
+    return null;
+  }
+  return `No converter fits because of the cable losses: the cable efficiency is only ${percent(cable!.efficiency100)}, so the cable is too long for this motor current and voltage.`;
+}
+
+function percent(value: number) {
+  return `${value.toLocaleString("en-US", { maximumSignificantDigits: 3 })} %`;
 }
 
 function withAny(start: string, blocking: string[], what: string) {
