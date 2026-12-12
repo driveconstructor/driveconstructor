@@ -7,7 +7,8 @@ export type VoltageY<V = VoltageYType> = {
   type: V;
 };
 
-const LowVoltage = [400, 660];
+// 480 V for 440–500 V grids (e.g. 480 V in North America, 440 V on ships)
+const LowVoltage = [400, 480, 660];
 const MediumVoltage = [3300, 6600, 10000];
 
 export const Voltage = [...LowVoltage, ...MediumVoltage];

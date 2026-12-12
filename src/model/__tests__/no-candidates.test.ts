@@ -42,7 +42,7 @@ test("explains why exercise cases have no motor or converter", () => {
   expect(
     size("pump-fc", [...pump, ["fconverter", "altitude", 4150]]).fconverter,
   ).toBe(
-    "No converter voltage fits: the converter must be rated for 590 V (voltage derating 0.68), between the 360–420 V and 594–693 V ranges.",
+    "No converter voltage fits: the converter must be rated for 590 V (voltage derating 0.68), between the 432–504 V and 594–693 V ranges.",
   );
   expect(
     size("pump-fc", [
@@ -55,4 +55,22 @@ test("explains why exercise cases have no motor or converter", () => {
   ).toBe(
     "2Q-2L-VSC-6p converters are for 360–693 V, and the converter must be rated for 6,000 V.",
   );
+});
+
+test("a 480 V grid gets 480 V motors and converters", () => {
+  const model = getModel("pump-fc");
+  let system = updateParam(
+    model,
+    { ...buildSystem(model), element: "grid" },
+    "voltage",
+    480,
+  );
+  for (const name of ["emachine", "cable"] as const) {
+    system = withCandidates({
+      ...system,
+      components: { ...system.components, [name]: system.candidates[name]![0] },
+    });
+  }
+  expect(system.components.emachine!.designation).toContain("-LV-480-");
+  expect(system.candidates.fconverter![0].designation).toContain("-480-");
 });
