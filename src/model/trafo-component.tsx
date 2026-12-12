@@ -43,6 +43,7 @@ export type TrafoComponent = {
   protection: EMachineProtectionType;
   footprint: number;
   volume: number;
+  impedance: number;
   efficiency75?: number;
   efficiency50?: number;
   efficiency25?: number;
@@ -75,6 +76,10 @@ export const TrafoComponentModel: ComponentModel<TrafoComponent> = {
     },
     ratedPower: {
       label: TrafoElement.params.ratedPower.label,
+      precision: 1,
+    },
+    impedance: {
+      label: "Short-circuit impedance, %",
       precision: 1,
     },
     typeII: {

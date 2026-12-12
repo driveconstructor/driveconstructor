@@ -59,6 +59,7 @@ export const SystemParamsModel: SystemParamsModelType = {
   ...WeightParam,
   thdU: {
     label: "THD(u), %",
+    precision: 3,
   },
   thdI: {
     label: "THD(i), %",

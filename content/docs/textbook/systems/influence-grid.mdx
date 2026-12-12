@@ -82,6 +82,31 @@ $$I_L$$ - fundamental frequency component of the load current.
 The stiffer the grid will be (the higher the SCR) the more harmonics the FC is
 usually allowed to inject into the grid.
 
+#### How DriveConstructor estimates THD(u)
+
+The FC is connected to the LV side of its supply transformer, so the
+short-circuit power there is limited both by the grid ($$S_{sc}$$) and by the
+transformer (rated power $$S_T$$, short-circuit impedance $$u_k$$ in p.u.):
+
+```math
+S_{sc,LV}=\frac{1}{\frac{1}{S_{sc}}+\frac{u_k}{S_T}}
+```
+
+The short-circuit ratio is taken as $$SCR=S_{sc,LV}/P_{FC}$$, where $$P_{FC}$$
+is the rated power of the FC, and the voltage distortion at the FC terminals is
+estimated as
+
+```math
+THD(u)\approx\frac{K}{SCR}\ \%
+```
+
+with $$K=200$$ for a 6-pulse 2Q FC, $$K=120$$ for a 12-pulse 2Q FC with a
+3-winding transformer and $$K=150$$ for a 4Q FC. SCR is limited to at least 20.
+
+For example, a 160 kW 6-pulse FC with a 190 kVA transformer ($$u_k$$ = 4 %) on a
+1000 MVA grid: $$S_{sc,LV}$$ = 4.73 MVA, SCR = 29.5, THD(u) ≈ 6.8 %. The
+transformer impedance dominates: the grid alone would give SCR = 6250.
+
 Influence of the topology and the filters is presented in a few diagrams below.
 Standard uncontrolled 6-pulse rectifier with a choke as the input filter
 (Fig.4,a) produced quite a lot of current distortion (Fig.4,b).
