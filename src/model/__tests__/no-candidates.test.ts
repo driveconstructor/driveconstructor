@@ -56,3 +56,20 @@ test("explains why exercise cases have no motor or converter", () => {
     "2Q-2L-VSC-6p converters are for 360–693 V, and the converter must be rated for 6,000 V.",
   );
 });
+
+test("a load below the smallest motor is named, not shown as 0 kNm", () => {
+  // 1 l/s at 1 m: about 14 W, far below the smallest motor (1.1 kW)
+  const reasons = size("pump-fc", [
+    ["pump", "flow", 1],
+    ["pump", "head", 1],
+  ]);
+  expect(reasons.emachine).toMatch(
+    /^No motor rating for [\d.]+ Nm at 1,450 rpm: the load \([\d.]+ kW\) is below the smallest motor, 1.1 kW/,
+  );
+});
+
+test("a pump needs some flow and head", () => {
+  const { head, flow } = getModel("pump-fc").input.pump.params;
+  expect(head.range!.min).toBeGreaterThan(0);
+  expect(flow.range!.min).toBeGreaterThan(0);
+});
