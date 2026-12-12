@@ -124,6 +124,7 @@ function explain(system: System): NoCandidateReasons {
               input.grid.voltage,
               input.fconverter.voltageDerating,
               trafoRatio,
+              input.trafo != null,
               () =>
                 blockingOptions(system, "fconverter", [
                   "gearbox",
@@ -148,6 +149,7 @@ function converterReason(
   gridVoltage: number,
   derating: number,
   trafoRatio: number,
+  hasTrafo: boolean,
   blockingOptions: () => string[],
 ): string {
   const allowed = converterOptionsList[emachineType];
@@ -162,6 +164,13 @@ function converterReason(
   const range = ranges.find((v) => v.min <= voltage && voltage <= v.max);
   const needs = `the converter must be rated for ${volts(voltage)}${deratingNote(derating)}`;
 
+  // systems without a transformer offer only low-voltage converters
+  const lowVoltageMax = ranges.filter((v) => v.type == "LV").pop()!.max;
+  const noTrafo =
+    !hasTrafo && voltage > lowVoltageMax
+      ? ` Without a transformer only low-voltage converters (up to ${volts(lowVoltageMax)}) are offered; for this grid choose a system with a transformer.`
+      : "";
+
   if (range == null) {
     const below = ranges.filter((v) => v.max < voltage).pop();
     const above = ranges.find((v) => v.min > voltage);
@@ -169,13 +178,14 @@ function converterReason(
       `No converter voltage fits: ${needs}, ` +
       (below && above
         ? `between the ${span([below])} and ${span([above])} ranges.`
-        : `outside the converter voltages (${span(ranges)}).`)
+        : `outside the converter voltages (${span(ranges)}).`) +
+      noTrafo
     );
   }
 
   const supported = FConverterVoltageTypes[type];
   if (!supported.includes(range.type)) {
-    return `${type} converters are for ${span(ranges.filter((v) => supported.includes(v.type)))}, and ${needs}.`;
+    return `${type} converters are for ${span(ranges.filter((v) => supported.includes(v.type)))}, and ${needs}.${noTrafo}`;
   }
 
   return withAny(`No ${type} converter fits`, blockingOptions(), "converters");

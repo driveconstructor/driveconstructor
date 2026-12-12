@@ -53,6 +53,6 @@ test("explains why exercise cases have no motor or converter", () => {
       ["grid", "voltage", 6000],
     ]).fconverter,
   ).toBe(
-    "2Q-2L-VSC-6p converters are for 360–693 V, and the converter must be rated for 6,000 V.",
+    "2Q-2L-VSC-6p converters are for 360–693 V, and the converter must be rated for 6,000 V. Without a transformer only low-voltage converters (up to 693 V) are offered; for this grid choose a system with a transformer.",
   );
 });
