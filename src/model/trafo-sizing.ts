@@ -68,8 +68,11 @@ export function findTrafoCandidates(
                       EMachineProtection.filter(
                         (p) => p == trafo.protection,
                       ).flatMap((protection) => {
+                        // the HV winding works at the grid voltage;
+                        // voltageHVmax is the catalogue voltage class
                         const currentHVmax =
-                          (ratedPower * 1000) / (Math.sqrt(3) * voltageHVmax);
+                          (ratedPower * 1000) /
+                          (Math.sqrt(3) * trafo.sideVoltageHV);
                         const currentLVmax =
                           (ratedPower * 1000) / (Math.sqrt(3) * voltageLVmax);
                         const efficiency100 =
