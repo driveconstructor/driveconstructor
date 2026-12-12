@@ -49,11 +49,10 @@ test("Defaults", async ({ page }) => {
   );
   await page.getByTestId("emachine[0].<selected>").check();
   await expect(page.getByTestId("fconverter[0].designation")).toContainText(
-    "2Q-2L-400-160-IP2x-AC-W-6p",
+    "2Q-2L-400-315-IP2x-AC-F-6p",
   );
-  await expect(page.getByTestId("fconverter[1].designation")).toContainText(
-    "2Q-2L-400-200-IP2x-AC-F-6p",
-  );
+  // only one converter fits the current of this motor (about 396 A)
+  await expect(page.getByTestId("fconverter[1].designation")).toHaveCount(0);
 });
 
 test("2 helical stages", async ({ page }) => {
