@@ -26,6 +26,10 @@ Still open:
 | [#128](https://github.com/driveconstructor/driveconstructor/pull/128) | Motor current follows torque below base speed, power above it (EM-2)                                        | SYS-1: converters 200 / 250 kW             | waiting for your review         |
 | [#129](https://github.com/driveconstructor/driveconstructor/pull/129) | Converter current at 30 °C: 102 % as in the textbook (was 105 %)                                            | SYS-1: converters 200 / 160 kW             | waiting for your review         |
 | [#130](https://github.com/driveconstructor/driveconstructor/pull/130) | Converter current not divided by the cable efficiency                                                       | none with default inputs; long cables      | waiting for your review         |
+| [#131](https://github.com/driveconstructor/driveconstructor/pull/131) | Pump flow and head start at 1; clearer message for loads outside the motor range (range fix, FYI)           | none                                       | waiting for merge               |
+| [#132](https://github.com/driveconstructor/driveconstructor/pull/132) | Without a transformer, MV grids are told to use a system with a transformer                                 | FC-1: message only                         | waiting for your review         |
+| [#133](https://github.com/driveconstructor/driveconstructor/pull/133) | Transformer HV current at the grid voltage, not the class voltage                                           | 6 kV grid: 190 → 175 kVA                   | waiting for your review         |
+| [#134](https://github.com/driveconstructor/driveconstructor/pull/134) | 480 V class for motors and converters (440–500 V grids)                                                     | FC-4: message only                         | waiting for your review         |
 
 Question on #125: which rule do you want for the low-speed derating?
 
