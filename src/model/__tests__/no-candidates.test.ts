@@ -55,4 +55,11 @@ test("explains why exercise cases have no motor or converter", () => {
   ).toBe(
     "2Q-2L-VSC-6p converters are for 360–693 V, and the converter must be rated for 6,000 V. Without a transformer only low-voltage converters (up to 693 V) are offered; for this grid choose a system with a transformer.",
   );
+  // a 690 V grid with a derated converter does not need a transformer
+  expect(
+    size("pump-fc", [
+      ["grid", "voltage", 690],
+      ["fconverter", "altitude", 3000],
+    ]).fconverter,
+  ).not.toContain("transformer");
 });

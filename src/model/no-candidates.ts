@@ -164,10 +164,11 @@ function converterReason(
   const range = ranges.find((v) => v.min <= voltage && voltage <= v.max);
   const needs = `the converter must be rated for ${volts(voltage)}${deratingNote(derating)}`;
 
-  // systems without a transformer offer only low-voltage converters
+  // systems without a transformer offer only low-voltage converters; the grid
+  // voltage, not the derated one, as derating is solved otherwise
   const lowVoltageMax = ranges.filter((v) => v.type == "LV").pop()!.max;
   const noTrafo =
-    !hasTrafo && voltage > lowVoltageMax
+    !hasTrafo && gridVoltage > lowVoltageMax
       ? ` Without a transformer only low-voltage converters (up to ${volts(lowVoltageMax)}) are offered; for this grid choose a system with a transformer.`
       : "";
 
