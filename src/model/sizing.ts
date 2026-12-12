@@ -28,6 +28,7 @@ import { SystemParamsType } from "./system-params";
 import { TrafoComponent, TrafoComponentModel } from "./trafo-component";
 import { findTrafoCandidates } from "./trafo-sizing";
 import { haveSameContent } from "./utils";
+import { verifySystem } from "./verify";
 import { findVoltageY } from "./voltage";
 import { Winch } from "./winch";
 import { WinchFc } from "./winch-system";
@@ -356,7 +357,7 @@ export function withCandidates(system: System): System {
     candidates = { ...candidates, trafo };
   }
 
-  const params = haveSameContent(Object.keys(components), [
+  const calculated = haveSameContent(Object.keys(components), [
     ...required,
     EMachineComponentModel.kind,
     CableComponentModel.kind,
@@ -365,7 +366,17 @@ export function withCandidates(system: System): System {
     ? calculateParams(components, system.input.grid.shortCircuitPower)
     : null;
 
-  return updateSystem({ ...system, candidates, components, params });
+  // results that fail a check are not shown; the problems say why
+  const problems = calculated ? verifySystem(components, calculated) : [];
+  const params = problems.length == 0 ? calculated : null;
+
+  return updateSystem({
+    ...system,
+    candidates,
+    components,
+    params,
+    problems: problems.length == 0 ? undefined : problems,
+  });
 }
 
 function distinctFcByMounting(fconverter: FConverterComponent[]) {

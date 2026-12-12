@@ -98,6 +98,8 @@ export type System = (
 ) & {
   // to make type script access different types for systems
   input: Record<string, Record<string, any>>;
+  // why the results are not shown: a sized system failed a check
+  problems?: string[];
 };
 
 export type SystemKind = System["kind"];
