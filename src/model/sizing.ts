@@ -307,7 +307,6 @@ export function withCandidates(system: System): System {
   if (components.emachine && components.cable) {
     let candidates = findFcConverters(
       system.input.grid.voltage,
-      components.cable.efficiency100,
       system.input.fconverter,
       components.emachine.workingCurrent,
       trafoRatio,

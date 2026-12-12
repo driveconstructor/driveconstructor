@@ -49,7 +49,6 @@ export function getConverterPowerFraction(
 
 export function findFcConverters(
   systemVoltage: number,
-  cableEfficiency100: number,
   fconverter: FConverter,
   emachineWorkingCurrent: number,
   trafoRatio: number,
@@ -245,12 +244,10 @@ export function findFcConverters(
     )
     .filter((fc) => FConverterVoltageFiltering[fc.type](fc))
     .filter((fc) => {
-      const efficiencyK =
-        applicationType == "wind" ? 1 : cableEfficiency100 / 100;
+      // the cable is in series with the motor and carries the same current;
+      // its losses add voltage drop and power, not current
       const current =
-        (emachineWorkingCurrent /
-          fconverter.overallCurrentDerating /
-          efficiencyK) *
+        (emachineWorkingCurrent / fconverter.overallCurrentDerating) *
         converterPowerFraction;
 
       if (currentK) {
