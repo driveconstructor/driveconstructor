@@ -1,5 +1,6 @@
 import { getApplicationType } from "./application";
 import { CandidatesType, ComponentsType } from "./component";
+import { ERatedPower } from "./emachine";
 import { findTypeSpeedTorque } from "./emachine-sizing";
 import { converterOptionsList } from "./fconverter";
 import { FConverterVoltageTypes } from "./fconverter-types";
@@ -80,7 +81,18 @@ function explain(system: System): NoCandidateReasons {
     } else if (
       findTypeSpeedTorque(input.emachine.type, mechanism).length == 0
     ) {
-      reasons.emachine = `No motor rating for ${kNm(mechanism.ratedTorque)} kNm at ${rpm(mechanism.ratedSpeed)}.`;
+      // the load power, to tell a load below the smallest motor or above the
+      // largest one (a motor is not oversized more than 1 / 0.6 in torque)
+      const power = (mechanism.ratedTorque * mechanism.ratedSpeed) / 9550;
+      const smallest = ERatedPower[0];
+      const largest = ERatedPower[ERatedPower.length - 1];
+      reasons.emachine =
+        `No motor rating for ${torque(mechanism.ratedTorque)} at ${rpm(mechanism.ratedSpeed)}` +
+        (power < smallest * 0.6
+          ? `: the load (${kW(power)}) is below the smallest motor, ${smallest} kW, which would be oversized more than 1.67 times.`
+          : power > largest
+            ? `: the load (${kW(power)}) is above the largest motor, ${number(largest)} kW.`
+            : ".");
     } else if (onlyDfimWithOtherProtection(system)) {
       reasons.emachine =
         "Only a DFIM fits, and DFIM is not offered with IP21/23 protection. Choose IP54/55.";
@@ -269,4 +281,15 @@ function rpm(value: number) {
 
 function kNm(nm: number) {
   return (nm / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 });
+}
+
+// Nm below 1 kNm, so that small loads do not show as "0 kNm"
+function torque(nm: number) {
+  return nm < 1000
+    ? `${nm.toLocaleString("en-US", { maximumSignificantDigits: 3 })} Nm`
+    : `${kNm(nm)} kNm`;
+}
+
+function kW(kw: number) {
+  return `${kw.toLocaleString("en-US", { maximumSignificantDigits: 3 })} kW`;
 }
