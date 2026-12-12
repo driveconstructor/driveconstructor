@@ -144,7 +144,9 @@ function FConverterElement(
           const deratingA =
             fc.altitude > 1000 ? 1 - 0.000066 * (fc.altitude - 1000) : 1;
 
-          const K1 = fc.ambientTemperature > 40 ? 0.02 : 0.005;
+          // below 40 °C the converter may carry a little more current:
+          // 102 % at 30 °C, as in the textbook (was 105 %)
+          const K1 = fc.ambientTemperature > 40 ? 0.02 : 0.002;
           const K2 = fc.coolantTemperature > 35 ? 0.02 : 0.005;
 
           const deratingT = 1 - K1 * (fc.ambientTemperature - 40);
