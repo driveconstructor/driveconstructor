@@ -1,4 +1,5 @@
 import { expect, test } from "@jest/globals";
+import { explainNoCandidates } from "../no-candidates";
 import { withCandidates } from "../sizing";
 import { buildSystem, updateParam } from "../store";
 import { getModel, System } from "../system";
@@ -33,6 +34,12 @@ test("results that are not physical are not shown, with the reason", () => {
       /^The cable would lose .* more than the power it carries/,
     ),
   ]);
+
+  // 3.5 km keeps a little efficiency, but no converter fits: the cable is
+  // named as the reason, not the converter
+  expect(explainNoCandidates(sized(3500)).fconverter).toMatch(
+    /^No converter fits because of the cable losses: the cable efficiency is only 2.7 %/,
+  );
 
   // without a cable (converter on the motor) the results stay
   const none = sized(0);

@@ -306,21 +306,12 @@ export function withCandidates(system: System): System {
 
   let fconverter: FConverterComponent[] = [];
   if (components.emachine && components.cable) {
-    let candidates = findFcConverters(
-      system.input.grid.voltage,
+    fconverter = findConverterCandidates(
+      system,
+      mechanism,
+      components.emachine,
       components.cable.efficiency100,
-      system.input.fconverter,
-      components.emachine.workingCurrent,
-      trafoRatio,
-      applicationType,
-      mechanism.currentK,
-      components.emachine.type,
     );
-
-    const allowedTypes = converterOptionsList[components.emachine.type];
-    candidates = candidates.filter((fc) => allowedTypes.includes(fc.type));
-
-    fconverter = distinctFcByMounting(candidates);
     if (fconverter.length == 1) {
       components = { ...components, fconverter: fconverter[0] };
     }
@@ -377,6 +368,30 @@ export function withCandidates(system: System): System {
     params,
     problems: problems.length == 0 ? undefined : problems,
   });
+}
+
+// the converters for a chosen motor and cable efficiency; also used to tell
+// whether the cable losses are why no converter fits
+export function findConverterCandidates(
+  system: System,
+  mechanism: Mechanism,
+  emachine: EMachineComponent,
+  cableEfficiency100: number,
+): FConverterComponent[] {
+  const candidates = findFcConverters(
+    system.input.grid.voltage,
+    cableEfficiency100,
+    system.input.fconverter,
+    emachine.workingCurrent,
+    getTrafoRatio(system),
+    getApplicationType(system.kind),
+    mechanism.currentK,
+    emachine.type,
+  );
+  const allowedTypes = converterOptionsList[emachine.type];
+  return distinctFcByMounting(
+    candidates.filter((fc) => allowedTypes.includes(fc.type)),
+  );
 }
 
 function distinctFcByMounting(fconverter: FConverterComponent[]) {
