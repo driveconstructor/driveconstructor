@@ -186,6 +186,7 @@ test("A saved draft is no longer listed as unsaved", async ({ page }) => {
 test("A link with values asks before replacing a draft", async ({ page }) => {
   await page.getByTestId("fconverter[0].<selected>").check();
   await expect(page.getByTestId("progress-done")).toBeVisible();
+  const head = page.getByLabel("Head, m:");
 
   // the student keeps their draft
   page.removeAllListeners("dialog");
@@ -193,9 +194,10 @@ test("A link with values asks before replacing a draft", async ({ page }) => {
   const values = encodeURIComponent(JSON.stringify([["pump", "head", 50]]));
   await page.goto(`/systems/pump-fc/?values=${values}`);
   await expect(page.getByTestId("progress-done")).toBeVisible();
+  await expect(head).toHaveValue("200");
 
   // the student takes the values from the link
   page.once("dialog", (dialog) => dialog.accept());
   await page.goto(`/systems/pump-fc/?values=${values}`);
-  await expect(page.getByTestId("progress-next")).toBeVisible();
+  await expect(head).toHaveValue("50");
 });
