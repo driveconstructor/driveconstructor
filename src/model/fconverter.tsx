@@ -19,6 +19,27 @@ import type { EMachineTypeAlias } from "./emachine";
 import { Environment, EnvironmentModel } from "./environment";
 import { SystemElement } from "./system";
 
+// The textbook's power derating of an air-cooled frequency converter by
+// ambient temperature (Ambient and coolant temperatures, Table 1),
+// interpolated between its rows. Below 30 °C it stays at 102 %; above
+// 50 °C it goes on with the last row's slope (-1.6 % per °C).
+const CONVERTER_AMBIENT: [number, number][] = [
+  [30, 1.02],
+  [35, 1.0],
+  [40, 0.98],
+  [45, 0.92],
+  [50, 0.84],
+];
+
+export function converterAmbientFactor(temperature: number): number {
+  const rows = CONVERTER_AMBIENT;
+  if (temperature <= rows[0][0]) return rows[0][1];
+  const i = rows.findIndex(([t]) => t >= temperature);
+  const [[t0, k0], [t1, k1]] =
+    i == -1 ? rows.slice(-2) : [rows[i - 1], rows[i]];
+  return k0 + ((k1 - k0) * (temperature - t0)) / (t1 - t0);
+}
+
 export const FConverterMounting = ["wall", "floor"] as const;
 
 export const FConverterType = [
@@ -144,12 +165,9 @@ function FConverterElement(
           const deratingA =
             fc.altitude > 1000 ? 1 - 0.000066 * (fc.altitude - 1000) : 1;
 
-          // below 40 °C the converter may carry a little more current:
-          // 102 % at 30 °C, as in the textbook (was 105 %)
-          const K1 = fc.ambientTemperature > 40 ? 0.02 : 0.002;
           const K2 = fc.coolantTemperature > 35 ? 0.02 : 0.005;
 
-          const deratingT = 1 - K1 * (fc.ambientTemperature - 40);
+          const deratingT = converterAmbientFactor(fc.ambientTemperature);
           const deratingC = 1 - K2 * (fc.coolantTemperature - 35);
 
           switch (fc.cooling) {
