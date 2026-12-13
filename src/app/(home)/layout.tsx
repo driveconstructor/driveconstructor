@@ -33,8 +33,10 @@ function NavItem({
   );
 }
 
+const repoUrl = "https://github.com/driveconstructor/driveconstructor";
+const commit = process.env.GITHUB_SHA;
 const version = `${process.env.npm_package_version}-${
-  process.env.GITHUB_SHA?.substring(0, 6) ?? "snapshot"
+  commit?.substring(0, 6) ?? "snapshot"
 }`;
 
 const feedbackFormUrl = process.env.FEEDBACK_FORM_URL;
@@ -91,9 +93,23 @@ export default function RootLayout({
         ) : null}
       </nav>
       <main className="mb-auto"> {children}</main>
-      <footer className="flex text-xs p-2 justify-end">
-        A.Gavrilov, A.Matveev 2025 (c) &nbsp; version: {version}. built at:{" "}
-        {process.env.build_at}
+      <footer className="flex flex-wrap justify-end gap-x-1 p-2 text-xs">
+        <span>DriveConstructor by A. Gavrilov and A. Matveev</span>·
+        <Link className="underline" href={`${repoUrl}/blob/main/LICENSE`}>
+          Open source under Apache 2.0
+        </Link>
+        ·
+        <Link className="underline" href={repoUrl}>
+          Source on GitHub
+        </Link>
+        ·
+        {commit ? (
+          <Link className="underline" href={`${repoUrl}/commit/${commit}`}>
+            v{version}
+          </Link>
+        ) : (
+          <span>v{version}</span>
+        )}
       </footer>
     </div>
   );
