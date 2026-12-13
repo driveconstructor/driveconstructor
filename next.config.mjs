@@ -6,9 +6,6 @@ const nextConfig = {
   images: { unoptimized: true },
   trailingSlash: true,
   basePath: "",
-  env: {
-    build_at: new Date().toISOString(),
-  },
   distDir: "out",
 };
 

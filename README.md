@@ -140,6 +140,20 @@ is set in the`GH_PAT` repository secret variable, and it must have
 [content permission](https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/controlling-permissions-for-github_token)
 for the target staging repository
 
+### Demo before merging
+
+To review a change before it is merged, deploy its branch by hand to the demo
+site https://driveconstructor-experimental.github.io/:
+
+```
+.github/scripts/deploy-experimental.sh
+```
+
+The script builds the current branch (unit tests included) and pushes the result
+with your own git credentials, so you need write access to the
+`driveconstructor-experimental` organization. The demo site holds one branch at
+a time, and the footer shows the deployed commit.
+
 ## Reference implementation
 
 The reference implementation for
