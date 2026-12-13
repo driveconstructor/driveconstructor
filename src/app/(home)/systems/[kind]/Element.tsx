@@ -22,7 +22,7 @@ export default function Element({
       onClick={onClick}
       aria-pressed={onClick ? Boolean(active) : undefined}
       className={`flex flex-col items-center ${
-        active ? "border-blue-400 bg-slate-100" : ""
+        active ? "border-blue-500 bg-slate-100" : ""
       } ${onClick ? "border hover:border-blue-400" : "cursor-default"}`}
       data-testid={onClick ? `${name}.<icon>` : undefined}
     >
@@ -34,10 +34,8 @@ export default function Element({
       />
       {label ? (
         <span
-          className={`w-full border-t-4 text-xs leading-5 ${
-            active
-              ? "border-blue-500 font-semibold text-blue-700"
-              : "border-transparent text-gray-500"
+          className={`w-full text-xs leading-5 ${
+            active ? "font-semibold text-blue-700" : "text-gray-500"
           }`}
         >
           {label}
