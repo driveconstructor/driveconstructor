@@ -182,3 +182,20 @@ test("A saved draft is no longer listed as unsaved", async ({ page }) => {
   );
   await expect(page.getByText("Unsaved drafts")).toHaveCount(0);
 });
+
+test("A link with values asks before replacing a draft", async ({ page }) => {
+  await page.getByTestId("fconverter[0].<selected>").check();
+  await expect(page.getByTestId("progress-done")).toBeVisible();
+
+  // the student keeps their draft
+  page.removeAllListeners("dialog");
+  page.once("dialog", (dialog) => dialog.dismiss());
+  const values = encodeURIComponent(JSON.stringify([["pump", "head", 50]]));
+  await page.goto(`/systems/pump-fc/?values=${values}`);
+  await expect(page.getByTestId("progress-done")).toBeVisible();
+
+  // the student takes the values from the link
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.goto(`/systems/pump-fc/?values=${values}`);
+  await expect(page.getByTestId("progress-next")).toBeVisible();
+});

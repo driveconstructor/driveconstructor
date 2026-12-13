@@ -5,6 +5,7 @@ import {
   createNamedSystem,
   createSystem,
   deleteSystem,
+  getDraft,
   getSystem,
   isDraft,
   saveSystem,
@@ -49,9 +50,20 @@ export default function System({
   useEffect(() => {
     const values = searchParams.get("values");
     if (values != null) {
+      // a link with values (from an exercise or a shared system) starts a
+      // new draft, so the student is asked before their own draft is lost
+      if (
+        getDraft(kind) != null &&
+        !confirm(
+          "Replace your unsaved draft of this topology with the values from the link?",
+        )
+      ) {
+        router.replace(`/systems/${kind}/?id=draft_${kind}`);
+        return;
+      }
       const unpackedValues = unpackValues(values);
       const system = createSystem(getModel(kind), unpackedValues);
-      router.push(`/systems/${kind}/?id=${system.id}`);
+      router.replace(`/systems/${kind}/?id=${system.id}`);
       return;
     }
 
