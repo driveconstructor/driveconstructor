@@ -97,13 +97,23 @@ export default function Input({
         </div>
         <DfimExportActions
           system={system}
-          onError={(message) => setErrors([message])}
+          onError={(message) => {
+            setErrors([message]);
+            setErrorField(null);
+          }}
         />
         <div className="flex gap-2 p-2">
           <button
             className="btn flex-none"
             aria-expanded={showMore}
-            onClick={() => setShowMore(!showMore)}
+            onClick={() => {
+              // hiding a field with an error would leave the error unseen,
+              // so the field goes back to its last valid value
+              if (showMore && errors.length > 0) {
+                resetErrors();
+              }
+              setShowMore(!showMore);
+            }}
           >
             {showMore ? "Hide advanced parameters" : "Advanced parameters"}
           </button>

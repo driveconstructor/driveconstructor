@@ -225,6 +225,24 @@ test("Fluid density", async ({ page }) => {
   await expect(page.getByTestId("fconverter[0].<selected>")).toBeChecked();
 });
 
+test("Hiding an advanced field with an error restores it", async ({ page }) => {
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
+  await page.getByRole("spinbutton", { name: "Fluid:" }).fill("100");
+  await expect(page.getByTestId("fluidDensity.<error>")).toBeVisible();
+  await expect(
+    page.getByText("Results for the last valid inputs"),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Hide advanced parameters" }).click();
+  await expect(page.getByText("Results for the last valid inputs")).toHaveCount(
+    0,
+  );
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
+  await expect(page.getByRole("spinbutton", { name: "Fluid:" })).toHaveValue(
+    "1000",
+  );
+});
+
 test("Influence of cable length", async ({ page }) => {
   // TODO: implement
 });
