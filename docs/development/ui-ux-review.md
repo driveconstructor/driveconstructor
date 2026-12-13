@@ -387,7 +387,10 @@ promoted.
 
 `.github/scripts/deploy-experimental.sh`, next to `update-staging.sh` and
 working the same way. It uses the developer's own git login: no CI change, no
-secrets.
+secrets. The sketch below shows the idea; the reviewed version in #138 also
+stops when the commit is not pushed or the feedback-form variable cannot be
+read, works from any folder, and reads the variable with `gh variable list`
+(older gh has no `gh variable get`).
 
 ```bash
 #!/usr/bin/env bash
