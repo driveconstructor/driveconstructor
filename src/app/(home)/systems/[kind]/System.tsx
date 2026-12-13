@@ -26,6 +26,7 @@ import {
 import { useRouter, useSearchParams } from "next/navigation";
 import { createContext, useEffect, useState } from "react";
 import Input from "./Input";
+import { systemProgress } from "./progress";
 import SystemReport from "./report/SystemReport";
 
 export const SystemContext = createContext({} as SystemContextType);
@@ -98,18 +99,28 @@ export default function System({
   const iconAttributes = {
     width: 24,
     height: 24,
-    className: "cursor-pointer m-2",
+    className: "m-2",
     "data-testid": "save-icon",
   };
+  const { next } = systemProgress(system);
 
   return (
     <div>
       <div className="flex items-center">
         <div className="p-4 text-2xl">{model.title}</div>
         <div className="flex items-center">
-          <div
-            hidden={system.params == null}
+          <button
+            disabled={next != null}
+            className="cursor-pointer text-slate-700 disabled:cursor-not-allowed disabled:text-gray-300"
             onClick={() => handleClick(system)}
+            title={
+              next != null
+                ? `${next} to save`
+                : isDraft(system)
+                  ? "Save"
+                  : "Rename"
+            }
+            aria-label={isDraft(system) ? "Save" : "Rename"}
             data-testid="save"
           >
             {isDraft(system) ? (
@@ -117,7 +128,7 @@ export default function System({
             ) : (
               <TagIcon {...iconAttributes} />
             )}
-          </div>
+          </button>
           <div
             className={(isDraft(system) ? "text-gray-500" : "") + "m-1"}
             data-testid="system-name"

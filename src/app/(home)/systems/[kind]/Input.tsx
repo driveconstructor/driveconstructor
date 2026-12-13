@@ -10,6 +10,7 @@ import DfimExportActions from "./DfimExportActions";
 import Errors from "./Errors";
 import Graph from "./Graph";
 import Param from "./Param";
+import { systemProgress } from "./progress";
 import Schema from "./Schema";
 import { SystemContext } from "./System";
 
@@ -29,6 +30,7 @@ export default function Input({
   };
 
   const router = useRouter();
+  const { next } = systemProgress(system);
 
   return (
     <div
@@ -92,8 +94,17 @@ export default function Input({
             {showMore ? "Less..." : "More..."}
           </button>
           <div className="grow" />
+          {next != null ? (
+            <div
+              className="self-center text-right text-sm text-gray-500"
+              data-testid="next-step"
+            >
+              {next} to save or see the report
+            </div>
+          ) : null}
           <button
-            hidden={system.params == null}
+            disabled={next != null}
+            title={next != null ? `${next} to see the report` : undefined}
             className="btn flex-none"
             onClick={() =>
               router.push(`/systems/${model.kind}/report/?id=${system.id}`)
