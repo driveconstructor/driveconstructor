@@ -1,6 +1,6 @@
 # DriveConstructor UI/UX review
 
-December 2026. Phase 1 is being built on this branch; see
+December 2026. Phase 1 is on the demo site for review; see
 [Implementation status](#implementation-status).
 
 ## Summary
@@ -53,18 +53,18 @@ The plan and its implementation live on one long-lived branch,
 
 **Phase 1 checklist**
 
-| Item                                       | Status      | Notes |
-| ------------------------------------------ | ----------- | ----- |
-| 2. Save and Report always visible          | not started |       |
-| 6. Labelled schema, clear active element   | not started |       |
-| 8. Confirm Reset, "Saved" note             | not started |       |
-| 5. Chart legend and highlighted candidate  | not started |       |
-| 1. Progress strip and "what is missing"    | not started |       |
-| 7. Starting torque shown, "Advanced" label | not started |       |
-| 4. Inline errors, work stays visible       | not started |       |
-| 3. "Open in DriveConstructor" on exercises | not started |       |
-| M1. Fix the comparison                     | not started |       |
-| M2. Protect students' work                 | not started |       |
+| Item                                       | Status  | Notes                                                                                                            |
+| ------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------- |
+| 2. Save and Report always visible          | on demo | Disabled with the reason as a tooltip                                                                            |
+| 6. Labelled schema, clear active element   | on demo | Wind shows "Turbine" and "Generator"                                                                             |
+| 8. Confirm Reset, "Saved" note             | on demo | "Draft updated" for an unsaved draft                                                                             |
+| 5. Chart legend and highlighted candidate  | on demo | Hover over a motor candidate                                                                                     |
+| 1. Progress strip and "what is missing"    | on demo | Chips link to the candidate lists                                                                                |
+| 7. Starting torque shown, "Advanced" label | on demo | Teaching check: starting torque now shown by default                                                             |
+| 4. Inline errors, work stays visible       | on demo | Errors with no field keep the old box                                                                            |
+| 3. "Open in DriveConstructor" on exercises | on demo | Pumps P-1 to P-3 only; rule to agree: only values the exercise states. P-1 Pump 4 needs 220 %, list stops at 2.0 |
+| M1. Fix the comparison                     | on demo | Tooltip bug fix in #139; axis direction and one-application rule need A. Matveev                                 |
+| M2. Protect students' work                 | on demo | Drafts list, Continue draft, Back up all, undo delete, import confirm                                            |
 
 Statuses: not started, in progress, on demo (commit), approved, on main (PR).
 
