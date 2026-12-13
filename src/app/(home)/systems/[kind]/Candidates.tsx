@@ -13,8 +13,10 @@ import { SystemContext } from "./System";
 
 export default function Candidates({
   onSelect,
+  onHover,
 }: {
   onSelect: (k: string, v: any) => void;
+  onHover?: (k: string, designation: string | null) => void;
 }) {
   const context = useContext(SystemContext);
   const reasons = useMemo(
@@ -38,6 +40,9 @@ export default function Candidates({
               reason={(reasons as Record<string, string>)[k]}
               selected={selected}
               setSelected={(i) => onSelect(k, v[i])}
+              setHovered={(i) =>
+                onHover?.(k, i == null ? null : v[i]?.designation)
+              }
             />
           </div>
         );
@@ -53,6 +58,7 @@ function Candidate({
   reason,
   selected,
   setSelected,
+  setHovered,
 }: {
   system: System;
   kind: string;
@@ -60,6 +66,7 @@ function Candidate({
   reason?: string;
   selected: number;
   setSelected: (i: number) => void;
+  setHovered: (i: number | null) => void;
 }) {
   const model = getComponentModel(kind);
   const hasAdvanced = Boolean(
@@ -126,6 +133,8 @@ function Candidate({
                     : "border hover:border-blue-400"
                 }
                 onClick={() => setSelected(i)}
+                onMouseEnter={() => setHovered(i)}
+                onMouseLeave={() => setHovered(null)}
               >
                 <div className="grid grid-cols-4 lg:grid-cols-8">
                   <div className="justify-self-center text-sm">

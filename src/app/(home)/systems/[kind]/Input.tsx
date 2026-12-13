@@ -21,6 +21,7 @@ export default function Input({
 }) {
   const [errors, setErrors] = useState([] as string[]);
   const [showMore, setShowMore] = useState(false);
+  const [hovered, setHovered] = useState(null as string | null);
   const [update, setUpdate] = useState({ exclude: "", count: 0 });
   const { system, model } = useContext(SystemContext);
 
@@ -137,11 +138,16 @@ export default function Input({
         </div>
       </div>
       <div hidden={errors.length != 0}>
-        <Graph />
+        <Graph highlight={hovered} />
       </div>
       <div className="lg:col-span-2" hidden={errors.length != 0}>
         <div className="text-2xl">Candidates</div>
         <Candidates
+          onHover={(kind, designation) => {
+            if (kind == "emachine") {
+              setHovered(designation);
+            }
+          }}
           onSelect={(name, candidate) => {
             const updated = {
               ...system,
