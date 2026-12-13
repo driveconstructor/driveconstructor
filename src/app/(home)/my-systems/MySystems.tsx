@@ -1,5 +1,6 @@
 "use client";
 
+import { getApplicationType } from "@/model/application";
 import {
   duplicateSystem,
   getSystems,
@@ -83,6 +84,11 @@ export function MySystems() {
     (s) => selected.includes(s.id) && s.params != null,
   );
 
+  // a pump and a winch can't be compared on the same scale
+  const applications = [
+    ...new Set(comparedSystems.map((s) => getApplicationType(s.kind))),
+  ];
+
   return (
     <div>
       <Toolbox
@@ -106,6 +112,11 @@ export function MySystems() {
         <div className="text-xl p-4">Comparison</div>
         {comparedSystems.length <= 1 ? (
           <div>Select 2 and more systems to compare...</div>
+        ) : applications.length > 1 ? (
+          <div data-testid="compare-one-application">
+            Compare systems of one application: the selection holds{" "}
+            {applications.join(" and ")} systems.
+          </div>
         ) : (
           <>
             <div className="grid lg:grid-cols-12">
@@ -118,6 +129,10 @@ export function MySystems() {
                 />
               </div>
               <div className="col-span-6">
+                <div className="text-sm text-gray-600">
+                  The outer edge is the best value: for price, size, weight and
+                  THD, the lowest of the compared systems.
+                </div>
                 <ComparisonGraph
                   systems={comparedSystems}
                   model={Object.fromEntries(
