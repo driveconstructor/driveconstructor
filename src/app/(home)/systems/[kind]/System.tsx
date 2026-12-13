@@ -4,6 +4,7 @@ import { getApplicationType } from "@/model/application";
 import {
   createNamedSystem,
   createSystem,
+  deleteSystem,
   getSystem,
   isDraft,
   saveSystem,
@@ -99,6 +100,8 @@ export default function System({
     if (newName) {
       if (isDraft(system)) {
         const newSystem = createNamedSystem(system.id, newName);
+        // the draft is saved now, so it is no longer listed as unsaved
+        deleteSystem(system.id);
         setSystem(newSystem);
         router.push(`/systems/${kind}/?id=${newSystem.id}`);
       } else {

@@ -169,3 +169,16 @@ test("Import rejects an invalid file", async ({ page }) => {
     .toContain("The file does not contain exported systems.");
   await expect(page.getByTestId("system[0].<name>")).toHaveCount(0);
 });
+
+test("A saved draft is no longer listed as unsaved", async ({ page }) => {
+  await page.getByTestId("fconverter[0].<selected>").check();
+  await page.getByTestId("save").click();
+  await expect(page.getByTestId("system-name")).toContainText(
+    "New pump system",
+  );
+  await page.getByRole("link", { name: "My systems" }).click();
+  await expect(page.getByTestId("system[0].<name>")).toContainText(
+    "New pump system",
+  );
+  await expect(page.getByText("Unsaved drafts")).toHaveCount(0);
+});
