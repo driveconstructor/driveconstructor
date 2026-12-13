@@ -24,8 +24,14 @@ if [ -z "$(git branch -r --contains "$sha")" ]; then
   exit 1
 fi
 
-# on its own line, so a failing gh stops the script
-feedback=$(gh variable get FEEDBACK_FORM_URL)
+# on its own line, so a failing gh stops the script ("gh variable get" is
+# missing from older gh versions)
+feedback=$(gh variable list --json name,value \
+  -q '.[] | select(.name == "FEEDBACK_FORM_URL") | .value')
+if [ -z "$feedback" ]; then
+  echo "Cannot read the FEEDBACK_FORM_URL repository variable." >&2
+  exit 1
+fi
 
 # runs the unit tests too, so a failing branch is never published
 GITHUB_SHA=$sha FEEDBACK_FORM_URL=$feedback npm run build
