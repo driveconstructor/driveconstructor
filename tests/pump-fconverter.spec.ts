@@ -194,7 +194,7 @@ test("Starting torque", async ({ page }) => {
   await page.getByTestId("fconverter[1].label.<selected>").click();
 
   await page.getByTestId("pump.<icon>").click();
-  await page.getByText("More...").first().click();
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
   await page.getByLabel("Starting torque as *T_rated:").selectOption("2.0");
 
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
@@ -214,7 +214,7 @@ test("Starting torque", async ({ page }) => {
 });
 
 test("Fluid density", async ({ page }) => {
-  await page.getByText("More...").first().click();
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
   await page.getByRole("spinbutton", { name: "Fluid:" }).fill("2000");
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
     "IM-250-LV-400-SH315-ACS-IP2x-CI-1500-B3-IE4",

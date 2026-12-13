@@ -54,7 +54,7 @@ test("Defaults", async ({ page }) => {
     "D-S-00190-06600-AC-IP5x",
   );
   await page.getByTestId("trafo.<icon>").click();
-  await page.getByText("More...").first().click();
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
   await page
     .getByLabel("Integrated or stand-alone:")
     .selectOption("integrated");

@@ -92,9 +92,10 @@ export default function Input({
         <div className="flex gap-2 p-2">
           <button
             className="btn flex-none"
+            aria-expanded={showMore}
             onClick={() => setShowMore(!showMore)}
           >
-            {showMore ? "Less..." : "More..."}
+            {showMore ? "Hide advanced parameters" : "Advanced parameters"}
           </button>
           <div className="grow" />
           <button

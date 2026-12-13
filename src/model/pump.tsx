@@ -83,7 +83,6 @@ export const PumpElement: SystemElement<Pump> = {
       value: 0.0,
       options: [...Array(21)].map((_, i) => i * 0.1),
       optionLabels: [...Array(21)].map((_, i) => (i * 0.1).toFixed(1)),
-      advanced: true,
     },
     fluidDensity: {
       label: "Fluid",
