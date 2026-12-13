@@ -1,6 +1,7 @@
 # DriveConstructor UI/UX review
 
-December 2026. Design and plan only: no code has changed yet.
+December 2026. Phase 1 is being built on this branch; see
+[Implementation status](#implementation-status).
 
 ## Summary
 
@@ -28,6 +29,44 @@ Pages setup:
 The full list is 22 changes in three phases; Phase 1 is about two weeks of work.
 Each change is validated by expert review against established practice, and
 existing layouts are kept so current students are not disrupted.
+
+## Implementation status
+
+The plan and its implementation live on one long-lived branch,
+`plan/ui-ux-review` (draft PR #137). The branch is never merged as a whole.
+
+**Working mode**
+
+1. One commit per backlog item, each adding to the current layout rather than
+   rearranging it.
+2. After every few items, run `.github/scripts/deploy-experimental.sh` from the
+   branch and add a PR comment "Demo updated: items …, commit …". The footer of
+   https://driveconstructor-experimental.github.io/ shows the deployed commit.
+3. A. Gavrilov and A. Matveev review the demo and comment on the PR; code and
+   this document are adjusted together.
+4. Keep the branch current by merging `main` into it (no rebase, no force push).
+5. When a phase is approved, cherry-pick its commits onto a fresh branch from
+   `main` and open a normal PR, so it reaches staging and production the usual
+   way.
+6. Plain bug fixes (such as the tooltip in M1) go to `main` straight away in
+   their own small PR with a test.
+
+**Phase 1 checklist**
+
+| Item                                       | Status      | Notes |
+| ------------------------------------------ | ----------- | ----- |
+| 2. Save and Report always visible          | not started |       |
+| 6. Labelled schema, clear active element   | not started |       |
+| 8. Confirm Reset, "Saved" note             | not started |       |
+| 5. Chart legend and highlighted candidate  | not started |       |
+| 1. Progress strip and "what is missing"    | not started |       |
+| 7. Starting torque shown, "Advanced" label | not started |       |
+| 4. Inline errors, work stays visible       | not started |       |
+| 3. "Open in DriveConstructor" on exercises | not started |       |
+| M1. Fix the comparison                     | not started |       |
+| M2. Protect students' work                 | not started |       |
+
+Statuses: not started, in progress, on demo (commit), approved, on main (PR).
 
 ## Method and scope
 
@@ -375,7 +414,7 @@ promoted.
  merge ──▶ main ──▶ staging ──manual PR──▶ production   (unchanged)
 ```
 
-1. Open a PR for the UI change.
+1. Work on the UI branch (see [Implementation status](#implementation-status)).
 2. Run the deploy script from that branch; it builds and publishes the branch to
    the demo site.
 3. A. Gavrilov and A. Matveev review it there (exercise walkthrough, wording,
@@ -385,34 +424,10 @@ promoted.
 
 ### Deploy script
 
-`.github/scripts/deploy-experimental.sh`, next to `update-staging.sh` and
-working the same way. It uses the developer's own git login: no CI change, no
-secrets. The sketch below shows the idea; the reviewed version in #138 also
-stops when the commit is not pushed or the feedback-form variable cannot be
-read, works from any folder, and reads the variable with `gh variable list`
-(older gh has no `gh variable get`).
-
-```bash
-#!/usr/bin/env bash
-# Deploys the current branch to https://driveconstructor-experimental.github.io/
-set -eu
-target=git@github.com:driveconstructor-experimental/driveconstructor-experimental.github.io.git
-branch=$(git branch --show-current); sha=$(git rev-parse HEAD)
-
-[ -z "$(git status --porcelain)" ] || { echo "Commit your changes first"; exit 1; }
-GITHUB_SHA=$sha FEEDBACK_FORM_URL=$(gh variable get FEEDBACK_FORM_URL) npm run build
-
-tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-git clone -q --depth 1 "$target" "$tmp/site"
-cd "$tmp/site"
-git rm -rqf . && git checkout HEAD -- .github
-cp -r "$OLDPWD/out/." .
-touch .nojekyll
-printf 'User-agent: *\nDisallow: /\n' > robots.txt
-git add -A && git commit -qm "Demo: $branch" -m "Reference: $sha"
-git push -q
-echo "Deployed $branch ($sha) → https://driveconstructor-experimental.github.io/"
-```
+`.github/scripts/deploy-experimental.sh` (merged in #138), next to
+`update-staging.sh` and working the same way. It uses the developer's own git
+login: no CI change, no secrets. It stops when the working tree is dirty, the
+commit is not pushed or the feedback-form variable cannot be read.
 
 - Runs Jest first (`npm run build`), so a failing branch is never published.
 - The footer shows the commit, so reviewers know which build they see.
@@ -429,7 +444,6 @@ echo "Deployed $branch ($sha) → https://driveconstructor-experimental.github.i
 - If two UI changes ever need review at once, per-PR previews under
   `driveconstructor-staging/preview` (with a deploy key and a `basePath` per PR)
   can be added without changing this flow.
-- The first run replaces the 2025-09 build now on the demo site.
 
 ## Validation plan
 
