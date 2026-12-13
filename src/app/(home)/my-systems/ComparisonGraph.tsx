@@ -2,6 +2,7 @@ import { System } from "@/model/system";
 import { SystemParamsModelType } from "@/model/system-params";
 import { Chart, ChartOptions, RadialLinearScale } from "chart.js";
 import { Radar } from "react-chartjs-2";
+import { comparisonValue } from "./comparison";
 
 Chart.register(RadialLinearScale);
 
@@ -81,11 +82,12 @@ export default function ComparisonGraph({
         callbacks: {
           label: function (tooltipItem) {
             const system = systems[tooltipItem.datasetIndex];
-            const data = Object.values(system.params as any)[
-              tooltipItem.dataIndex
-            ] as number;
             // consider using precision from the model
-            return data.toFixed(2);
+            return comparisonValue(
+              model,
+              system.params as Record<string, number | null>,
+              tooltipItem.dataIndex,
+            );
           },
         },
       },
