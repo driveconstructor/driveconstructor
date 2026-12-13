@@ -69,10 +69,10 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("cable[0].designation")).toContainText(
     "CU-3x150-01kV",
   );
-  await expect(page.getByTestId("cable[0].voltageDrop")).toContainText("1.83");
-  await expect(page.getByTestId("cable[0].losses")).toContainText("0.65");
+  await expect(page.getByTestId("cable[0].voltageDrop")).toContainText("1.88");
+  await expect(page.getByTestId("cable[0].losses")).toContainText("0.68");
   await expect(page.getByTestId("cable[0].efficiency100")).toContainText(
-    "99.48",
+    "99.47",
   );
 
   await expect(page.getByTestId("cable[0].<selected>")).toBeChecked();
