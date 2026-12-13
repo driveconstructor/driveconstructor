@@ -67,7 +67,7 @@ export default function Graph({ highlight }: { highlight?: string | null }) {
     backgroundColor: loadColor,
     borderColor: loadColor,
   });
-  legend.push({ label: `Load (${graphData.label})`, color: "#9ca3af" });
+  legend.push({ label: `Load (${graphData.label})`, color: loadColor });
   if (graphData.overload) {
     datasets.push({
       label: graphData.label + "-overload",

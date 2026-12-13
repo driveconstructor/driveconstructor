@@ -43,6 +43,8 @@ export default function System({
   const [system, setSystem] = useState(undefined as SystemType | undefined);
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
+  // an input has an error, so what is on screen is not the system
+  const [invalid, setInvalid] = useState(false);
   const loadedId = useRef(null as string | null);
   const router = useRouter();
 
@@ -136,15 +138,17 @@ export default function System({
         <div className="p-4 text-2xl">{model.title}</div>
         <div className="flex items-center">
           <button
-            disabled={next != null}
+            disabled={next != null || invalid}
             className="cursor-pointer text-slate-700 disabled:cursor-not-allowed disabled:text-gray-300"
             onClick={() => handleClick(system)}
             title={
-              next != null
-                ? `${next} to save`
-                : isDraft(system)
-                  ? "Save"
-                  : "Rename"
+              invalid
+                ? "Fix the input error to save"
+                : next != null
+                  ? `${next} to save`
+                  : isDraft(system)
+                    ? "Save"
+                    : "Rename"
             }
             aria-label={isDraft(system) ? "Save" : "Rename"}
             data-testid="save"
@@ -190,7 +194,11 @@ export default function System({
         </div>
       </div>
       <SystemContext.Provider value={context}>
-        {showReport ? <SystemReport /> : <Input setSystem={setSystem} />}
+        {showReport ? (
+          <SystemReport />
+        ) : (
+          <Input setSystem={setSystem} onInvalidChange={setInvalid} />
+        )}
       </SystemContext.Provider>
     </div>
   );

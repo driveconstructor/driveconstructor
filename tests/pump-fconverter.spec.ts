@@ -243,6 +243,22 @@ test("Hiding an advanced field with an error restores it", async ({ page }) => {
   );
 });
 
+test("Save and report wait for a valid input", async ({ page }) => {
+  await page.getByTestId("fconverter[0].<selected>").check();
+  const report = page.getByRole("button", { name: "Show report" });
+  await expect(report).toBeEnabled();
+
+  await page.getByLabel("Head, m:").fill("5000");
+  await expect(report).toBeDisabled();
+  await expect(page.getByTestId("save")).toBeDisabled();
+
+  await page
+    .getByRole("button", { name: "Restore the last valid value" })
+    .click();
+  await expect(report).toBeEnabled();
+  await expect(page.getByTestId("save")).toBeEnabled();
+});
+
 test("Influence of cable length", async ({ page }) => {
   // TODO: implement
 });

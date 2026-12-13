@@ -93,16 +93,18 @@ export default function RootLayout({
         ) : null}
       </nav>
       <main className="mb-auto"> {children}</main>
-      <footer className="flex flex-wrap justify-end gap-x-1 p-2 text-xs">
-        <span>DriveConstructor by A. Gavrilov and A. Matveev</span>·
+      <footer className="flex flex-wrap justify-end gap-x-3 p-2 text-xs sm:gap-x-1">
+        {/* on a phone the parts wrap, so the dots between them are left out */}
+        <span>DriveConstructor by A. Gavrilov and A. Matveev</span>
+        <span className="hidden sm:inline">·</span>
         <Link className="underline" href={`${repoUrl}/blob/main/LICENSE`}>
           Open source under Apache 2.0
         </Link>
-        ·
+        <span className="hidden sm:inline">·</span>
         <Link className="underline" href={repoUrl}>
           Source on GitHub
         </Link>
-        ·
+        <span className="hidden sm:inline">·</span>
         {commit ? (
           <Link className="underline" href={`${repoUrl}/commit/${commit}`}>
             v{version}

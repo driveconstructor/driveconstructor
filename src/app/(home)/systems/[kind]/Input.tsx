@@ -4,7 +4,7 @@ import { withCandidates } from "@/model/sizing";
 import { createSystem, updateParam } from "@/model/store";
 import { System } from "@/model/system";
 import { useRouter } from "next/navigation";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import Candidates from "./Candidates";
 import DfimExportActions from "./DfimExportActions";
 import Errors from "./Errors";
@@ -17,8 +17,10 @@ import { SystemContext } from "./System";
 
 export default function Input({
   setSystem,
+  onInvalidChange,
 }: {
   setSystem: (system: System) => void;
+  onInvalidChange?: (invalid: boolean) => void;
 }) {
   const [errors, setErrors] = useState([] as string[]);
   // the input field the errors belong to; null for other errors
@@ -36,6 +38,8 @@ export default function Input({
 
   const router = useRouter();
   const { next } = systemProgress(system);
+  const invalid = errors.length > 0;
+  useEffect(() => onInvalidChange?.(invalid), [invalid, onInvalidChange]);
 
   return (
     <div
@@ -120,8 +124,14 @@ export default function Input({
           </button>
           <div className="grow" />
           <button
-            disabled={next != null}
-            title={next != null ? `${next} to see the report` : undefined}
+            disabled={next != null || invalid}
+            title={
+              invalid
+                ? "Fix the input error to see the report"
+                : next != null
+                  ? `${next} to see the report`
+                  : undefined
+            }
             className="btn flex-none"
             onClick={() =>
               router.push(`/systems/${model.kind}/report/?id=${system.id}`)

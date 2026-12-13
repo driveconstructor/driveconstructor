@@ -36,7 +36,7 @@ function renderSystemModel(model: SystemModel): React.ReactNode {
       <h3 className="py-4 text-xl">{model.title}</h3>
       <div className="grow"></div>
       <div className="justify-end">{model.description}</div>
-      <div className="flex justify-end space-x-1 self-end m-3">
+      <div className="m-3 flex flex-wrap justify-end gap-1 self-end whitespace-nowrap">
         <NewSystemButton kind={model.kind} />
         <Link className="btn" href="/docs/textbook/systems/">
           Help

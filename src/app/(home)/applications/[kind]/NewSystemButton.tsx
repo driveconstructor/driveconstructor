@@ -18,13 +18,14 @@ export default function NewSystemButton({ kind }: { kind: SystemKind }) {
   return (
     <>
       {draftTime != null ? (
+        // a line of its own above the buttons, so they keep fitting the card
         <Link
-          className="btn"
+          className="basis-full text-right text-sm text-blue-700 underline"
           href={`/systems/${kind}?id=draft_${kind}`}
           title={`Unsaved draft, changed ${new Date(draftTime).toLocaleString()}`}
           data-testid={`${kind}.<continue>`}
         >
-          Continue draft
+          Continue your unsaved draft
         </Link>
       ) : null}
       <button

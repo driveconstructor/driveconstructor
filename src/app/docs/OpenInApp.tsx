@@ -1,4 +1,4 @@
-import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
+import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 
 type Value = [element: string, param: string, value: string | number];
@@ -27,7 +27,7 @@ export function OpenInApp({
       data-testid={`open-in-app.${kind}`}
     >
       {children}
-      <ArrowTopRightOnSquareIcon className="h-4" />
+      <ArrowRightIcon className="h-4" />
     </Link>
   );
 }

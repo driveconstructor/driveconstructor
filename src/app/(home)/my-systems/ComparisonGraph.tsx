@@ -22,10 +22,11 @@ function normalizeParamValues(
   });
 }
 
-// axis name in words, with the direction for lower-is-better parameters
-function axisLabel(key: string, label: React.ReactNode) {
+// axis name in words, with the direction for lower-is-better parameters on
+// a second line, so the names stay narrow enough for the chart on a phone
+function axisLabel(key: string, label: React.ReactNode): string[] {
   const text = typeof label == "string" ? label : key;
-  return lowerIsBetter.includes(key) ? `${text} (lower is better)` : text;
+  return lowerIsBetter.includes(key) ? [text, "(lower is better)"] : [text];
 }
 
 export default function ComparisonGraph({
@@ -52,12 +53,17 @@ export default function ComparisonGraph({
 
   const options: ChartOptions<"radar"> = {
     animation: false,
+    // the height comes from the container: a square chart left empty space
+    // above and below the web, whose size the axis names limit
+    maintainAspectRatio: false,
     scales: {
       r: {
         min: 0,
         max: 1,
         ticks: { display: false },
-        pointLabels: { font: { size: 13 } },
+        pointLabels: {
+          font: ({ chart }) => ({ size: chart.width < 500 ? 11 : 13 }),
+        },
       },
     },
     elements: {
@@ -84,7 +90,7 @@ export default function ComparisonGraph({
     },
   };
   return (
-    <div>
+    <div className="relative h-80 lg:h-[34rem]">
       <Radar data={data} options={options}></Radar>
     </div>
   );
