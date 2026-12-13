@@ -20,3 +20,10 @@ test("a draft with changed inputs is listed", () => {
   expect(getDrafts().map((d) => d.kind)).toEqual(["pump-fc"]);
   expect(getDraft("pump-fc")?.input.pump?.head).toBe(150);
 });
+
+test("a draft this version cannot read is skipped", () => {
+  localStorage.setItem("dc-v1.system.draft_old-kind", '{"kind":"old-kind"}');
+  localStorage.setItem("dc-v1.system.draft_pump-fc", "not json");
+  expect(getDrafts()).toEqual([]);
+  expect(getDraft("pump-fc")).toBeNull();
+});
