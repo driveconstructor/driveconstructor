@@ -281,27 +281,25 @@ function getRatedCurrent(
   );
 }
 
+// The motor current at the operating point. Below base speed (constant flux)
+// the current follows the torque; above it (field weakening) the motor runs
+// at constant power, so the current follows the power. The DFIM keeps its
+// earlier rule: its stator current is a separate question.
 function getWorkingCurrent(
   typeSpeedTorque: TypeSpeedTorque,
   ratedCurrent: number,
 ): number {
-  if (
-    typeSpeedTorque.ratedSpeed * 1.05 <
-    typeSpeedTorque.mechanism.ratedSpeed
-  ) {
-    return (
-      ((((ratedCurrent * typeSpeedTorque.mechanism.powerOnShaft) /
-        typeSpeedTorque.mechanism.ratedSpeed) *
-        9.55) /
-        typeSpeedTorque.ratedTorque) *
-      1000
-    );
-  } else {
-    return (
-      (ratedCurrent * typeSpeedTorque.mechanism.powerOnShaft) /
-      typeSpeedTorque.ratedPower
-    );
+  const { mechanism } = typeSpeedTorque;
+  const aboveBaseSpeed =
+    typeSpeedTorque.ratedSpeed * 1.05 < mechanism.ratedSpeed;
+  const followsPower =
+    typeSpeedTorque.type == "DFIM" ? !aboveBaseSpeed : aboveBaseSpeed;
+  if (followsPower) {
+    return (ratedCurrent * mechanism.powerOnShaft) / typeSpeedTorque.ratedPower;
   }
+  // load torque in Nm from kW and rpm
+  const torque = (mechanism.powerOnShaft / mechanism.ratedSpeed) * 9.55 * 1000;
+  return (ratedCurrent * torque) / typeSpeedTorque.ratedTorque;
 }
 
 function getK2(type: EMachineTypeAlias) {
