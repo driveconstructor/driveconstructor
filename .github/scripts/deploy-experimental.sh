@@ -41,8 +41,11 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 git clone -q --depth 1 "$target" "$tmp/site"
 cd "$tmp/site"
-git rm -rqf .
-git checkout HEAD -- .github
+git rm -rqf --ignore-unmatch .
+# keep the site's own workflows, if it has any
+if git cat-file -e HEAD:.github 2>/dev/null; then
+  git checkout HEAD -- .github
+fi
 cp -r "$root/out/." .
 touch .nojekyll
 # keep demos out of search engines
