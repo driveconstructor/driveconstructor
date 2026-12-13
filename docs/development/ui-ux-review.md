@@ -343,6 +343,91 @@ Effort: S = under a day, M = 1–3 days, L = a week or more.
 Automated checks to add alongside: an axe-core scan in the existing Playwright
 e2e run, so accessibility regressions fail the build.
 
+## Delivery and review
+
+UI changes are reviewed on a demo site before they are merged, so `main` stays
+ready to promote and the path to production does not change. The demo site is
+https://driveconstructor-experimental.github.io/, in its own organisation with
+no custom domain.
+
+### Current deployment
+
+```
+ feature branch ──PR──▶ CI: build + Jest + Playwright           (no deploy)
+                         │ merge
+                         ▼
+ main ──CI──▶ push out/ ──▶ driveconstructor-staging.github.io   (staging, every merge)
+                                         │ manual PR
+                                         ▼
+                           driveconstructor.github.io → driveconstructor.com   (production)
+```
+
+Today a UI change can only be seen after it is merged, and then it sits in
+staging next to model fixes: if it is not accepted, nothing in staging can be
+promoted.
+
+### Review flow
+
+```
+ UI branch ──deploy script (manual)──▶ driveconstructor-experimental.github.io
+                                            │ review, comments on the PR
+                                            ▼ approve
+ merge ──▶ main ──▶ staging ──manual PR──▶ production   (unchanged)
+```
+
+1. Open a PR for the UI change.
+2. Run the deploy script from that branch; it builds and publishes the branch to
+   the demo site.
+3. A. Gavrilov and A. Matveev review it there (exercise walkthrough, wording,
+   1440 px and 390 px) and comment on the PR.
+4. Approve and merge; the change reaches staging and production the usual way,
+   one phase at a time with a "What changed" note.
+
+### Deploy script
+
+`.github/scripts/deploy-experimental.sh`, next to `update-staging.sh` and
+working the same way. It uses the developer's own git login: no CI change, no
+secrets.
+
+```bash
+#!/usr/bin/env bash
+# Deploys the current branch to https://driveconstructor-experimental.github.io/
+set -eu
+target=git@github.com:driveconstructor-experimental/driveconstructor-experimental.github.io.git
+branch=$(git branch --show-current); sha=$(git rev-parse HEAD)
+
+[ -z "$(git status --porcelain)" ] || { echo "Commit your changes first"; exit 1; }
+GITHUB_SHA=$sha FEEDBACK_FORM_URL=$(gh variable get FEEDBACK_FORM_URL) npm run build
+
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+git clone -q --depth 1 "$target" "$tmp/site"
+cd "$tmp/site"
+git rm -rqf . && git checkout HEAD -- .github
+cp -r "$OLDPWD/out/." .
+touch .nojekyll
+printf 'User-agent: *\nDisallow: /\n' > robots.txt
+git add -A && git commit -qm "Demo: $branch" -m "Reference: $sha"
+git push -q
+echo "Deployed $branch ($sha) → https://driveconstructor-experimental.github.io/"
+```
+
+- Runs Jest first (`npm run build`), so a failing branch is never published.
+- The footer shows the commit, so reviewers know which build they see.
+- `robots.txt` keeps the demo out of search engines; no app code changes.
+- A normal push keeps every demo as a commit.
+- The site is served from the root, so no `basePath` change is needed.
+
+### Limits and options
+
+- One slot: the last deployed branch replaces the previous one. Fine for two
+  reviewers working one phase at a time.
+- Manual: no automatic screenshots. The script can later take 1440 px and 390 px
+  screenshots of the deployed site.
+- If two UI changes ever need review at once, per-PR previews under
+  `driveconstructor-staging/preview` (with a deploy key and a `basePath` per PR)
+  can be added without changing this flow.
+- The first run replaces the 2025-09 build now on the demo site.
+
 ## Validation plan
 
 A. Gavrilov and A. Matveev validate each change against established practice; no
