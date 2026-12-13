@@ -115,6 +115,13 @@ export default function Input({
           <button
             className="btn"
             onClick={() => {
+              if (
+                !confirm(
+                  "Reset all inputs and choices to their defaults? This cannot be undone.",
+                )
+              ) {
+                return;
+              }
               const newSystem = createSystem(model);
               setErrors([]);
               setSystem(newSystem);

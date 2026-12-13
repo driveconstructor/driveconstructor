@@ -24,7 +24,7 @@ import {
   TagIcon,
 } from "@heroicons/react/24/outline";
 import { useRouter, useSearchParams } from "next/navigation";
-import { createContext, useEffect, useState } from "react";
+import { createContext, useEffect, useRef, useState } from "react";
 import Input from "./Input";
 import { systemProgress } from "./progress";
 import SystemReport from "./report/SystemReport";
@@ -40,6 +40,8 @@ export default function System({
 }) {
   const [system, setSystem] = useState(undefined as SystemType | undefined);
   const [copied, setCopied] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const loadedId = useRef(null as string | null);
   const router = useRouter();
 
   const searchParams = useSearchParams();
@@ -64,9 +66,18 @@ export default function System({
   }, [kind, router, searchParams]);
 
   useEffect(() => {
-    if (system != null) {
-      saveSystem(updateSystem(system));
+    if (system == null) {
+      return;
     }
+    saveSystem(updateSystem(system));
+    // a short note after each change, but not when a system is opened
+    if (loadedId.current != system.id) {
+      loadedId.current = system.id;
+      return;
+    }
+    setSaved(true);
+    const timer = setTimeout(() => setSaved(false), 1500);
+    return () => clearTimeout(timer);
   }, [system]);
 
   if (typeof system == "undefined") {
@@ -151,6 +162,15 @@ export default function System({
             ) : (
               <LinkIcon width={20} height={20} />
             )}
+          </div>
+          <div
+            className={`m-1 text-sm text-gray-500 transition-opacity ${
+              saved ? "opacity-100" : "opacity-0"
+            }`}
+            aria-live="polite"
+            data-testid="saved-note"
+          >
+            {saved ? (isDraft(system) ? "Draft updated" : "Saved") : ""}
           </div>
         </div>
       </div>
