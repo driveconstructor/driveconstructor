@@ -2,8 +2,12 @@
 
 import { getApplicationType } from "@/model/application";
 import {
+  createNamedSystem,
+  deleteSystem,
   duplicateSystem,
+  getDrafts,
   getSystems,
+  saveSystem,
   saveSystems,
   updateSystem,
 } from "@/model/store";
@@ -41,6 +45,9 @@ function nonNullParams(systems: System[], selected: string[]) {
 
 export function MySystems() {
   const [systems, setSystems] = useState(undefined as System[] | undefined);
+  const [drafts, setDrafts] = useState([] as System[]);
+  // systems removed by the last delete, until it is undone or dismissed
+  const [deleted, setDeleted] = useState([] as System[]);
   const [selected, setSelected] = useState([] as string[]);
   // parameters the user unchecked in the comparison
   const [excludedParams, setExcludedParams] = useState([] as string[]);
@@ -50,6 +57,7 @@ export function MySystems() {
     // loaded after hydration rather than during the static prerender
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSystems(getSystems());
+    setDrafts(getDrafts());
   }, []);
 
   useEffect(() => {
@@ -96,7 +104,60 @@ export function MySystems() {
         setSystems={setSystems}
         selected={selected}
         setSelected={changeSelection}
+        onDelete={setDeleted}
       />
+      <div
+        className="flex flex-wrap items-center gap-2 px-4 pb-2 text-sm text-gray-600"
+        data-testid="browser-only"
+      >
+        Systems are kept in this browser only. Back them up to a file to keep
+        them safe or to move them to another computer.
+        <button
+          className="btn py-1 text-sm"
+          disabled={systems.length == 0}
+          onClick={() => saveSelectedSystems("dc.my-systems.json", systems)}
+          data-testid="backup-all"
+        >
+          Back up all
+        </button>
+      </div>
+      {deleted.length > 0 ? (
+        <div
+          className="mx-4 mb-2 flex items-center gap-2 rounded border border-gray-300 bg-gray-50 p-2 text-sm"
+          role="status"
+          data-testid="undo-delete"
+        >
+          Deleted {deleted.length} {deleted.length == 1 ? "system" : "systems"}.
+          <button
+            className="underline"
+            onClick={() => {
+              setSystems([...systems, ...deleted]);
+              setDeleted([]);
+            }}
+          >
+            Undo
+          </button>
+          <button className="ml-auto underline" onClick={() => setDeleted([])}>
+            Dismiss
+          </button>
+        </div>
+      ) : null}
+      {drafts.length > 0 ? (
+        <Drafts
+          drafts={drafts}
+          onSave={(draft, name) => {
+            const saved = updateSystem(createNamedSystem(draft.id, name));
+            saveSystem(saved);
+            deleteSystem(draft.id);
+            setDrafts(drafts.filter((d) => d.id != draft.id));
+            setSystems([...systems, saved]);
+          }}
+          onDiscard={(draft) => {
+            deleteSystem(draft.id);
+            setDrafts(drafts.filter((d) => d.id != draft.id));
+          }}
+        />
+      ) : null}
       <div className="flex-col">
         {sortedSystems.map((v, index) => (
           <SystemRow
@@ -245,6 +306,71 @@ function SystemRow({
   );
 }
 
+function Drafts({
+  drafts,
+  onSave,
+  onDiscard,
+}: {
+  drafts: System[];
+  onSave: (draft: System, name: string) => void;
+  onDiscard: (draft: System) => void;
+}) {
+  return (
+    <div className="mx-4 mb-4 border border-amber-400 bg-amber-50 p-2">
+      <div className="pb-1 font-semibold text-amber-900">Unsaved drafts</div>
+      <div className="pb-2 text-sm text-gray-600">
+        A draft is replaced when you start a new system of the same topology.
+        Save it to keep it.
+      </div>
+      {drafts.map((d, index) => (
+        <div
+          key={d.id}
+          className="flex flex-wrap items-center gap-2 py-1"
+          data-testid={`draft[${index}]`}
+        >
+          <Schema model={customizeModel(getModel(d.kind), d)} />
+          <div className="grow">
+            <div>{getModel(d.kind).title}</div>
+            <div className="text-xs text-gray-600">
+              Changed {new Date(d.timeUpdated).toLocaleString()}
+            </div>
+          </div>
+          <Link
+            className="btn py-1 text-sm"
+            href={`/systems/${d.kind}?id=${d.id}`}
+          >
+            Open
+          </Link>
+          <button
+            className="btn py-1 text-sm"
+            onClick={() => {
+              const name = prompt(
+                "Enter system name:",
+                `New ${getApplicationType(d.kind)} system`,
+              );
+              if (name) {
+                onSave(d, name);
+              }
+            }}
+          >
+            Save
+          </button>
+          <button
+            className="btn py-1 text-sm"
+            onClick={() => {
+              if (confirm("Discard this draft? This cannot be undone.")) {
+                onDiscard(d);
+              }
+            }}
+          >
+            Discard
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function ParameterSelection({
   availableParams,
   comparableParams,
@@ -289,11 +415,13 @@ function Toolbox({
   setSystems,
   selected,
   setSelected,
+  onDelete,
 }: {
   systems: System[];
   setSystems: (systems: System[]) => void;
   selected: string[];
   setSelected: (selected: string[]) => void;
+  onDelete: (deleted: System[]) => void;
 }) {
   const iconAttributes = {
     width: 24,
@@ -351,6 +479,19 @@ function Toolbox({
                       alert("The file does not contain exported systems.");
                       return;
                     }
+                    const replaced = systems.filter((s) =>
+                      imported.some((i) => i.id == s.id),
+                    );
+                    if (
+                      replaced.length > 0 &&
+                      !confirm(
+                        `The file replaces ${replaced.length} of your systems: ${replaced
+                          .map((s) => s.name)
+                          .join(", ")}. Replace them?`,
+                      )
+                    ) {
+                      return;
+                    }
                     setSystems([
                       // keep non-matching systems
                       ...systems.filter(
@@ -387,6 +528,7 @@ function Toolbox({
           className={selectedClassName}
           onClick={() => {
             if (confirm(`Confirm removal of ${selected.length} systems?`)) {
+              onDelete(systems.filter((s) => selected.includes(s.id)));
               setSystems(systems.filter((s) => !selected.includes(s.id)));
               setSelected([]);
             }

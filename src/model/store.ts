@@ -316,6 +316,38 @@ export function getSystems(): System[] {
         .filter((v) => !isDraft(v));
 }
 
+// unsaved drafts with the student's work, one per topology, most recently
+// changed first; a draft that is still a fresh system is left out
+export function getDrafts(): System[] {
+  return typeof localStorage == "undefined"
+    ? []
+    : Object.keys(localStorage)
+        .filter((k) => k.startsWith(prefix + draft_prefix))
+        .map((k) => getSystem(k.substring(prefix.length)))
+        .filter(isChangedDraft)
+        .sort((a, b) => b.timeUpdated - a.timeUpdated);
+}
+
+export function getDraft(kind: string): System | null {
+  return getDrafts().find((d) => d.kind == kind) ?? null;
+}
+
+// a draft differs from a new system in its inputs or its chosen components
+function isChangedDraft(draft: System): boolean {
+  const fresh = buildSystem(getModel(draft.kind));
+  const designations = (s: System) =>
+    JSON.stringify(
+      Object.entries(s.components ?? {}).map(([k, c]) => [
+        k,
+        (c as { designation?: string })?.designation,
+      ]),
+    );
+  return (
+    JSON.stringify(draft.input) != JSON.stringify(fresh.input) ||
+    designations(draft) != designations(fresh)
+  );
+}
+
 export function deleteSystem(id: string) {
   localStorage.removeItem(prefix + id);
 }
