@@ -91,7 +91,7 @@ export default function Param({
         <div
           id={`${name}-error`}
           role="alert"
-          className="flex items-center gap-2 text-sm text-red-700 lg:col-span-3"
+          className="flex items-center gap-2 text-sm text-red-700 col-span-2 lg:col-span-3"
           data-testid={`${name}.<error>`}
         >
           {errors.join(" ")}

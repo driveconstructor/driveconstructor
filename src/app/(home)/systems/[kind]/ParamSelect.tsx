@@ -36,7 +36,7 @@ export default function ParamSelect({
           </option>
         ))}
       </select>
-      <div></div>
+      <div className="hidden lg:block"></div>
     </>
   );
 }

@@ -49,7 +49,7 @@ export default function ParamInput({
           range={model.range}
         />
       ) : (
-        <div></div>
+        <div className="hidden lg:block"></div>
       )}
     </>
   );

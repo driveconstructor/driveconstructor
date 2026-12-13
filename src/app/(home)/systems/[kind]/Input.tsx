@@ -57,7 +57,8 @@ export default function Input({
           }}
         />
         <div className="border p-2">
-          <div className="grid gap-2 lg:grid-cols-3">
+          {/* on a phone a label and its input share a line, the slider is below */}
+          <div className="grid grid-cols-2 items-center gap-2 lg:grid-cols-3">
             {Object.entries(model.input)
               .filter(([k, _]) => k == system.element)
               .flatMap(([_, v]) => Object.entries(v.params))
@@ -102,7 +103,7 @@ export default function Input({
             setErrorField(null);
           }}
         />
-        <div className="flex gap-2 p-2">
+        <div className="flex flex-wrap gap-2 p-2 text-sm lg:text-base">
           <button
             className="btn flex-none"
             aria-expanded={showMore}
