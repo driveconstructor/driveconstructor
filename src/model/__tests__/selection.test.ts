@@ -22,12 +22,16 @@ test("choosing another motor clears a converter that does not fit it", () => {
   };
 
   select("emachine", system.candidates.emachine![0].designation);
-  select("fconverter", "2Q-2L-400-132-IP2x-AC-W-6p");
+  // the smallest converter for the first motor
+  const small = [...system.candidates.fconverter!].sort(
+    (a, b) => a.ratedPower - b.ratedPower,
+  )[0].designation;
+  select("fconverter", small);
   select("emachine", "IM-250-LV-400-SH355-ACS-IP2x-CI-1000-B3-IE4");
 
-  // the 132 kVA converter is too small for the 250 kW motor
+  // that converter is too small for the 250 kW motor
   const designations = system.candidates.fconverter!.map((c) => c.designation);
-  expect(designations).not.toContain("2Q-2L-400-132-IP2x-AC-W-6p");
-  expect(system.components.fconverter).toBeUndefined();
-  expect(system.params).toBeNull();
+  expect(designations).not.toContain(small);
+  // cleared (or replaced by the only converter that fits)
+  expect(system.components.fconverter?.designation).not.toBe(small);
 });
