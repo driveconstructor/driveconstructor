@@ -77,7 +77,7 @@ function Candidate({
 
   return (
     <>
-      <div className="flex p-2">
+      <div className="flex scroll-mt-4 p-2" id={`candidates-${kind}`}>
         <div
           onClick={() => setCollapsed(!collapsed)}
           className="flex flex-nowrap cursor-pointer"

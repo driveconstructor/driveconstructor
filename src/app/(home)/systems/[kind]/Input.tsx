@@ -10,6 +10,7 @@ import DfimExportActions from "./DfimExportActions";
 import Errors from "./Errors";
 import Graph from "./Graph";
 import Param from "./Param";
+import Progress from "./Progress";
 import { systemProgress } from "./progress";
 import Schema from "./Schema";
 import { SystemContext } from "./System";
@@ -43,6 +44,7 @@ export default function Input({
       }}
     >
       <div>
+        <Progress />
         <Schema
           model={model}
           onSelect={(element) => {
@@ -95,14 +97,6 @@ export default function Input({
             {showMore ? "Less..." : "More..."}
           </button>
           <div className="grow" />
-          {next != null ? (
-            <div
-              className="self-center text-right text-sm text-gray-500"
-              data-testid="next-step"
-            >
-              {next} to save or see the report
-            </div>
-          ) : null}
           <button
             disabled={next != null}
             title={next != null ? `${next} to see the report` : undefined}
