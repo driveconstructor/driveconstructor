@@ -21,6 +21,8 @@ export default function Input({
   setSystem: (system: System) => void;
 }) {
   const [errors, setErrors] = useState([] as string[]);
+  // the input field the errors belong to; null for other errors
+  const [errorField, setErrorField] = useState(null as string | null);
   const [showMore, setShowMore] = useState(false);
   const [hovered, setHovered] = useState(null as string | null);
   const [update, setUpdate] = useState({ exclude: "", count: 0 });
@@ -29,6 +31,7 @@ export default function Input({
   const resetErrors = () => {
     setUpdate({ exclude: "", count: update.count + 1 });
     setErrors([]);
+    setErrorField(null);
   };
 
   const router = useRouter();
@@ -49,6 +52,7 @@ export default function Input({
           model={model}
           onSelect={(element) => {
             setErrors([]);
+            setErrorField(null);
             setSystem({ ...system, element });
           }}
         />
@@ -75,12 +79,18 @@ export default function Input({
                       ? model.validate(updated)
                       : [];
                     setErrors(errors);
+                    setErrorField(errors.length > 0 ? k : null);
                     if (errors.length == 0) {
                       setSystem(updated);
                       setUpdate({ exclude: k, count: update.count + 1 });
                     }
                   }}
-                  setErrors={setErrors}
+                  setErrors={(errors) => {
+                    setErrors(errors);
+                    setErrorField(errors.length > 0 ? k : null);
+                  }}
+                  errors={k == errorField ? errors : []}
+                  onRestore={resetErrors}
                 ></Param>
               ))}
           </div>
@@ -120,6 +130,7 @@ export default function Input({
               }
               const newSystem = createSystem(model);
               setErrors([]);
+              setErrorField(null);
               setSystem(newSystem);
               setUpdate({ exclude: "", count: update.count + 1 });
               router.push(`/systems/${model.kind}/?id=${newSystem.id}`);
@@ -128,14 +139,28 @@ export default function Input({
             Reset
           </button>
         </div>
-        <div hidden={errors.length == 0}>
+        <div hidden={errors.length == 0 || errorField != null}>
           <Errors errors={errors} handleDismissClick={resetErrors}></Errors>
         </div>
       </div>
-      <div hidden={errors.length != 0}>
+      <div
+        className={errors.length != 0 ? "pointer-events-none opacity-40" : ""}
+        aria-hidden={errors.length != 0}
+      >
+        {errors.length != 0 ? (
+          <div className="text-center text-sm">
+            Results for the last valid inputs
+          </div>
+        ) : null}
         <Graph highlight={hovered} />
       </div>
-      <div className="lg:col-span-2" hidden={errors.length != 0}>
+      <div
+        className={
+          "lg:col-span-2" +
+          (errors.length != 0 ? " pointer-events-none opacity-40" : "")
+        }
+        aria-hidden={errors.length != 0}
+      >
         <div className="text-2xl">Candidates</div>
         <Candidates
           onHover={(kind, designation) => {
