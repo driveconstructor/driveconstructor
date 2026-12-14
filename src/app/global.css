@@ -26,9 +26,10 @@
   @apply inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-gray-400 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100 hover:text-slate-900;
 }
 
-/* light on purpose: several cards on a page may each have one */
+/* the next step on a page: stands out by weight, not colour, so blue stays
+   the sign of what is selected (schema, candidate, chart line) */
 .btn-primary {
-  @apply border-blue-600 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:text-blue-800;
+  @apply border-slate-600 bg-slate-100 font-medium text-slate-900 hover:bg-slate-200;
 }
 
 .btn-sm {
