@@ -232,17 +232,20 @@ function SystemRow({
 }) {
   const model = customizeModel(getModel(system.kind), system);
   const iconAttributes = {
-    width: 16,
-    height: 16,
-    className: "m-1",
+    width: 14,
+    height: 14,
+    "aria-hidden": true,
   };
+  const actionClassName =
+    "flex items-center gap-1 rounded px-1 text-xs text-slate-700 underline-offset-2 hover:bg-slate-100 hover:underline";
   return (
     <div className="grid grid-cols-12">
       <div className="col-span-3 border-1">
-        <div className="flex flex-wrap items-center">
+        <div className="flex items-center">
           <input
             type="checkbox"
             className="m-1"
+            aria-label={`Select ${system.name}`}
             disabled={system.params == null}
             checked={selected.includes(system.id)}
             onChange={(e) =>
@@ -252,16 +255,21 @@ function SystemRow({
             }
             data-testid={`system[${index}].<select>`}
           />
-          <div>
-            <Link
-              href={`/systems/${system.kind}?id=${system.id}`}
-              data-testid={`system[${index}].<edit>`}
-            >
-              <PencilIcon {...iconAttributes} />
-            </Link>
+          <div className="m-1 border-1" data-testid={`system[${index}].<name>`}>
+            {system.name}
           </div>
-          <div
-            className="cursor-pointer"
+        </div>
+        <div className="flex flex-wrap gap-x-1 px-1">
+          <Link
+            className={actionClassName}
+            href={`/systems/${system.kind}?id=${system.id}`}
+            data-testid={`system[${index}].<edit>`}
+          >
+            <PencilIcon {...iconAttributes} />
+            Open
+          </Link>
+          <button
+            className={actionClassName}
             data-testid={`system[${index}].<duplicate>`}
             onClick={() => {
               const newName = prompt(
@@ -275,9 +283,10 @@ function SystemRow({
             }}
           >
             <DocumentDuplicateIcon {...iconAttributes} />
-          </div>
-          <div
-            className="cursor-pointer"
+            Duplicate
+          </button>
+          <button
+            className={actionClassName}
             data-testid={`system[${index}].<rename>`}
             onClick={() => {
               const newName = prompt("Enter system name:", system.name);
@@ -291,10 +300,8 @@ function SystemRow({
             }}
           >
             <TagIcon {...iconAttributes} />
-          </div>
-          <div className="m-1 border-1" data-testid={`system[${index}].<name>`}>
-            {system.name}
-          </div>
+            Rename
+          </button>
         </div>
         <Schema model={model} />
         <div className="text-xs">
@@ -428,22 +435,19 @@ function Toolbox({
   onDelete: (deleted: System[]) => void;
 }) {
   const iconAttributes = {
-    width: 24,
-    height: 24,
+    width: 18,
+    height: 18,
+    "aria-hidden": true,
   };
-
-  const defaultClassName = "cursor-pointer";
-  const selectedClassName =
-    selected.length > 0 ? defaultClassName : "pointer-events-none opacity-50";
+  const buttonClassName = "btn flex items-center gap-1 py-1 text-sm";
 
   return (
-    <div className="flex items-center">
+    <div className="flex flex-wrap items-center">
       <div className="text-2xl p-4">My systems</div>
-      <div className="flex">
-        <ArrowUpOnSquareStackIcon
-          className={selectedClassName}
-          title="Export selected"
-          {...iconAttributes}
+      <div className="flex flex-wrap gap-2 px-4 pb-2 lg:p-0">
+        <button
+          className={buttonClassName}
+          disabled={selected.length == 0}
           onClick={() => {
             const file = prompt(
               "Enter export file name:",
@@ -456,17 +460,22 @@ function Toolbox({
               );
             }
           }}
-        />
+        >
+          <ArrowUpOnSquareStackIcon {...iconAttributes} />
+          Export selected
+        </button>
 
-        <label title="Import">
-          <ArrowDownOnSquareStackIcon
-            {...iconAttributes}
-            className={defaultClassName}
-          />
-
+        {/* the input stays in the tab order, hidden only visually, so the
+            keyboard opens the file dialog too */}
+        <label
+          title="Import"
+          className={`${buttonClassName} focus-within:outline-2 focus-within:outline-blue-600`}
+        >
+          <ArrowDownOnSquareStackIcon {...iconAttributes} />
+          Import
           <input
             id="file-import"
-            style={{ display: "none" }}
+            className="sr-only"
             type="file"
             accept="application/json"
             data-testid="import"
@@ -511,12 +520,9 @@ function Toolbox({
           ></input>
         </label>
 
-        <ClipboardDocumentCheckIcon
-          {...iconAttributes}
-          className={defaultClassName}
-          title={
-            selected.length == systems.length ? "Deselect all" : "Select all"
-          }
+        <button
+          className={buttonClassName}
+          disabled={systems.length == 0}
           onClick={() => {
             if (selected.length == systems.length) {
               setSelected([]);
@@ -524,12 +530,16 @@ function Toolbox({
               setSelected(systems.map((s) => s.id));
             }
           }}
-        />
+        >
+          <ClipboardDocumentCheckIcon {...iconAttributes} />
+          {selected.length == systems.length && systems.length > 0
+            ? "Deselect all"
+            : "Select all"}
+        </button>
 
-        <TrashIcon
-          {...iconAttributes}
-          title="Delete"
-          className={selectedClassName}
+        <button
+          className={buttonClassName}
+          disabled={selected.length == 0}
           onClick={() => {
             if (confirm(`Confirm removal of ${selected.length} systems?`)) {
               onDelete(systems.filter((s) => selected.includes(s.id)));
@@ -537,7 +547,10 @@ function Toolbox({
               setSelected([]);
             }
           }}
-        />
+        >
+          <TrashIcon {...iconAttributes} />
+          Delete selected
+        </button>
       </div>
     </div>
   );

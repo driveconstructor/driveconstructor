@@ -97,7 +97,7 @@ test("Export and delete", async ({ page }) => {
   await page.getByTestId("system[1].<select>").check();
   await expect(page.getByText("Parameter selection (minimum 3)")).toBeVisible();
 
-  await page.locator("svg").filter({ hasText: "Deselect all" }).click();
+  await page.getByRole("button", { name: "Deselect all" }).click();
   await expect(
     page.getByText("Select 2 and more systems to compare..."),
   ).toBeVisible();
@@ -107,7 +107,7 @@ test("Export and delete", async ({ page }) => {
     page.getByText("Select 2 and more systems to compare..."),
   ).toBeVisible();
 
-  await page.locator("svg").filter({ hasText: "Delete" }).click();
+  await page.getByRole("button", { name: "Delete selected" }).click();
 
   await expect(page.getByTestId("system[0].<name>")).toContainText(
     "Test pump system 1",
@@ -153,7 +153,7 @@ test("Compare with a selected system without results", async ({ page }) => {
     ]),
   );
 
-  await page.locator("svg").filter({ hasText: "Select all" }).click();
+  await page.getByRole("button", { name: "Select all" }).click();
   await expect(page.locator("canvas")).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -164,7 +164,7 @@ test("Undo after an import of the deleted system keeps one copy", async ({
   await page.getByRole("link", { name: "My systems" }).click();
   await page.getByTitle("Import").setInputFiles([fixture]);
   await page.getByTestId("system[0].<select>").check();
-  await page.locator("svg").filter({ hasText: "Delete" }).click();
+  await page.getByRole("button", { name: "Delete selected" }).click();
 
   await page.getByTitle("Import").setInputFiles([fixture]);
   await page.getByRole("button", { name: "Undo" }).click();

@@ -78,9 +78,10 @@ function Candidate({
   return (
     <>
       <div className="flex scroll-mt-4 p-2" id={`candidates-${kind}`}>
-        <div
+        <button
           onClick={() => setCollapsed(!collapsed)}
-          className="flex flex-nowrap cursor-pointer"
+          aria-expanded={!collapsed}
+          className="flex flex-nowrap cursor-pointer rounded"
         >
           {collapsed ? (
             <ChevronRightIcon className="h-6 text-gray-500" />
@@ -90,7 +91,7 @@ function Candidate({
           <div className="text-lg text-gray-500">
             {`${model.title} (${values.length})`}
           </div>
-        </div>
+        </button>
         {!collapsed && hasAdvanced && values.length != 0 ? (
           <>
             <div className="grow" />
@@ -139,16 +140,19 @@ function Candidate({
               >
                 <div className="grid grid-cols-4 lg:grid-cols-8">
                   <div className="justify-self-center text-sm">
+                    {/* the radio itself selects, also from the keyboard; the
+                        click stays here so the row does not select twice */}
                     <label
                       data-testid={`${kind}[${i}].label.<selected>`}
                       className={colorClass}
+                      onClick={(e) => e.stopPropagation()}
                     >
                       <input
                         type="radio"
+                        name={`candidate-${kind}`}
+                        aria-label={`Select ${v.designation ?? `candidate ${i + 1}`}`}
                         checked={selected == i}
-                        onChange={() => {
-                          /* no-op */
-                        }}
+                        onChange={() => setSelected(i)}
                         className="m-1"
                         data-testid={`${kind}[${i}].<selected>`}
                       />

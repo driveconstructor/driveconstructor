@@ -9,8 +9,11 @@ export default function Range({
   onChange,
   onCommit,
   range,
+  label,
 }: {
   id: string;
+  // the field's own name is its label; the slider gets a name of its own
+  label?: string;
   value: any;
   onChange: ChangeHandler;
   onCommit: ChangeHandler;
@@ -22,7 +25,8 @@ export default function Range({
     <div className="col-span-2 flex lg:col-span-1">
       <div className="mx-2 text-xs">{formatNumber(range.min)}</div>
       <input
-        id={id}
+        id={`${id}-slider`}
+        aria-label={label}
         className="min-w-0"
         min={range.min}
         max={range.max}

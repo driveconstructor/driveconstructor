@@ -125,32 +125,29 @@ export default function System({
   }
 
   const iconAttributes = {
-    width: 24,
-    height: 24,
-    className: "m-2",
+    width: 18,
+    height: 18,
     "data-testid": "save-icon",
   };
   const { next } = systemProgress(system);
 
   return (
     <div>
-      <div className="flex items-center">
+      <div className="flex flex-wrap items-center">
         <div className="p-4 text-2xl">{model.title}</div>
-        <div className="flex items-center">
+        {/* on a phone the actions go under the title */}
+        <div className="flex flex-wrap items-center px-3 pb-2 lg:p-0">
           <button
             disabled={next != null || invalid}
-            className="cursor-pointer text-slate-700 disabled:cursor-not-allowed disabled:text-gray-300"
+            className="btn mx-1 flex items-center gap-1 py-1 text-sm"
             onClick={() => handleClick(system)}
             title={
               invalid
                 ? "Fix the input error to save"
                 : next != null
                   ? `${next} to save`
-                  : isDraft(system)
-                    ? "Save"
-                    : "Rename"
+                  : undefined
             }
-            aria-label={isDraft(system) ? "Save" : "Rename"}
             data-testid="save"
           >
             {isDraft(system) ? (
@@ -158,6 +155,7 @@ export default function System({
             ) : (
               <TagIcon {...iconAttributes} />
             )}
+            {isDraft(system) ? "Save" : "Rename"}
           </button>
           <div
             className={(isDraft(system) ? "text-gray-500" : "") + "m-1"}
@@ -165,23 +163,25 @@ export default function System({
           >
             {system.name}
           </div>
-          <div
-            className="m-1 cursor-pointer"
-            title="Copy permanent link"
+          <button
+            className="btn mx-1 flex items-center gap-1 py-1 text-sm"
+            title="Copy a link that opens these inputs"
             onClick={() => {
               const encoded = packValues(model, system);
               const url = window.location.href.split("?")[0];
               navigator.clipboard.writeText(url + "?values=" + encoded);
               setCopied(true);
-              setTimeout(() => setCopied(false), 500);
+              setTimeout(() => setCopied(false), 1500);
             }}
+            aria-live="polite"
           >
             {copied ? (
-              <CheckIcon width={20} height={20} />
+              <CheckIcon width={18} height={18} />
             ) : (
-              <LinkIcon width={20} height={20} />
+              <LinkIcon width={18} height={18} />
             )}
-          </div>
+            {copied ? "Link copied" : "Copy link"}
+          </button>
           <div
             className={`m-1 text-sm text-gray-500 transition-opacity ${
               saved ? "opacity-100" : "opacity-0"

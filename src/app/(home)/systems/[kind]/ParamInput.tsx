@@ -47,6 +47,9 @@ export default function ParamInput({
           onChange={onChange}
           onCommit={onCommit}
           range={model.range}
+          label={
+            typeof model.label == "string" ? `${model.label} slider` : undefined
+          }
         />
       ) : (
         <div className="hidden lg:block"></div>

@@ -11,3 +11,9 @@
 .btn:disabled {
   @apply cursor-not-allowed border-gray-300 text-gray-400 hover:bg-transparent hover:text-gray-400;
 }
+
+/* keyboard users see where they are; a mouse click shows no outline */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-blue-600);
+  outline-offset: 2px;
+}

@@ -282,3 +282,14 @@ test.describe("In German", () => {
     await expect(page.getByLabel("Head, m:")).toHaveValue("200");
   });
 });
+
+test("A candidate can be picked with the keyboard", async ({ page }) => {
+  await page.getByTestId("fconverter[0].<selected>").focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByTestId("fconverter[0].<selected>")).toBeChecked();
+  await expect(page.getByTestId("progress-done")).toBeVisible();
+
+  // actions are buttons with a visible name, reachable by Tab
+  await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save" })).toBeEnabled();
+});
