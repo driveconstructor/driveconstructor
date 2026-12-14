@@ -7,12 +7,14 @@ export default function ParamInput({
   id,
   value,
   model,
+  invalid,
   onChange,
   onCommit,
 }: {
   id: string;
   value: any;
   model: SystemParam;
+  invalid?: boolean;
   onChange: ChangeHandler;
   onCommit: ChangeHandler;
 }) {
@@ -21,7 +23,13 @@ export default function ParamInput({
     <>
       <input
         id={id}
-        className={"border text-left" + (disabled ? " text-gray-500" : "")}
+        aria-invalid={invalid}
+        aria-describedby={invalid ? `${id}-error` : undefined}
+        className={
+          "border text-left" +
+          (disabled ? " text-gray-500" : "") +
+          (invalid ? " border-red-500 bg-red-50" : "")
+        }
         type={disabled ? "text" : model.type}
         min={model.range?.min}
         max={model.range?.max}
@@ -41,7 +49,7 @@ export default function ParamInput({
           range={model.range}
         />
       ) : (
-        <div></div>
+        <div className="hidden lg:block"></div>
       )}
     </>
   );

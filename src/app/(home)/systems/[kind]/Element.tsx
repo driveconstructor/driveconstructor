@@ -2,6 +2,7 @@ import Image, { StaticImageData } from "next/image";
 
 export default function Element({
   name,
+  label,
   icon,
   width,
   height,
@@ -9,6 +10,7 @@ export default function Element({
   onClick,
 }: {
   name?: string;
+  label?: string;
   icon: StaticImageData;
   width: number;
   height: number;
@@ -18,12 +20,27 @@ export default function Element({
   return (
     <button
       onClick={onClick}
-      className={`${active ? "border-blue-400 bg-slate-100" : ""} ${
-        onClick ? "border hover:border-blue-400" : "cursor-default"
-      }`}
+      aria-pressed={onClick ? Boolean(active) : undefined}
+      className={`flex flex-col items-center ${
+        active ? "border-blue-500 bg-slate-100" : ""
+      } ${onClick ? "border hover:border-blue-400" : "cursor-default"}`}
       data-testid={onClick ? `${name}.<icon>` : undefined}
     >
-      <Image src={icon.src} alt="element" width={width} height={height} />
+      <Image
+        src={icon.src}
+        alt={label ?? "element"}
+        width={width}
+        height={height}
+      />
+      {label ? (
+        <span
+          className={`w-full text-xs leading-5 ${
+            active ? "font-semibold text-blue-700" : "text-gray-500"
+          }`}
+        >
+          {label}
+        </span>
+      ) : null}
     </button>
   );
 }

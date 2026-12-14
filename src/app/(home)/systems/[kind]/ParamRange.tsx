@@ -18,7 +18,7 @@ export default function Range({
   const [sliding, setSliding] = useState(false);
 
   return (
-    <div className="flex">
+    <div className="col-span-2 flex lg:col-span-1">
       <div className="mx-2 text-xs">{range.min}</div>
       <input
         id={id}

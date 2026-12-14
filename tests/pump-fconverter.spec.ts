@@ -194,7 +194,7 @@ test("Starting torque", async ({ page }) => {
   await page.getByTestId("fconverter[1].label.<selected>").click();
 
   await page.getByTestId("pump.<icon>").click();
-  await page.getByText("More...").first().click();
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
   await page.getByLabel("Starting torque as *T_rated:").selectOption("2.0");
 
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
@@ -214,7 +214,7 @@ test("Starting torque", async ({ page }) => {
 });
 
 test("Fluid density", async ({ page }) => {
-  await page.getByText("More...").first().click();
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
   await page.getByRole("spinbutton", { name: "Fluid:" }).fill("2000");
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
     "IM-250-LV-400-SH315-ACS-IP2x-CI-1500-B3-IE4",
@@ -225,6 +225,50 @@ test("Fluid density", async ({ page }) => {
   await expect(page.getByTestId("fconverter[0].<selected>")).toBeChecked();
 });
 
+test("Hiding an advanced field with an error restores it", async ({ page }) => {
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
+  await page.getByRole("spinbutton", { name: "Fluid:" }).fill("100");
+  await expect(page.getByTestId("fluidDensity.<error>")).toBeVisible();
+  await expect(
+    page.getByText("Results for the last valid inputs"),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Hide advanced parameters" }).click();
+  await expect(page.getByText("Results for the last valid inputs")).toHaveCount(
+    0,
+  );
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
+  await expect(page.getByRole("spinbutton", { name: "Fluid:" })).toHaveValue(
+    "1000",
+  );
+});
+
+test("Save and report wait for a valid input", async ({ page }) => {
+  await page.getByTestId("fconverter[0].<selected>").check();
+  const report = page.getByRole("button", { name: "Show report" });
+  await expect(report).toBeEnabled();
+
+  await page.getByLabel("Head, m:").fill("5000");
+  await expect(report).toBeDisabled();
+  await expect(page.getByTestId("save")).toBeDisabled();
+
+  await page
+    .getByRole("button", { name: "Restore the last valid value" })
+    .click();
+  await expect(report).toBeEnabled();
+  await expect(page.getByTestId("save")).toBeEnabled();
+});
+
 test("Influence of cable length", async ({ page }) => {
   // TODO: implement
+});
+
+test("Picking a motor ends its highlight in the chart", async ({ page }) => {
+  const chart = page.locator("[data-highlight]");
+  await page.getByTestId("emachine[0].type").hover();
+  await expect(chart).toHaveCount(1);
+
+  // the mouse stays on the row, so no mouse-leave ends the highlight
+  await page.getByTestId("emachine[0].type").click();
+  await expect(chart).toHaveCount(0);
 });

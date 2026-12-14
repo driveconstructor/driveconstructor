@@ -158,6 +158,21 @@ test("Compare with a selected system without results", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("Undo after an import of the deleted system keeps one copy", async ({
+  page,
+}) => {
+  await page.getByRole("link", { name: "My systems" }).click();
+  await page.getByTitle("Import").setInputFiles([fixture]);
+  await page.getByTestId("system[0].<select>").check();
+  await page.locator("svg").filter({ hasText: "Delete" }).click();
+
+  await page.getByTitle("Import").setInputFiles([fixture]);
+  await page.getByRole("button", { name: "Undo" }).click();
+
+  await expect(page.getByTestId("system[0].<name>")).toHaveCount(1);
+  await expect(page.getByTestId("system[1].<name>")).toHaveCount(0);
+});
+
 test("Import rejects an invalid file", async ({ page }) => {
   const messages: string[] = [];
   page.on("dialog", (dialog) => messages.push(dialog.message()));
@@ -168,4 +183,36 @@ test("Import rejects an invalid file", async ({ page }) => {
     .poll(() => messages)
     .toContain("The file does not contain exported systems.");
   await expect(page.getByTestId("system[0].<name>")).toHaveCount(0);
+});
+
+test("A saved draft is no longer listed as unsaved", async ({ page }) => {
+  await page.getByTestId("fconverter[0].<selected>").check();
+  await page.getByTestId("save").click();
+  await expect(page.getByTestId("system-name")).toContainText(
+    "New pump system",
+  );
+  await page.getByRole("link", { name: "My systems" }).click();
+  await expect(page.getByTestId("system[0].<name>")).toContainText(
+    "New pump system",
+  );
+  await expect(page.getByText("Unsaved drafts")).toHaveCount(0);
+});
+
+test("A link with values asks before replacing a draft", async ({ page }) => {
+  await page.getByTestId("fconverter[0].<selected>").check();
+  await expect(page.getByTestId("progress-done")).toBeVisible();
+  const head = page.getByLabel("Head, m:");
+
+  // the student keeps their draft
+  page.removeAllListeners("dialog");
+  page.once("dialog", (dialog) => dialog.dismiss());
+  const values = encodeURIComponent(JSON.stringify([["pump", "head", 50]]));
+  await page.goto(`/systems/pump-fc/?values=${values}`);
+  await expect(page.getByTestId("progress-done")).toBeVisible();
+  await expect(head).toHaveValue("200");
+
+  // the student takes the values from the link
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.goto(`/systems/pump-fc/?values=${values}`);
+  await expect(head).toHaveValue("50");
 });

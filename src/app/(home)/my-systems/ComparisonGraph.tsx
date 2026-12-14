@@ -2,35 +2,14 @@ import { System } from "@/model/system";
 import { SystemParamsModelType } from "@/model/system-params";
 import { Chart, ChartOptions, RadialLinearScale } from "chart.js";
 import { Radar } from "react-chartjs-2";
-import { comparisonValue } from "./comparison";
+import {
+  comparisonColor,
+  comparisonPoint,
+  comparisonValue,
+  lowerIsBetter,
+} from "./comparison";
 
 Chart.register(RadialLinearScale);
-
-export const backgroundColors = [
-  "rgba(183, 217, 247, 0.1)",
-  "rgba(174, 223, 242, 0.1)",
-  "rgba(156, 187, 244, 0.1)",
-  "rgba(153, 183, 255, 0.1)",
-  "rgba(134, 201, 232, 0.1)",
-  "rgba(153, 129, 249, 0.1)",
-  "rgba(138, 207, 242, 0.1)",
-  "rgba(184, 214, 252, 0.1)",
-  "rgba(133, 211, 242, 0.1)",
-  "rgba(109, 120, 242, 0.1)",
-];
-
-export const borderColors = [
-  "rgba(117, 219, 244, 1)",
-  "rgba(147, 147, 242, 1)",
-  "rgba(174, 163, 247, 1)",
-  "rgba(107, 170, 219, 1)",
-  "rgba(189, 209, 252, 1)",
-  "rgba(204, 238, 255, 1)",
-  "rgba(183, 223, 247, 1)",
-  "rgba(122, 211, 226, 1)",
-  "rgba(190, 187, 247, 1)",
-  "rgba(138, 110, 229, 1)",
-];
 
 function normalizeParamValues(
   model: Partial<SystemParamsModelType>,
@@ -39,11 +18,15 @@ function normalizeParamValues(
 ) {
   return Object.entries(model).map(([k, m]) => {
     const values: number[] = systems.map((s) => (s.params as any)[k]);
-    const max = m.max ? m.max : Math.max(...values);
-    const min = m.min ? m.min : 0;
-
-    return (params[k] - min) / (max - min);
+    return comparisonPoint(k, m ?? {}, values, params[k]);
   });
+}
+
+// axis name in words, with the direction for lower-is-better parameters on
+// a second line, so the names stay narrow enough for the chart on a phone
+function axisLabel(key: string, label: React.ReactNode): string[] {
+  const text = typeof label == "string" ? label : key;
+  return lowerIsBetter.includes(key) ? [text, "(lower is better)"] : [text];
 }
 
 export default function ComparisonGraph({
@@ -60,16 +43,29 @@ export default function ComparisonGraph({
       systems,
       s.params as Record<string, number>,
     ),
-    backgroundColor: backgroundColors[index],
-    borderColor: borderColors[index],
+    backgroundColor: comparisonColor(index, 0.08),
+    borderColor: comparisonColor(index),
   }));
   const data = {
-    labels: Object.keys(model),
+    labels: Object.entries(model).map(([k, m]) => axisLabel(k, m?.label)),
     datasets,
   };
 
   const options: ChartOptions<"radar"> = {
     animation: false,
+    // the height comes from the container: a square chart left empty space
+    // above and below the web, whose size the axis names limit
+    maintainAspectRatio: false,
+    scales: {
+      r: {
+        min: 0,
+        max: 1,
+        ticks: { display: false },
+        pointLabels: {
+          font: ({ chart }) => ({ size: chart.width < 500 ? 11 : 13 }),
+        },
+      },
+    },
     elements: {
       line: {
         borderWidth: 3,
@@ -94,7 +90,7 @@ export default function ComparisonGraph({
     },
   };
   return (
-    <div>
+    <div className="relative h-80 lg:h-[34rem]">
       <Radar data={data} options={options}></Radar>
     </div>
   );

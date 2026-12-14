@@ -4,6 +4,8 @@ import { getApplicationType } from "@/model/application";
 import {
   createNamedSystem,
   createSystem,
+  deleteSystem,
+  getDraft,
   getSystem,
   isDraft,
   saveSystem,
@@ -24,8 +26,9 @@ import {
   TagIcon,
 } from "@heroicons/react/24/outline";
 import { useRouter, useSearchParams } from "next/navigation";
-import { createContext, useEffect, useState } from "react";
+import { createContext, useEffect, useRef, useState } from "react";
 import Input from "./Input";
+import { systemProgress } from "./progress";
 import SystemReport from "./report/SystemReport";
 
 export const SystemContext = createContext({} as SystemContextType);
@@ -39,15 +42,30 @@ export default function System({
 }) {
   const [system, setSystem] = useState(undefined as SystemType | undefined);
   const [copied, setCopied] = useState(false);
+  const [saved, setSaved] = useState(false);
+  // an input has an error, so what is on screen is not the system
+  const [invalid, setInvalid] = useState(false);
+  const loadedId = useRef(null as string | null);
   const router = useRouter();
 
   const searchParams = useSearchParams();
   useEffect(() => {
     const values = searchParams.get("values");
     if (values != null) {
+      // a link with values (from an exercise or a shared system) starts a
+      // new draft, so the student is asked before their own draft is lost
+      if (
+        getDraft(kind) != null &&
+        !confirm(
+          "Replace your unsaved draft of this topology with the values from the link?",
+        )
+      ) {
+        router.replace(`/systems/${kind}/?id=draft_${kind}`);
+        return;
+      }
       const unpackedValues = unpackValues(values);
       const system = createSystem(getModel(kind), unpackedValues);
-      router.push(`/systems/${kind}/?id=${system.id}`);
+      router.replace(`/systems/${kind}/?id=${system.id}`);
       return;
     }
 
@@ -63,9 +81,18 @@ export default function System({
   }, [kind, router, searchParams]);
 
   useEffect(() => {
-    if (system != null) {
-      saveSystem(updateSystem(system));
+    if (system == null) {
+      return;
     }
+    saveSystem(updateSystem(system));
+    // a short note after each change, but not when a system is opened
+    if (loadedId.current != system.id) {
+      loadedId.current = system.id;
+      return;
+    }
+    setSaved(true);
+    const timer = setTimeout(() => setSaved(false), 1500);
+    return () => clearTimeout(timer);
   }, [system]);
 
   if (typeof system == "undefined") {
@@ -87,6 +114,8 @@ export default function System({
     if (newName) {
       if (isDraft(system)) {
         const newSystem = createNamedSystem(system.id, newName);
+        // the draft is saved now, so it is no longer listed as unsaved
+        deleteSystem(system.id);
         setSystem(newSystem);
         router.push(`/systems/${kind}/?id=${newSystem.id}`);
       } else {
@@ -98,18 +127,30 @@ export default function System({
   const iconAttributes = {
     width: 24,
     height: 24,
-    className: "cursor-pointer m-2",
+    className: "m-2",
     "data-testid": "save-icon",
   };
+  const { next } = systemProgress(system);
 
   return (
     <div>
       <div className="flex items-center">
         <div className="p-4 text-2xl">{model.title}</div>
         <div className="flex items-center">
-          <div
-            hidden={system.params == null}
+          <button
+            disabled={next != null || invalid}
+            className="cursor-pointer text-slate-700 disabled:cursor-not-allowed disabled:text-gray-300"
             onClick={() => handleClick(system)}
+            title={
+              invalid
+                ? "Fix the input error to save"
+                : next != null
+                  ? `${next} to save`
+                  : isDraft(system)
+                    ? "Save"
+                    : "Rename"
+            }
+            aria-label={isDraft(system) ? "Save" : "Rename"}
             data-testid="save"
           >
             {isDraft(system) ? (
@@ -117,7 +158,7 @@ export default function System({
             ) : (
               <TagIcon {...iconAttributes} />
             )}
-          </div>
+          </button>
           <div
             className={(isDraft(system) ? "text-gray-500" : "") + "m-1"}
             data-testid="system-name"
@@ -141,10 +182,23 @@ export default function System({
               <LinkIcon width={20} height={20} />
             )}
           </div>
+          <div
+            className={`m-1 text-sm text-gray-500 transition-opacity ${
+              saved ? "opacity-100" : "opacity-0"
+            }`}
+            aria-live="polite"
+            data-testid="saved-note"
+          >
+            {saved ? (isDraft(system) ? "Draft updated" : "Saved") : ""}
+          </div>
         </div>
       </div>
       <SystemContext.Provider value={context}>
-        {showReport ? <SystemReport /> : <Input setSystem={setSystem} />}
+        {showReport ? (
+          <SystemReport />
+        ) : (
+          <Input setSystem={setSystem} onInvalidChange={setInvalid} />
+        )}
       </SystemContext.Provider>
     </div>
   );

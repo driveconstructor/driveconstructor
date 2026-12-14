@@ -316,6 +316,51 @@ export function getSystems(): System[] {
         .filter((v) => !isDraft(v));
 }
 
+// unsaved drafts with the student's work, one per topology, most recently
+// changed first; a draft that is still a fresh system is left out
+export function getDrafts(): System[] {
+  return typeof localStorage == "undefined"
+    ? []
+    : Object.keys(localStorage)
+        .filter((k) => k.startsWith(prefix + draft_prefix))
+        .map((k) => changedDraft(k.substring(prefix.length)))
+        .filter((d): d is System => d != null)
+        .sort((a, b) => b.timeUpdated - a.timeUpdated);
+}
+
+export function getDraft(kind: string): System | null {
+  return typeof localStorage == "undefined"
+    ? null
+    : changedDraft(draft_prefix + kind);
+}
+
+// the draft if it differs from a new system in its inputs or its chosen
+// components; null for a fresh draft and for one this version cannot read
+// (a draft is never worth breaking a page for)
+function changedDraft(id: string): System | null {
+  try {
+    const json = localStorage.getItem(prefix + id);
+    if (json == null) {
+      return null;
+    }
+    const draft = JSON.parse(json) as System;
+    const fresh = buildSystem(getModel(draft.kind));
+    const designations = (s: System) =>
+      JSON.stringify(
+        Object.entries(s.components ?? {}).map(([k, c]) => [
+          k,
+          (c as { designation?: string })?.designation,
+        ]),
+      );
+    const changed =
+      JSON.stringify(draft.input) != JSON.stringify(fresh.input) ||
+      designations(draft) != designations(fresh);
+    return changed ? recalculate(draft) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function deleteSystem(id: string) {
   localStorage.removeItem(prefix + id);
 }
