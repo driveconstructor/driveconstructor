@@ -1,3 +1,4 @@
+import { formatNumber } from "@/model/utils";
 import { useContext } from "react";
 import { SystemContext } from "./System";
 
@@ -99,7 +100,7 @@ export default function Graph({ highlight }: { highlight?: string | null }) {
       });
       legend.push({
         label: `${graphData.label == "wind" ? "Generator" : "Motor"} ${em.designation}${
-          em.ratedPower != null ? `, ${em.ratedPower} kW` : ""
+          em.ratedPower != null ? `, ${formatNumber(em.ratedPower, 1)} kW` : ""
         }`,
         color: own ?? "#3b82f6",
       });

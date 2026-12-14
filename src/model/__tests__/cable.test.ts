@@ -21,6 +21,6 @@ test("two parallel runs halve the voltage drop", () => {
 
 test("a 1.5 mm2 cable is shown as 1.5, not 2", () => {
   const crossSection = CableComponentModel.params.crossSection;
-  expect(renderComponentParam(crossSection, 1.5)).toBe(1.5);
-  expect(renderComponentParam(crossSection, 2.5)).toBe(2.5);
+  expect(renderComponentParam(crossSection, 1.5)).toBe("1.5");
+  expect(renderComponentParam(crossSection, 2.5)).toBe("2.5");
 });

@@ -21,8 +21,10 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("fconverter[0].designation")).toContainText(
     "2Q-2L-400-90-IP2x-AC-W-6p",
   );
-  await expect(page.getByTestId("emachine[0].price")).toContainText("61013");
-  await expect(page.getByTestId("emachine[0].weight")).toContainText("1682.99");
-  await expect(page.getByTestId("fconverter[0].price")).toContainText("5356");
+  await expect(page.getByTestId("emachine[0].price")).toContainText("61,013");
+  await expect(page.getByTestId("emachine[0].weight")).toContainText(
+    "1,682.99",
+  );
+  await expect(page.getByTestId("fconverter[0].price")).toContainText("5,356");
   await expect(page.getByTestId("fconverter[0].weight")).toContainText("46.86");
 });

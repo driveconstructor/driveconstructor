@@ -17,7 +17,7 @@ import {
   SystemParamsModel,
   SystemParamsType,
 } from "@/model/system-params";
-import { round } from "@/model/utils";
+import { formatNumber } from "@/model/utils";
 import {
   ArrowDownOnSquareStackIcon,
   ArrowUpOnSquareStackIcon,
@@ -558,7 +558,7 @@ function SystemParams({
           <div key={k} className="break-normal border-1">
             <div className="text-sm">{model.label}:</div>
             <div className="text-left" data-testid={`system[${index}][${k}]`}>
-              {v == null ? "N/A" : round(v, model.precision)}
+              {v == null ? "N/A" : formatNumber(v, model.precision)}
             </div>
           </div>
         );

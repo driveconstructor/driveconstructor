@@ -32,14 +32,14 @@ test("Report and save", async ({ page }) => {
     "New pump system",
   );
   await page.getByRole("button", { name: "Show report" }).click();
-  await expect(page.getByTestId("price")).toContainText("37892");
+  await expect(page.getByTestId("price")).toContainText("37,892");
   await expect(page.getByTestId("efficiency100")).toContainText("94.26");
   await expect(page.getByTestId("efficiency75")).toContainText("94.14");
   await expect(page.getByTestId("efficiency50")).toContainText("92.37");
   await expect(page.getByTestId("efficiency25")).toContainText("87.1");
   await expect(page.getByTestId("volume")).toContainText("0.4413");
   await expect(page.getByTestId("footprint")).toContainText("0.7911");
-  await expect(page.getByTestId("weight")).toContainText("1044.64");
+  await expect(page.getByTestId("weight")).toContainText("1,044.64");
   await expect(page.getByTestId("thdU")).toContainText("N/A");
   await expect(page.getByTestId("thdI")).toContainText("N/A");
   await expect(page.getByTestId("emachine[designation]")).toContainText(
@@ -62,12 +62,12 @@ test("Report and save", async ({ page }) => {
   await expect(page.getByTestId("system[1].<name>")).toContainText(
     "New pump system",
   );
-  await expect(page.getByTestId("system[0][price]")).toContainText("42089");
+  await expect(page.getByTestId("system[0][price]")).toContainText("42,089");
   await page.getByTestId("system[1].<edit>").click();
   await page.getByTestId("fconverter[0].<selected>").check();
   await page.getByRole("link", { name: "My systems" }).click();
-  await expect(page.getByTestId("system[0][price]")).toContainText("37892");
-  await expect(page.getByTestId("system[1][price]")).toContainText("42089");
+  await expect(page.getByTestId("system[0][price]")).toContainText("37,892");
+  await expect(page.getByTestId("system[1][price]")).toContainText("42,089");
   await page.getByTestId("system[0].<select>").check();
   await page.getByTestId("system[1].<select>").check();
   await expect(page.getByRole("main")).toContainText(
@@ -84,7 +84,7 @@ test("Export and delete", async ({ page }) => {
   await expect(page.getByTestId("system[0].<name>")).toContainText(
     "Test pump system 1",
   );
-  await expect(page.getByTestId("system[0][price]")).toContainText("37892");
+  await expect(page.getByTestId("system[0][price]")).toContainText("37,892");
   await page.getByTestId("system[0].<duplicate>").click();
   await expect(page.getByTestId("system[0].<name>")).toContainText(
     "Test pump system 1 copy",

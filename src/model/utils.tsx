@@ -18,6 +18,17 @@ export function splitRange(value: string): Range {
   return result;
 }
 
+// A number shown to the user, in the browser's language: 37,893.5 in English,
+// 37 893,5 in Russian, 37.893,5 in German. Up to `precision` decimals, without
+// trailing zeros, as round() gives them. Input fields keep the plain number.
+export function formatNumber(
+  value: number,
+  precision = 0,
+  locale?: string,
+): string {
+  return value.toLocaleString(locale, { maximumFractionDigits: precision });
+}
+
 export function round(value: number, precision?: number): number {
   return parseFloat(value.toFixed(precision));
 }

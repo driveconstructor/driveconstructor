@@ -5,7 +5,7 @@ import {
   renderComponentParam,
 } from "@/model/component";
 import { getSystemParamModel, SystemParamsType } from "@/model/system-params";
-import { round } from "@/model/utils";
+import { formatNumber } from "@/model/utils";
 import { ArrowLeftStartOnRectangleIcon } from "@heroicons/react/24/solid";
 import Link from "next/link";
 import { useContext } from "react";
@@ -65,7 +65,7 @@ function SystemParams({ params }: { params: SystemParamsType }) {
             <div key={k} className="grid grid-cols-2">
               <div className="text-">{model.label}:</div>
               <div className="text-left" data-testid={k}>
-                {v == null ? "N/A" : round(v, model.precision)}
+                {v == null ? "N/A" : formatNumber(v, model.precision)}
               </div>
             </div>
           );

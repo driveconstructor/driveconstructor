@@ -25,7 +25,9 @@ test("Defaults", async ({ page }) => {
     "D-S-00190-06600-AC-IP5x",
   );
   await expect(page.getByTestId("trafo[0].voltageLVmax")).toContainText("700");
-  await expect(page.getByTestId("trafo[0].voltageHVmax")).toContainText("6600");
+  await expect(page.getByTestId("trafo[0].voltageHVmax")).toContainText(
+    "6,600",
+  );
   await expect(page.getByTestId("trafo[0].currentHVmax")).toContainText(
     "16.62",
   );
@@ -48,7 +50,7 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("trafo[0].weight")).toContainText("909.7");
   await expect(page.getByTestId("trafo[0].height")).toContainText("1.26");
   await expect(page.getByTestId("trafo[0].width")).toContainText("1.05");
-  await expect(page.getByTestId("trafo[0].price")).toContainText("6025");
+  await expect(page.getByTestId("trafo[0].price")).toContainText("6,025");
   await expect(page.getByTestId("trafo[0].depth")).toContainText("0.6976");
   await expect(page.getByTestId("trafo[0].designation")).toContainText(
     "D-S-00190-06600-AC-IP5x",

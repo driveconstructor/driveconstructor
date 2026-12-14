@@ -1,3 +1,4 @@
+import { formatNumber } from "@/model/utils";
 import { useContext, useState } from "react";
 import ParamInput from "./ParamInput";
 import ParamSelect from "./ParamSelect";
@@ -39,7 +40,9 @@ export default function Param({
       const num = Number(v);
       const range = paramModel.range;
       if (range != null && (range.min > num || range.max < num)) {
-        setErrors([`Enter a value from ${range.min} to ${range.max}`]);
+        setErrors([
+          `Enter a value from ${formatNumber(range.min)} to ${formatNumber(range.max)}`,
+        ]);
         return;
       }
 

@@ -1,4 +1,5 @@
 import { ParamRangeProps } from "@/model/system";
+import { formatNumber } from "@/model/utils";
 import { useState } from "react";
 import { ChangeHandler } from "./Param";
 
@@ -19,7 +20,7 @@ export default function Range({
 
   return (
     <div className="col-span-2 flex lg:col-span-1">
-      <div className="mx-2 text-xs">{range.min}</div>
+      <div className="mx-2 text-xs">{formatNumber(range.min)}</div>
       <input
         id={id}
         className="min-w-0"
@@ -45,7 +46,7 @@ export default function Range({
           onCommit(value);
         }}
       />
-      <div className="mx-2 text-xs">{range.max}</div>
+      <div className="mx-2 text-xs">{formatNumber(range.max)}</div>
     </div>
   );
 }
