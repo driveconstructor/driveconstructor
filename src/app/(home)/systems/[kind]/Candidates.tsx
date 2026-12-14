@@ -88,7 +88,7 @@ function Candidate({
           ) : (
             <ChevronDownIcon className="h-6 text-gray-500" />
           )}
-          <div className="text-lg text-gray-500">
+          <div className="group-title">
             {`${model.title} (${values.length})`}
           </div>
         </button>
@@ -96,7 +96,7 @@ function Candidate({
           <>
             <div className="grow" />
             <button
-              className="btn flex-none text-sm lg:text-base"
+              className="btn btn-sm flex-none"
               aria-expanded={showMore}
               onClick={() => setShowMore(!showMore)}
               data-testid={`${kind}.<more>`}
@@ -137,9 +137,10 @@ function Candidate({
               <div
                 key={i}
                 className={
-                  selected == i
-                    ? "border border-blue-400 bg-slate-50"
-                    : "border hover:border-blue-400"
+                  "mb-2 rounded border " +
+                  (selected == i
+                    ? "border-blue-400 bg-blue-50/40"
+                    : "border-gray-200 bg-white hover:border-blue-400")
                 }
                 onClick={() => setSelected(i)}
                 onMouseEnter={() => setHovered(i)}

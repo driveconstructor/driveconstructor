@@ -135,8 +135,8 @@ export default function System({
     <div>
       {/* the topology as the page title; below it the system's own name
           and what can be done with it */}
-      <div className="px-4 pt-3 pb-2">
-        <h1 className="text-xl">{model.title}</h1>
+      <div className="pt-3 pb-2">
+        <h1 className="page-title">{model.title}</h1>
         <div className="flex flex-wrap items-center gap-x-1 gap-y-2 pt-1">
           <div
             className={
@@ -148,7 +148,7 @@ export default function System({
           </div>
           <button
             disabled={next != null || invalid}
-            className="btn ml-2 flex items-center gap-1 px-2 py-0.5 text-sm"
+            className="btn btn-sm btn-primary ml-2"
             onClick={() => handleClick(system)}
             title={
               invalid
@@ -167,7 +167,7 @@ export default function System({
             {isDraft(system) ? "Save" : "Rename"}
           </button>
           <button
-            className="btn ml-2 flex items-center gap-1 px-2 py-0.5 text-sm"
+            className="btn btn-sm ml-2"
             title="Copy a link that opens these inputs"
             onClick={() => {
               const encoded = packValues(model, system);

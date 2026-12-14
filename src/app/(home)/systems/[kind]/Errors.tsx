@@ -14,7 +14,7 @@ export default function Errors({
       </div>
       <div className="flex">
         <div className="grow" />
-        <button className="btn flex-none text-sm" onClick={handleDismissClick}>
+        <button className="btn btn-sm flex-none" onClick={handleDismissClick}>
           Dismiss
         </button>
       </div>

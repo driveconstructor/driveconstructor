@@ -22,7 +22,7 @@ export default async function Page({
       title="Select topology for your system"
       text={model.systemHeader}
     >
-      <div className="grid gap-2 p-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-4">
         {model.systems.map(renderSystemModel)}
       </div>
     </PageTemplate>
@@ -31,9 +31,12 @@ export default async function Page({
 
 function renderSystemModel(model: SystemModel): React.ReactNode {
   return (
-    <div key={model.kind} className="flex flex-col border border-gray-200 p-2">
+    <div
+      key={model.kind}
+      className="flex flex-col rounded border border-gray-200 bg-white p-2"
+    >
       <Schema model={model} />
-      <h3 className="py-4 text-xl">{model.title}</h3>
+      <h2 className="section-title py-4">{model.title}</h2>
       <div className="grow"></div>
       <div className="justify-end">{model.description}</div>
       <div className="m-3 flex flex-wrap justify-end gap-1 self-end whitespace-nowrap">

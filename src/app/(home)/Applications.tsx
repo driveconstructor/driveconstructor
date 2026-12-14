@@ -4,7 +4,7 @@ import applications, { ApplicationModel } from "../../model/application";
 
 export default function Applications() {
   return (
-    <div className="grid gap-2 p-4 md:grid-cols-4">
+    <div className="grid gap-2 md:grid-cols-4">
       {Object.values(applications).map(renderApp)}
     </div>
   );
@@ -12,7 +12,10 @@ export default function Applications() {
 
 function renderApp(model: ApplicationModel) {
   return (
-    <div key={model.name} className="border border-gray-200 p-2">
+    <div
+      key={model.name}
+      className="rounded border border-gray-200 bg-white p-2"
+    >
       <Image
         className="mx-auto"
         src={model.icon.src}
@@ -20,11 +23,11 @@ function renderApp(model: ApplicationModel) {
         width={200}
         height={200}
       />
-      <div className="text-xl">{model.title}</div>
+      <h2 className="section-title">{model.title}</h2>
       <div>{model.description}</div>
       <div className="m-3 flex justify-end space-x-1">
         <Link
-          className="btn"
+          className="btn btn-primary"
           href={`/applications/${model.name}`}
           data-testid={model.name}
         >
