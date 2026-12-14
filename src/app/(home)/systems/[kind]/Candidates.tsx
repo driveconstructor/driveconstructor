@@ -95,11 +95,12 @@ function Candidate({
           <>
             <div className="grow" />
             <button
-              className="btn flex-none"
+              className="btn flex-none text-sm lg:text-base"
+              aria-expanded={showMore}
               onClick={() => setShowMore(!showMore)}
               data-testid={`${kind}.<more>`}
             >
-              {showMore ? "Less..." : "More..."}
+              {showMore ? "Fewer columns" : "More columns"}
             </button>
           </>
         ) : null}
