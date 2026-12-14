@@ -173,6 +173,22 @@ test("Undo after an import of the deleted system keeps one copy", async ({
   await expect(page.getByTestId("system[1].<name>")).toHaveCount(0);
 });
 
+test("Go to comparison scrolls to the comparison", async ({ page }) => {
+  const [system] = JSON.parse(fs.readFileSync(fixture, "utf8"));
+  await page.getByRole("link", { name: "My systems" }).click();
+  // enough systems to push the comparison below the fold
+  await page
+    .getByTitle("Import")
+    .setInputFiles(
+      importFile([1, 2, 3, 4, 5, 6].map((i) => ({ ...system, id: `s${i}` }))),
+    );
+  const heading = page.getByRole("heading", { name: "Comparison" });
+  await expect(heading).not.toBeInViewport();
+
+  await page.getByRole("link", { name: "Go to comparison" }).click();
+  await expect(heading).toBeInViewport();
+});
+
 test("Import rejects an invalid file", async ({ page }) => {
   const messages: string[] = [];
   page.on("dialog", (dialog) => messages.push(dialog.message()));

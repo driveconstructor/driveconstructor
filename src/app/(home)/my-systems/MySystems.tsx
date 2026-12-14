@@ -19,6 +19,7 @@ import {
 } from "@/model/system-params";
 import { formatNumber } from "@/model/utils";
 import {
+  ArrowDownIcon,
   ArrowDownOnSquareStackIcon,
   ArrowUpOnSquareStackIcon,
   ClipboardDocumentCheckIcon,
@@ -120,6 +121,13 @@ export function MySystems() {
         >
           Back up all
         </button>
+        {/* the comparison is below the list, out of sight with many systems */}
+        {systems.length >= 2 ? (
+          <a className="btn btn-sm" href="#comparison">
+            <ArrowDownIcon width={14} height={14} aria-hidden />
+            Go to comparison
+          </a>
+        ) : null}
       </div>
       {deleted.length > 0 ? (
         <div
@@ -174,7 +182,9 @@ export function MySystems() {
             setSelected={changeSelection}
           />
         ))}
-        <h2 className="section-title pt-6 pb-2">Comparison</h2>
+        <h2 id="comparison" className="section-title scroll-mt-4 pt-6 pb-2">
+          Comparison
+        </h2>
         {comparedSystems.length <= 1 ? (
           <div>Select 2 and more systems to compare...</div>
         ) : applications.length > 1 ? (
