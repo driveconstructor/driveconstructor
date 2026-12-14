@@ -1,12 +1,8 @@
-import { defineConfig, defineDocs } from "fumadocs-mdx/config";
+import { defineConfig } from "fumadocs-mdx/config";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 
-// Options: https://fumadocs.vercel.app/docs/mdx/collections#define-docs
-export const docs = defineDocs({
-  dir: "content/docs",
-});
-
+// Global MDX options; the docs collection is in src/app/docs/source.ts
 export default defineConfig({
   mdxOptions: {
     remarkPlugins: [remarkMath],

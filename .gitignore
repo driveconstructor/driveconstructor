@@ -16,7 +16,6 @@ out/
 .vscode/
 
 # Generated content
-.source
 *.tsbuildinfo
 
 .claude/

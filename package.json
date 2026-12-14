@@ -9,7 +9,6 @@
     "test:e2e": "playwright test",
     "format": "prettier --write --ignore-path .gitignore .",
     "serve": "serve out",
-    "postinstall": "fumadocs-mdx",
     "verify": "npm run format && npm run build && npm run test:e2e"
   },
   "dependencies": {
@@ -26,9 +25,9 @@
     "eslint-config-next": "16.5.0",
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-prettier": "5.5.7",
-    "fumadocs-core": "16.19.11",
-    "fumadocs-mdx": "15.6.6",
-    "fumadocs-ui": "16.19.11",
+    "fumadocs-core": "16.20.5",
+    "fumadocs-mdx": "16.1.2",
+    "fumadocs-ui": "16.20.5",
     "jest": "30.5.2",
     "jest-environment-jsdom": "30.5.2",
     "katex": "0.16.47",
