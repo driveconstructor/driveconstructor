@@ -133,13 +133,22 @@ export default function System({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center">
-        <div className="p-4 text-2xl">{model.title}</div>
-        {/* on a phone the actions go under the title */}
-        <div className="flex flex-wrap items-center px-3 pb-2 lg:p-0">
+      {/* the topology as the page title; below it the system's own name
+          and what can be done with it */}
+      <div className="px-4 pt-3 pb-2">
+        <h1 className="text-xl">{model.title}</h1>
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-2 pt-1">
+          <div
+            className={
+              "text-sm " + (isDraft(system) ? "text-gray-500" : "font-medium")
+            }
+            data-testid="system-name"
+          >
+            {system.name}
+          </div>
           <button
             disabled={next != null || invalid}
-            className="btn mx-1 flex items-center gap-1 py-1 text-sm"
+            className="btn ml-2 flex items-center gap-1 px-2 py-0.5 text-sm"
             onClick={() => handleClick(system)}
             title={
               invalid
@@ -157,14 +166,8 @@ export default function System({
             )}
             {isDraft(system) ? "Save" : "Rename"}
           </button>
-          <div
-            className={(isDraft(system) ? "text-gray-500" : "") + "m-1"}
-            data-testid="system-name"
-          >
-            {system.name}
-          </div>
           <button
-            className="btn mx-1 flex items-center gap-1 py-1 text-sm"
+            className="btn ml-2 flex items-center gap-1 px-2 py-0.5 text-sm"
             title="Copy a link that opens these inputs"
             onClick={() => {
               const encoded = packValues(model, system);
