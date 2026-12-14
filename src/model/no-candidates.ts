@@ -17,7 +17,7 @@ import {
   withGearbox,
 } from "./sizing";
 import { getModel, System } from "./system";
-import { formatNumber } from "./utils";
+import { formatNumber, numberLocale } from "./utils";
 import { findVoltageY, Voltage } from "./voltage";
 
 export type NoCandidateReasons = Partial<Record<keyof CandidatesType, string>>;
@@ -269,7 +269,7 @@ function span(ranges: FcVoltageY[]) {
 }
 
 function number(value: number) {
-  return value.toLocaleString(undefined, { maximumFractionDigits: 0 });
+  return value.toLocaleString(numberLocale(), { maximumFractionDigits: 0 });
 }
 
 function volts(value: number) {
@@ -281,16 +281,18 @@ function rpm(value: number) {
 }
 
 function kNm(nm: number) {
-  return (nm / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 });
+  return (nm / 1000).toLocaleString(numberLocale(), {
+    maximumFractionDigits: 1,
+  });
 }
 
 // Nm below 1 kNm, so that small loads do not show as "0 kNm"
 function torque(nm: number) {
   return nm < 1000
-    ? `${nm.toLocaleString(undefined, { maximumSignificantDigits: 3 })} Nm`
+    ? `${nm.toLocaleString(numberLocale(), { maximumSignificantDigits: 3 })} Nm`
     : `${kNm(nm)} kNm`;
 }
 
 function kW(kw: number) {
-  return `${kw.toLocaleString(undefined, { maximumSignificantDigits: 3 })} kW`;
+  return `${kw.toLocaleString(numberLocale(), { maximumSignificantDigits: 3 })} kW`;
 }
