@@ -38,6 +38,8 @@ export const MaterialParam = {
 export const CrossSectionParam = {
   crossSection: {
     label: "Cross-section of phase conductor (mm2)",
+    // 1.5 and 2.5 mm2 would read as 2 and 3 when rounded to whole numbers
+    precision: 1,
   },
 };
 

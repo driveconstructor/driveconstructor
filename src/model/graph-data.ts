@@ -20,6 +20,17 @@ export type GraphData = {
   points: GraphPoint[];
 };
 
+// The chart shows torque in kNm once the load reaches 10,000 Nm. The values are
+// not rounded: rounding a small drive (a few Nm) to whole Nm turns its curves
+// into steps, so only the tooltip rounds.
+export function chartInKNm(data: GraphData): boolean {
+  return Math.max(...data.points.map((p) => p.torque)) >= 10000;
+}
+
+export function chartPoint(speed: number, torque: number, kN: boolean) {
+  return { x: speed, y: kN ? torque / 1000 : torque };
+}
+
 export function systemGraphData(system: System): GraphData {
   switch (system.kind) {
     case "pump-fc":

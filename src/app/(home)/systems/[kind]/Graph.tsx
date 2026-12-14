@@ -3,15 +3,20 @@ import { SystemContext } from "./System";
 
 import { emachineGraphData } from "@/model/emachine-graph";
 import { findColorEntry } from "@/model/emachine-utils";
-import { GraphPoint, systemGraphData } from "@/model/graph-data";
+import {
+  chartInKNm,
+  chartPoint,
+  GraphPoint,
+  systemGraphData,
+} from "@/model/graph-data";
 import { round } from "@/model/utils";
 import {
   CategoryScale,
   Chart,
   ChartDataset,
   Legend,
-  LineElement,
   LinearScale,
+  LineElement,
   PointElement,
   Title,
   Tooltip,
@@ -34,22 +39,14 @@ export default function Graph() {
   const context = useContext(SystemContext);
 
   const graphData = systemGraphData(context.system);
-  const kN = Math.max(...graphData.points.map((p) => p.torque)) >= 10000;
-  const toPoint = (row: GraphPoint) => {
-    return {
-      x: round(row.speed, 1),
-      y: round(row.torque / (kN ? 1000 : 1), kN ? 1 : 0),
-    };
-  };
+  const kN = chartInKNm(graphData);
+  const toPoint = (row: GraphPoint) => chartPoint(row.speed, row.torque, kN);
   const toPointOverload = (row: GraphPoint) => {
     if (typeof row.torqueOverload == "undefined") {
       throw new Error();
     }
 
-    return {
-      x: round(row.speed, 1),
-      y: round(row.torqueOverload / (kN ? 1000 : 1), kN ? 1 : 0),
-    };
+    return chartPoint(row.speed, row.torqueOverload, kN);
   };
 
   const datasets: ChartDataset<"line">[] = [];
@@ -109,6 +106,17 @@ export default function Graph() {
           legend: {
             display: false,
             position: "bottom",
+          },
+          tooltip: {
+            callbacks: {
+              // the points are exact, so round what is shown
+              title: (items) => `${round(items[0].parsed.x ?? 0, 0)} rpm`,
+              label: (item) => {
+                const y = item.parsed.y ?? 0;
+                const digits = kN || Math.abs(y) < 100 ? 1 : 0;
+                return `${item.dataset.label}: ${round(y, digits)} ${kN ? "kNm" : "Nm"}`;
+              },
+            },
           },
         },
         scales: {
