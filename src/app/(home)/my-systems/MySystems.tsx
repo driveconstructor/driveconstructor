@@ -131,7 +131,11 @@ export function MySystems() {
           <button
             className="underline"
             onClick={() => {
-              setSystems([...systems, ...deleted]);
+              // an import after the delete may have brought some back
+              setSystems([
+                ...systems,
+                ...deleted.filter((d) => !systems.some((s) => s.id == d.id)),
+              ]);
               setDeleted([]);
             }}
           >

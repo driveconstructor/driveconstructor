@@ -158,6 +158,21 @@ test("Compare with a selected system without results", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("Undo after an import of the deleted system keeps one copy", async ({
+  page,
+}) => {
+  await page.getByRole("link", { name: "My systems" }).click();
+  await page.getByTitle("Import").setInputFiles([fixture]);
+  await page.getByTestId("system[0].<select>").check();
+  await page.locator("svg").filter({ hasText: "Delete" }).click();
+
+  await page.getByTitle("Import").setInputFiles([fixture]);
+  await page.getByRole("button", { name: "Undo" }).click();
+
+  await expect(page.getByTestId("system[0].<name>")).toHaveCount(1);
+  await expect(page.getByTestId("system[1].<name>")).toHaveCount(0);
+});
+
 test("Import rejects an invalid file", async ({ page }) => {
   const messages: string[] = [];
   page.on("dialog", (dialog) => messages.push(dialog.message()));
