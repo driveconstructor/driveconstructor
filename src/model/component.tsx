@@ -31,6 +31,8 @@ export type ComponentModel<T = any> = {
   kind: string;
   title: React.ReactNode;
   params: { [P in keyof T]: ComponentParam<T[P]> };
+  // the values a candidate card shows first, in bold: what a student compares
+  keyParams?: (keyof T)[];
   customize?: (model: ComponentModel<T>, component: T) => ComponentModel<T>;
 };
 

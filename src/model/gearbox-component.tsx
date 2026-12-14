@@ -36,6 +36,13 @@ export type GearboxComponent = Gearbox &
 
 export const GearboxComponentModel: ComponentModel<GearboxComponent> = {
   kind: "gearbox",
+  keyParams: [
+    "price",
+    "gearRatio",
+    "numberOfStages",
+    "efficiency100",
+    "weight",
+  ],
   title: "Gearbox",
   customize: (model, component) => {
     return {

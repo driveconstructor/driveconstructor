@@ -101,7 +101,7 @@ function Candidate({
               onClick={() => setShowMore(!showMore)}
               data-testid={`${kind}.<more>`}
             >
-              {showMore ? "Fewer columns" : "More columns"}
+              {showMore ? "Fewer details" : "More details"}
             </button>
           </>
         ) : null}
@@ -119,6 +119,13 @@ function Candidate({
           .filter(() => !collapsed)
           .map((v, i) => {
             const updatedModel = customizeModel(model, v);
+            const shown = Object.keys(updatedModel.params).filter(
+              (k) => !updatedModel.params[k].hidden,
+            );
+            // key values first, in bold; the rest smaller below them
+            const keyParams = (updatedModel.keyParams ?? []).filter((k) =>
+              shown.includes(k as string),
+            ) as string[];
             const colorClass: string =
               model.kind == "emachine" &&
               system.candidates.emachine &&
@@ -138,40 +145,58 @@ function Candidate({
                 onMouseEnter={() => setHovered(i)}
                 onMouseLeave={() => setHovered(null)}
               >
-                <div className="grid grid-cols-4 lg:grid-cols-8">
-                  <div className="justify-self-center text-sm">
-                    {/* the radio itself selects, also from the keyboard; the
-                        click stays here so the row does not select twice */}
-                    <label
-                      data-testid={`${kind}[${i}].label.<selected>`}
-                      className={colorClass}
-                      onClick={(e) => e.stopPropagation()}
+                <div className="flex flex-wrap items-center gap-x-3 px-2 pt-1">
+                  {/* the radio itself selects, also from the keyboard; the
+                      click stays here so the row does not select twice */}
+                  <label
+                    data-testid={`${kind}[${i}].label.<selected>`}
+                    className={"text-sm " + colorClass}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <input
+                      type="radio"
+                      name={`candidate-${kind}`}
+                      aria-label={`Select ${v.designation ?? `candidate ${i + 1}`}`}
+                      checked={selected == i}
+                      onChange={() => setSelected(i)}
+                      className="m-1"
+                      data-testid={`${kind}[${i}].<selected>`}
+                    />
+                    Select
+                  </label>
+                  {shown.includes("designation") ? (
+                    <div
+                      className="min-w-0 text-xs break-all text-gray-500"
+                      data-testid={`${kind}[${i}].designation`}
                     >
-                      <input
-                        type="radio"
-                        name={`candidate-${kind}`}
-                        aria-label={`Select ${v.designation ?? `candidate ${i + 1}`}`}
-                        checked={selected == i}
-                        onChange={() => setSelected(i)}
-                        className="m-1"
-                        data-testid={`${kind}[${i}].<selected>`}
-                      />
-                      Select
-                    </label>
-                  </div>
-                  {Object.keys(updatedModel.params)
-                    .filter((k) => !updatedModel.params[k].hidden)
-                    .filter((k) => showMore || !updatedModel.params[k].advanced)
-                    .map((k, j) => (
-                      <div key={j}>
-                        <Param
-                          id={`${kind}[${i}].${k}`}
-                          model={updatedModel.params[k]}
-                          value={v[k]}
-                        />
-                      </div>
-                    ))}
+                      {v.designation}
+                    </div>
+                  ) : null}
                 </div>
+                <dl className="grid grid-cols-3 px-2 lg:grid-cols-5">
+                  {keyParams.map((k) => (
+                    <Param
+                      key={k}
+                      id={`${kind}[${i}].${k}`}
+                      model={updatedModel.params[k]}
+                      value={v[k]}
+                      emphasis
+                    />
+                  ))}
+                </dl>
+                <dl className="grid grid-cols-3 px-2 pb-1 sm:grid-cols-4 lg:grid-cols-8">
+                  {shown
+                    .filter((k) => !keyParams.includes(k) && k != "designation")
+                    .filter((k) => showMore || !updatedModel.params[k].advanced)
+                    .map((k) => (
+                      <Param
+                        key={k}
+                        id={`${kind}[${i}].${k}`}
+                        model={updatedModel.params[k]}
+                        value={v[k]}
+                      />
+                    ))}
+                </dl>
               </div>
             );
           })}
@@ -184,17 +209,25 @@ function Param({
   id,
   model,
   value,
+  emphasis,
 }: {
   id: string;
   model: ComponentParam;
   value: any;
+  emphasis?: boolean;
 }) {
   return (
-    <div className="p-1">
-      <div className="text-sm break-normal">{model.label}:</div>
-      <div className="border break-normal" data-testid={id}>
+    <div className="min-w-0 p-1">
+      <dt className="text-xs break-normal text-gray-500">{model.label}</dt>
+      <dd
+        className={
+          "break-normal " +
+          (emphasis ? "font-semibold text-slate-900" : "text-sm text-slate-700")
+        }
+        data-testid={id}
+      >
         {renderComponentParam(model, value)}
-      </div>
+      </dd>
     </div>
   );
 }

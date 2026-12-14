@@ -50,6 +50,7 @@ export type FConverterComponent = {
 
 export const FConverterComponentModel: ComponentModel<FConverterComponent> = {
   kind: "fconverter",
+  keyParams: ["type", "price", "ratedPower", "efficiency100"],
   title: "Frequency converter",
   params: {
     type: {

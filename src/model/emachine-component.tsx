@@ -64,6 +64,7 @@ export type EMachineComponent = {
 
 export const EMachineComponentModel: ComponentModel<EMachineComponent> = {
   kind: "emachine",
+  keyParams: ["type", "price", "ratedPower", "ratedSpeed", "efficiency100"],
   title: "Electric machine",
   params: {
     type: {
