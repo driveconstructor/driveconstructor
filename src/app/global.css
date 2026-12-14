@@ -26,10 +26,10 @@
   @apply inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-gray-400 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100 hover:text-slate-900;
 }
 
-/* the next step on a page: stands out by weight, not colour, so blue stays
-   the sign of what is selected (schema, candidate, chart line) */
+/* the next step on a page: a calm, muted steel blue, so the bright blue
+   stays the sign of what is selected (schema, candidate, chart line) */
 .btn-primary {
-  @apply border-slate-600 bg-slate-100 font-medium text-slate-900 hover:bg-slate-200;
+  @apply border-[#3b6286] bg-[#3b6286] font-medium text-white hover:border-[#2f4f6d] hover:bg-[#2f4f6d] hover:text-white;
 }
 
 .btn-sm {
@@ -37,7 +37,7 @@
 }
 
 .btn:disabled {
-  @apply cursor-not-allowed border-gray-300 bg-white text-gray-400 hover:bg-white hover:text-gray-400;
+  @apply cursor-not-allowed border-gray-300 bg-white font-normal text-gray-400 hover:border-gray-300 hover:bg-white hover:text-gray-400;
 }
 
 /* keyboard users see where they are; a mouse click shows no outline */
