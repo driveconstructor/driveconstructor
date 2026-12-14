@@ -6,6 +6,7 @@ import {
 } from "./conveyor-system";
 import { PumpFc, PumpFcTr, PumpGbFc, PumpGbFcTr } from "./pump-system";
 import { System } from "./system";
+import { round } from "./utils";
 import { WinchFc, WinchFcTr, WinchGbFc, WinchGbFcTr } from "./winch-system";
 import { WindFc, WindFcTr, WindGbFc, WindGbFcTr } from "./wind-system";
 
@@ -29,6 +30,12 @@ export function chartInKNm(data: GraphData): boolean {
 
 export function chartPoint(speed: number, torque: number, kN: boolean) {
   return { x: speed, y: kN ? torque / 1000 : torque };
+}
+
+// what the tooltip shows: one decimal for small values (a wind turbine's
+// blades turn at 10-20 rpm, a small pump needs a few Nm), whole numbers above
+export function chartNumber(value: number, decimal = Math.abs(value) < 100) {
+  return round(value, decimal ? 1 : 0);
 }
 
 export function systemGraphData(system: System): GraphData {

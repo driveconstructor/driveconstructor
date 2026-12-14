@@ -5,11 +5,11 @@ import { emachineGraphData } from "@/model/emachine-graph";
 import { findColorEntry } from "@/model/emachine-utils";
 import {
   chartInKNm,
+  chartNumber,
   chartPoint,
   GraphPoint,
   systemGraphData,
 } from "@/model/graph-data";
-import { round } from "@/model/utils";
 import {
   CategoryScale,
   Chart,
@@ -110,11 +110,10 @@ export default function Graph() {
           tooltip: {
             callbacks: {
               // the points are exact, so round what is shown
-              title: (items) => `${round(items[0].parsed.x ?? 0, 0)} rpm`,
+              title: (items) => `${chartNumber(items[0].parsed.x ?? 0)} rpm`,
               label: (item) => {
                 const y = item.parsed.y ?? 0;
-                const digits = kN || Math.abs(y) < 100 ? 1 : 0;
-                return `${item.dataset.label}: ${round(y, digits)} ${kN ? "kNm" : "Nm"}`;
+                return `${item.dataset.label}: ${chartNumber(y, kN || undefined)} ${kN ? "kNm" : "Nm"}`;
               },
             },
           },

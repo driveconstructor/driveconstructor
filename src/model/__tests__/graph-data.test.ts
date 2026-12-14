@@ -1,5 +1,10 @@
 import { expect, test } from "@jest/globals";
-import { chartInKNm, chartPoint, systemGraphData } from "../graph-data";
+import {
+  chartInKNm,
+  chartNumber,
+  chartPoint,
+  systemGraphData,
+} from "../graph-data";
 import { buildSystem, updateParam } from "../store";
 import { getModel } from "../system";
 
@@ -20,4 +25,9 @@ test("a small pump's load curve is smooth, not rounded into steps", () => {
   for (let i = 1; i < torques.length; i++) {
     expect(torques[i]).toBeGreaterThan(torques[i - 1]);
   }
+});
+
+test("the tooltip keeps a decimal for slow speeds and small torques", () => {
+  expect(chartNumber(12.54)).toBe(12.5); // wind turbine blades, rpm
+  expect(chartNumber(1449.6)).toBe(1450);
 });
