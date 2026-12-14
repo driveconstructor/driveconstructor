@@ -23,7 +23,7 @@ export default function Range({
 
   return (
     <div className="col-span-2 flex lg:col-span-1">
-      <div className="mx-2 text-xs">{formatNumber(range.min)}</div>
+      <div className="mx-2 text-xs">{formatNumber(range.min, 6)}</div>
       <input
         id={`${id}-slider`}
         aria-label={label}
@@ -50,7 +50,7 @@ export default function Range({
           onCommit(value);
         }}
       />
-      <div className="mx-2 text-xs">{formatNumber(range.max)}</div>
+      <div className="mx-2 text-xs">{formatNumber(range.max, 6)}</div>
     </div>
   );
 }

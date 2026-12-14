@@ -28,3 +28,11 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("fconverter[0].price")).toContainText("5,356");
   await expect(page.getByTestId("fconverter[0].weight")).toContainText("46.86");
 });
+
+test("Range limits keep their decimals", async ({ page }) => {
+  // the drum diameter goes from 0.1 to 1.8 m, not from 0 to 2
+  await page.getByLabel("Drum diameter (empty), m:").fill("1.9");
+  await expect(page.getByTestId("emptyDrumDiameter.<error>")).toContainText(
+    "Enter a value from 0.1 to 1.8",
+  );
+});

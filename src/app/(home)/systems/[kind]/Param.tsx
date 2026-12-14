@@ -41,7 +41,7 @@ export default function Param({
       const range = paramModel.range;
       if (range != null && (range.min > num || range.max < num)) {
         setErrors([
-          `Enter a value from ${formatNumber(range.min)} to ${formatNumber(range.max)}`,
+          `Enter a value from ${formatNumber(range.min, 6)} to ${formatNumber(range.max, 6)}`,
         ]);
         return;
       }
