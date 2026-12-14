@@ -148,7 +148,7 @@ export default function System({
           </div>
           <button
             disabled={next != null || invalid}
-            className="btn btn-sm btn-primary ml-2"
+            className={`btn btn-sm ml-2 ${isDraft(system) ? "btn-primary" : ""}`}
             onClick={() => handleClick(system)}
             title={
               invalid
