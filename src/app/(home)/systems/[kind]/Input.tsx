@@ -26,9 +26,15 @@ export default function Input({
   // the input field the errors belong to; null for other errors
   const [errorField, setErrorField] = useState(null as string | null);
   const [showMore, setShowMore] = useState(false);
-  const [hovered, setHovered] = useState(null as string | null);
   const [update, setUpdate] = useState({ exclude: "", count: 0 });
   const { system, model } = useContext(SystemContext);
+  // the motor candidate under the mouse, for the system it was hovered in: a
+  // pick or an input change makes a new system, which ends the highlight even
+  // when no mouse-leave follows (a tap on a phone, a row that was replaced)
+  const [hover, setHover] = useState(
+    null as { system: System; designation: string | null } | null,
+  );
+  const hovered = hover?.system == system ? hover.designation : null;
 
   const resetErrors = () => {
     setUpdate({ exclude: "", count: update.count + 1 });
@@ -186,7 +192,7 @@ export default function Input({
         <Candidates
           onHover={(kind, designation) => {
             if (kind == "emachine") {
-              setHovered(designation);
+              setHover({ system, designation });
             }
           }}
           onSelect={(name, candidate) => {

@@ -262,3 +262,13 @@ test("Save and report wait for a valid input", async ({ page }) => {
 test("Influence of cable length", async ({ page }) => {
   // TODO: implement
 });
+
+test("Picking a motor ends its highlight in the chart", async ({ page }) => {
+  const chart = page.locator("[data-highlight]");
+  await page.getByTestId("emachine[0].type").hover();
+  await expect(chart).toHaveCount(1);
+
+  // the mouse stays on the row, so no mouse-leave ends the highlight
+  await page.getByTestId("emachine[0].type").click();
+  await expect(chart).toHaveCount(0);
+});

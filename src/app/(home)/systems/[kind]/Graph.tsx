@@ -123,7 +123,7 @@ export default function Graph({ highlight }: { highlight?: string | null }) {
   }
 
   return (
-    <div>
+    <div data-highlight={highlight ?? undefined}>
       <Line
         data={{
           datasets,
