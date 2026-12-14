@@ -66,7 +66,7 @@ function SystemParams({ params }: { params: SystemParamsType }) {
           return (
             <div key={k} className="min-w-0 p-1">
               <dt className="text-xs text-gray-500">{model.label}</dt>
-              <dd className="font-semibold text-slate-900" data-testid={k}>
+              <dd className="font-medium text-slate-900" data-testid={k}>
                 {v == null ? "N/A" : formatNumber(v, model.precision)}
               </dd>
             </div>

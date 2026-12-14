@@ -223,7 +223,7 @@ function Param({
       <dd
         className={
           "break-normal " +
-          (emphasis ? "font-semibold text-slate-900" : "text-sm text-slate-700")
+          (emphasis ? "font-medium text-slate-900" : "text-sm text-slate-700")
         }
         data-testid={id}
       >
