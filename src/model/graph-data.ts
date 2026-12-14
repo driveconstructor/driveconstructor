@@ -6,6 +6,7 @@ import {
 } from "./conveyor-system";
 import { PumpFc, PumpFcTr, PumpGbFc, PumpGbFcTr } from "./pump-system";
 import { System } from "./system";
+import { round } from "./utils";
 import { WinchFc, WinchFcTr, WinchGbFc, WinchGbFcTr } from "./winch-system";
 import { WindFc, WindFcTr, WindGbFc, WindGbFcTr } from "./wind-system";
 
@@ -19,6 +20,23 @@ export type GraphData = {
   overload: boolean;
   points: GraphPoint[];
 };
+
+// The chart shows torque in kNm once the load reaches 10,000 Nm. The values are
+// not rounded: rounding a small drive (a few Nm) to whole Nm turns its curves
+// into steps, so only the tooltip rounds.
+export function chartInKNm(data: GraphData): boolean {
+  return Math.max(...data.points.map((p) => p.torque)) >= 10000;
+}
+
+export function chartPoint(speed: number, torque: number, kN: boolean) {
+  return { x: speed, y: kN ? torque / 1000 : torque };
+}
+
+// what the tooltip shows: one decimal for small values (a wind turbine's
+// blades turn at 10-20 rpm, a small pump needs a few Nm), whole numbers above
+export function chartNumber(value: number, decimal = Math.abs(value) < 100) {
+  return round(value, decimal ? 1 : 0);
+}
 
 export function systemGraphData(system: System): GraphData {
   switch (system.kind) {
