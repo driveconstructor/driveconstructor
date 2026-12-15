@@ -34,6 +34,7 @@ import { useEffect, useState } from "react";
 import Schema from "../systems/[kind]/Schema";
 import ComparisonGraph from "./ComparisonGraph";
 import ComparisonTable from "./ComparisonTable";
+import { exportFileName } from "./export";
 
 function nonNullParams(systems: System[], selected: string[]) {
   return Object.keys(SystemParamsModel).filter(
@@ -89,6 +90,8 @@ export function MySystems() {
   const sortedSystems = [...systems].sort(
     (a, b) => b.timeUpdated - a.timeUpdated,
   );
+  // the ticked systems that are still in the list
+  const exported = systems.filter((s) => selected.includes(s.id));
   // systems without results can be selected (e.g. by "Select all", for export
   // or delete) but can't be compared
   const comparedSystems = sortedSystems.filter(
@@ -121,15 +124,25 @@ export function MySystems() {
           className="flex flex-wrap items-center gap-2 pb-4 text-sm text-gray-600"
           data-testid="browser-only"
         >
-          Systems are kept in this browser only. Back them up to a file to keep
+          Systems are kept in this browser only. Export them to a file to keep
           them safe or to move them to another computer.
+          {/* one export: the ticked systems, or all when none is ticked,
+              to a dated file, so a new export never overwrites the last */}
           <button
             className="btn btn-sm"
             disabled={systems.length == 0}
-            onClick={() => saveSelectedSystems("dc.my-systems.json", systems)}
-            data-testid="backup-all"
+            onClick={() =>
+              saveSelectedSystems(
+                exportFileName(new Date()),
+                exported.length > 0 ? exported : systems,
+              )
+            }
+            data-testid="export"
           >
-            Back up all
+            <ArrowUpOnSquareStackIcon width={16} height={16} aria-hidden />
+            {exported.length > 0
+              ? `Export ${exported.length} selected`
+              : "Export all"}
           </button>
           {/* the comparison is below the list, out of sight with many systems */}
           {systems.length >= 2 ? (
@@ -488,26 +501,6 @@ function Toolbox({
     <div className="flex flex-wrap items-center">
       <h1 className="page-title py-4 pr-4">My systems</h1>
       <div className="flex flex-wrap gap-2 pb-2 lg:p-0">
-        <button
-          className={buttonClassName}
-          disabled={selected.length == 0}
-          onClick={() => {
-            const file = prompt(
-              "Enter export file name:",
-              "dc.my-systems.json",
-            );
-            if (file != null) {
-              saveSelectedSystems(
-                file,
-                systems.filter((s) => selected.includes(s.id)),
-              );
-            }
-          }}
-        >
-          <ArrowUpOnSquareStackIcon {...iconAttributes} />
-          Export selected
-        </button>
-
         {/* the input stays in the tab order, hidden only visually, so the
             keyboard opens the file dialog too */}
         <label

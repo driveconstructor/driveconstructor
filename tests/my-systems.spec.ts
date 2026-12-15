@@ -244,6 +244,41 @@ test("The comparison table marks differences as better or worse", async ({
   ).toBeVisible();
 });
 
+test("Export saves the ticked systems, or all, to a dated file", async ({
+  page,
+}) => {
+  const [system] = JSON.parse(fs.readFileSync(fixture, "utf8"));
+  await page.getByRole("link", { name: "My systems" }).click();
+  await page.getByTitle("Import").setInputFiles(
+    importFile([
+      { ...system, id: "a", name: "A" },
+      { ...system, id: "b", name: "B" },
+      { ...system, id: "c", name: "C" },
+    ]),
+  );
+
+  async function exported() {
+    const download = page.waitForEvent("download");
+    await page.getByTestId("export").click();
+    const file = await download;
+    expect(file.suggestedFilename()).toMatch(
+      /^dc-systems-\d{4}-\d{2}-\d{2}\.json$/,
+    );
+    const content = fs.readFileSync(await file.path(), "utf8");
+    return JSON.parse(content)
+      .map((s: { id: string }) => s.id)
+      .sort();
+  }
+
+  await expect(page.getByTestId("export")).toHaveText("Export all");
+  expect(await exported()).toEqual(["a", "b", "c"]);
+
+  await page.getByTestId("system[0].<select>").check();
+  await page.getByTestId("system[1].<select>").check();
+  await expect(page.getByTestId("export")).toHaveText("Export 2 selected");
+  expect(await exported()).toHaveLength(2);
+});
+
 test("Undo after an import of the deleted system keeps one copy", async ({
   page,
 }) => {
