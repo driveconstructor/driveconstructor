@@ -90,7 +90,8 @@ export default function ComparisonGraph({
     },
   };
   return (
-    <div className="relative h-80 lg:h-[34rem]">
+    // on paper the chart keeps its proportions instead of the screen height
+    <div className="relative h-80 lg:h-[34rem] print:mx-auto print:h-auto print:max-w-[70%]">
       <Radar data={data} options={options}></Radar>
     </div>
   );

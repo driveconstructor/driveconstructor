@@ -185,6 +185,42 @@ test("Compare with a selected system without results", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("The comparison table stars the best value and gives differences", async ({
+  page,
+}) => {
+  const [system] = JSON.parse(fs.readFileSync(fixture, "utf8"));
+  await page.getByRole("link", { name: "My systems" }).click();
+  await page.getByTitle("Import").setInputFiles(
+    importFile([
+      // the newer system is listed, and compared, first
+      { ...system, id: "a", name: "P-2", timeUpdated: system.timeUpdated + 2 },
+      {
+        ...system,
+        id: "b",
+        name: "P-3",
+        timeUpdated: system.timeUpdated + 1,
+        params: { ...system.params, price: 41210, efficiency100: 92.1 },
+      },
+    ]),
+  );
+  await page.getByRole("button", { name: "Select all" }).click();
+
+  const price = (i: number) => page.getByTestId(`comparison[${i}].price`);
+  const efficiency = (i: number) =>
+    page.getByTestId(`comparison[${i}].efficiency100`);
+  await expect(price(0)).toHaveText("37,892 ★");
+  await expect(price(1)).toHaveText("41,210+8.8 %");
+  await expect(efficiency(0)).toContainText("★");
+  await expect(efficiency(1)).toHaveText("92.1−2.2 pt");
+
+  await page.getByTestId("comparison-reference").selectOption("b");
+  await expect(price(0)).toHaveText("37,892 ★−8.1 %");
+  await expect(price(1)).toHaveText("41,210");
+  await expect(
+    page.getByRole("button", { name: "Print or save as PDF" }),
+  ).toBeVisible();
+});
+
 test("Undo after an import of the deleted system keeps one copy", async ({
   page,
 }) => {

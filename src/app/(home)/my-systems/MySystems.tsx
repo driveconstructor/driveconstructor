@@ -25,6 +25,7 @@ import {
   ClipboardDocumentCheckIcon,
   DocumentDuplicateIcon,
   PencilIcon,
+  PrinterIcon,
   TagIcon,
   TrashIcon,
 } from "@heroicons/react/24/outline";
@@ -32,6 +33,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Schema from "../systems/[kind]/Schema";
 import ComparisonGraph from "./ComparisonGraph";
+import ComparisonTable from "./ComparisonTable";
 
 function nonNullParams(systems: System[], selected: string[]) {
   return Object.keys(SystemParamsModel).filter(
@@ -52,6 +54,8 @@ export function MySystems() {
   const [selected, setSelected] = useState([] as string[]);
   // parameters the user unchecked in the comparison
   const [excludedParams, setExcludedParams] = useState([] as string[]);
+  // the system the comparison table gives differences against
+  const [reference, setReference] = useState("");
 
   useEffect(() => {
     // localStorage is only available in the browser, so systems are
@@ -93,6 +97,12 @@ export function MySystems() {
     (s) => selected.includes(s.id) && s.params != null,
   );
 
+  const comparedModel = Object.fromEntries(
+    Object.entries(SystemParamsModel).filter(([k]) =>
+      comparableParams.includes(k),
+    ),
+  );
+
   // a pump and a winch can't be compared on the same scale
   const applications = [
     ...new Set(comparedSystems.map((s) => getApplicationType(s.kind))),
@@ -100,91 +110,113 @@ export function MySystems() {
 
   return (
     <div>
-      <Toolbox
-        systems={systems}
-        setSystems={setSystems}
-        selected={selected}
-        setSelected={changeSelection}
-        onDelete={setDeleted}
-      />
-      <div
-        className="flex flex-wrap items-center gap-2 pb-4 text-sm text-gray-600"
-        data-testid="browser-only"
-      >
-        Systems are kept in this browser only. Back them up to a file to keep
-        them safe or to move them to another computer.
-        <button
-          className="btn btn-sm"
-          disabled={systems.length == 0}
-          onClick={() => saveSelectedSystems("dc.my-systems.json", systems)}
-          data-testid="backup-all"
-        >
-          Back up all
-        </button>
-        {/* the comparison is below the list, out of sight with many systems */}
-        {systems.length >= 2 ? (
-          <a className="btn btn-sm" href="#comparison">
-            <ArrowDownIcon width={14} height={14} aria-hidden />
-            Go to comparison
-          </a>
-        ) : null}
-      </div>
-      {deleted.length > 0 ? (
-        <div
-          className="mb-2 flex items-center gap-2 rounded border border-gray-300 bg-gray-50 p-2 text-sm"
-          role="status"
-          data-testid="undo-delete"
-        >
-          Deleted {deleted.length} {deleted.length == 1 ? "system" : "systems"}.
-          <button
-            className="underline"
-            onClick={() => {
-              // an import after the delete may have brought some back
-              setSystems([
-                ...systems,
-                ...deleted.filter((d) => !systems.some((s) => s.id == d.id)),
-              ]);
-              setDeleted([]);
-            }}
-          >
-            Undo
-          </button>
-          <button className="ml-auto underline" onClick={() => setDeleted([])}>
-            Dismiss
-          </button>
-        </div>
-      ) : null}
-      {drafts.length > 0 ? (
-        <Drafts
-          drafts={drafts}
-          onSave={(draft, name) => {
-            const saved = updateSystem(createNamedSystem(draft.id, name));
-            saveSystem(saved);
-            deleteSystem(draft.id);
-            setDrafts(drafts.filter((d) => d.id != draft.id));
-            setSystems([...systems, saved]);
-          }}
-          onDiscard={(draft) => {
-            deleteSystem(draft.id);
-            setDrafts(drafts.filter((d) => d.id != draft.id));
-          }}
+      {/* printing this page prints the comparison only */}
+      <div className="print:hidden">
+        <Toolbox
+          systems={systems}
+          setSystems={setSystems}
+          selected={selected}
+          setSelected={changeSelection}
+          onDelete={setDeleted}
         />
-      ) : null}
-      <div className="flex-col">
-        {sortedSystems.map((v, index) => (
-          <SystemRow
-            key={v.id}
-            index={index}
-            system={v}
-            systems={systems}
-            setSystems={setSystems}
-            selected={selected}
-            setSelected={changeSelection}
+        <div
+          className="flex flex-wrap items-center gap-2 pb-4 text-sm text-gray-600"
+          data-testid="browser-only"
+        >
+          Systems are kept in this browser only. Back them up to a file to keep
+          them safe or to move them to another computer.
+          <button
+            className="btn btn-sm"
+            disabled={systems.length == 0}
+            onClick={() => saveSelectedSystems("dc.my-systems.json", systems)}
+            data-testid="backup-all"
+          >
+            Back up all
+          </button>
+          {/* the comparison is below the list, out of sight with many systems */}
+          {systems.length >= 2 ? (
+            <a className="btn btn-sm" href="#comparison">
+              <ArrowDownIcon width={14} height={14} aria-hidden />
+              Go to comparison
+            </a>
+          ) : null}
+        </div>
+        {deleted.length > 0 ? (
+          <div
+            className="mb-2 flex items-center gap-2 rounded border border-gray-300 bg-gray-50 p-2 text-sm"
+            role="status"
+            data-testid="undo-delete"
+          >
+            Deleted {deleted.length}{" "}
+            {deleted.length == 1 ? "system" : "systems"}.
+            <button
+              className="underline"
+              onClick={() => {
+                // an import after the delete may have brought some back
+                setSystems([
+                  ...systems,
+                  ...deleted.filter((d) => !systems.some((s) => s.id == d.id)),
+                ]);
+                setDeleted([]);
+              }}
+            >
+              Undo
+            </button>
+            <button
+              className="ml-auto underline"
+              onClick={() => setDeleted([])}
+            >
+              Dismiss
+            </button>
+          </div>
+        ) : null}
+        {drafts.length > 0 ? (
+          <Drafts
+            drafts={drafts}
+            onSave={(draft, name) => {
+              const saved = updateSystem(createNamedSystem(draft.id, name));
+              saveSystem(saved);
+              deleteSystem(draft.id);
+              setDrafts(drafts.filter((d) => d.id != draft.id));
+              setSystems([...systems, saved]);
+            }}
+            onDiscard={(draft) => {
+              deleteSystem(draft.id);
+              setDrafts(drafts.filter((d) => d.id != draft.id));
+            }}
           />
-        ))}
-        <h2 id="comparison" className="section-title scroll-mt-4 pt-6 pb-2">
-          Comparison
-        </h2>
+        ) : null}
+        <div className="flex-col">
+          {sortedSystems.map((v, index) => (
+            <SystemRow
+              key={v.id}
+              index={index}
+              system={v}
+              systems={systems}
+              setSystems={setSystems}
+              selected={selected}
+              setSelected={changeSelection}
+            />
+          ))}
+        </div>
+      </div>
+      <div>
+        <div className="flex flex-wrap items-center gap-3 pt-6 pb-2">
+          <h2 id="comparison" className="section-title scroll-mt-4">
+            Comparison
+          </h2>
+          {comparedSystems.length > 1 && applications.length == 1 ? (
+            <>
+              <span className="text-sm text-gray-600">
+                {comparedSystems.length} {applications[0]} systems
+              </span>
+              <button className="btn btn-sm" onClick={() => window.print()}>
+                <PrinterIcon width={16} height={16} aria-hidden />
+                Print or save as PDF
+              </button>
+            </>
+          ) : null}
+        </div>
         {comparedSystems.length <= 1 ? (
           <div>Select 2 and more systems to compare...</div>
         ) : applications.length > 1 ? (
@@ -194,8 +226,8 @@ export function MySystems() {
           </div>
         ) : (
           <>
-            <div className="grid lg:grid-cols-12">
-              <div className="col-span-4">
+            <div className="grid gap-4 lg:grid-cols-12">
+              <div className="lg:col-span-3 print:hidden">
                 <ParameterSelection
                   availableParams={availableParams}
                   comparableParams={comparableParams}
@@ -203,18 +235,22 @@ export function MySystems() {
                   setExcludedParams={setExcludedParams}
                 />
               </div>
-              <div className="col-span-6">
+              <div className="lg:col-span-5">
                 <div className="text-sm text-gray-600">
                   The outer edge is the best value: for price, size, weight and
                   THD, the lowest of the compared systems.
                 </div>
                 <ComparisonGraph
                   systems={comparedSystems}
-                  model={Object.fromEntries(
-                    Object.entries(SystemParamsModel).filter(([k, v]) =>
-                      comparableParams.includes(k),
-                    ),
-                  )}
+                  model={comparedModel}
+                />
+              </div>
+              <div className="lg:col-span-4">
+                <ComparisonTable
+                  systems={comparedSystems}
+                  model={comparedModel}
+                  reference={reference}
+                  setReference={setReference}
                 />
               </div>
             </div>
