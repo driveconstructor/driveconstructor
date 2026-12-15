@@ -239,10 +239,6 @@ test("The comparison table marks differences as better or worse", async ({
     "−2.2 pt, worse",
   );
 
-  // against P-3, P-2 is the cheaper one
-  await page.getByTestId("comparison-reference").selectOption("b");
-  await expect(price(0).locator("[data-tone]")).toHaveText("−8.1 %, better");
-  await expect(price(1)).toHaveText("41,210");
   await expect(
     page.getByRole("button", { name: "Print or save as PDF" }),
   ).toBeVisible();

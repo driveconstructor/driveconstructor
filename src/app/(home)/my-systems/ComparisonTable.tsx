@@ -9,7 +9,7 @@ import {
 
 // The compared values beside the diagram, for a hand-in: one column per
 // system in the diagram's colours, and under each value its difference
-// against the reference system, light green where it is better and light
+// against the first system, light green where it is better and light
 // red where it is worse.
 const toneClass = {
   better: "bg-green-50 text-green-800",
@@ -26,35 +26,17 @@ const toneText = {
 export default function ComparisonTable({
   systems,
   model,
-  reference,
-  setReference,
 }: {
   systems: System[];
   model: Partial<SystemParamsModelType>;
-  reference: string;
-  setReference: (id: string) => void;
 }) {
-  const referenceSystem = systems.find((s) => s.id == reference) ?? systems[0];
+  // the first column, the most recently changed system
+  const referenceSystem = systems[0];
   const value = (s: System, k: string) =>
     (s.params as Record<string, number | null> | null)?.[k] ?? null;
 
   return (
     <div className="text-sm">
-      <label className="flex flex-wrap items-center gap-1 pb-2 print:hidden">
-        Differences against
-        <select
-          className="border bg-white"
-          value={referenceSystem.id}
-          onChange={(e) => setReference(e.target.value)}
-          data-testid="comparison-reference"
-        >
-          {systems.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
-      </label>
       <div className="overflow-x-auto">
         <table
           className="w-full border-collapse"
@@ -131,8 +113,9 @@ export default function ComparisonTable({
         </table>
       </div>
       <div className="pt-1 text-xs text-gray-500">
-        Differences against the reference: green is better, red is worse. In %
-        of the reference value; for values in %, in percentage points (pt).
+        Differences against the reference, the first column: green is better,
+        red is worse. In % of the reference value; for values in %, in
+        percentage points (pt).
       </div>
     </div>
   );

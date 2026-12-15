@@ -54,8 +54,6 @@ export function MySystems() {
   const [selected, setSelected] = useState([] as string[]);
   // parameters the user unchecked in the comparison
   const [excludedParams, setExcludedParams] = useState([] as string[]);
-  // the system the comparison table gives differences against
-  const [reference, setReference] = useState("");
 
   useEffect(() => {
     // localStorage is only available in the browser, so systems are
@@ -250,8 +248,6 @@ export function MySystems() {
                 <ComparisonTable
                   systems={comparedSystems}
                   model={comparedModel}
-                  reference={reference}
-                  setReference={setReference}
                 />
               </div>
             </div>
