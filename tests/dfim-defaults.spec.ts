@@ -107,7 +107,7 @@ test("DFIM matches the thesis 2.1 MW reference system", async ({ page }) => {
   await expect(page.getByLabel("Overspeed, rpm:")).toHaveValue("26");
   await expect(page.getByLabel("Rated torque, kNm:")).toHaveValue("939");
   await expect(page.getByTestId("emachine[0].ratedPower")).toContainText(
-    "2500",
+    "2,500",
   );
 });
 

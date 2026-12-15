@@ -6,7 +6,7 @@ const params = { price: 1000, efficiency100: 95, volume: 0.5, thdU: null };
 test("tooltip shows the value of the displayed parameter", () => {
   // efficiency100 is unticked, so volume is the second point
   const model = { price: {}, volume: {} };
-  expect(comparisonValue(model, params, 1)).toBe("0.50");
+  expect(comparisonValue(model, params, 1)).toBe("0.5");
 });
 
 test("tooltip shows N/A for a missing value", () => {

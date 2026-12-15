@@ -32,14 +32,14 @@ test("Report and save", async ({ page }) => {
     "New pump system",
   );
   await page.getByRole("button", { name: "Show report" }).click();
-  await expect(page.getByTestId("price")).toContainText("37892");
+  await expect(page.getByTestId("price")).toContainText("37,892");
   await expect(page.getByTestId("efficiency100")).toContainText("94.26");
   await expect(page.getByTestId("efficiency75")).toContainText("94.14");
   await expect(page.getByTestId("efficiency50")).toContainText("92.37");
   await expect(page.getByTestId("efficiency25")).toContainText("87.1");
   await expect(page.getByTestId("volume")).toContainText("0.4413");
   await expect(page.getByTestId("footprint")).toContainText("0.7911");
-  await expect(page.getByTestId("weight")).toContainText("1044.64");
+  await expect(page.getByTestId("weight")).toContainText("1,044.64");
   await expect(page.getByTestId("thdU")).toContainText("N/A");
   await expect(page.getByTestId("thdI")).toContainText("N/A");
   await expect(page.getByTestId("emachine[designation]")).toContainText(
@@ -62,12 +62,12 @@ test("Report and save", async ({ page }) => {
   await expect(page.getByTestId("system[1].<name>")).toContainText(
     "New pump system",
   );
-  await expect(page.getByTestId("system[0][price]")).toContainText("42089");
+  await expect(page.getByTestId("system[0][price]")).toContainText("42,089");
   await page.getByTestId("system[1].<edit>").click();
   await page.getByTestId("fconverter[0].<selected>").check();
   await page.getByRole("link", { name: "My systems" }).click();
-  await expect(page.getByTestId("system[0][price]")).toContainText("37892");
-  await expect(page.getByTestId("system[1][price]")).toContainText("42089");
+  await expect(page.getByTestId("system[0][price]")).toContainText("37,892");
+  await expect(page.getByTestId("system[1][price]")).toContainText("42,089");
   await page.getByTestId("system[0].<select>").check();
   await page.getByTestId("system[1].<select>").check();
   await expect(page.getByRole("main")).toContainText(
@@ -84,7 +84,7 @@ test("Export and delete", async ({ page }) => {
   await expect(page.getByTestId("system[0].<name>")).toContainText(
     "Test pump system 1",
   );
-  await expect(page.getByTestId("system[0][price]")).toContainText("37892");
+  await expect(page.getByTestId("system[0][price]")).toContainText("37,892");
   await page.getByTestId("system[0].<duplicate>").click();
   await expect(page.getByTestId("system[0].<name>")).toContainText(
     "Test pump system 1 copy",
@@ -97,7 +97,7 @@ test("Export and delete", async ({ page }) => {
   await page.getByTestId("system[1].<select>").check();
   await expect(page.getByText("Parameter selection (minimum 3)")).toBeVisible();
 
-  await page.locator("svg").filter({ hasText: "Deselect all" }).click();
+  await page.getByRole("button", { name: "Deselect all" }).click();
   await expect(
     page.getByText("Select 2 and more systems to compare..."),
   ).toBeVisible();
@@ -107,7 +107,7 @@ test("Export and delete", async ({ page }) => {
     page.getByText("Select 2 and more systems to compare..."),
   ).toBeVisible();
 
-  await page.locator("svg").filter({ hasText: "Delete" }).click();
+  await page.getByRole("button", { name: "Delete selected" }).click();
 
   await expect(page.getByTestId("system[0].<name>")).toContainText(
     "Test pump system 1",
@@ -153,7 +153,7 @@ test("Compare with a selected system without results", async ({ page }) => {
     ]),
   );
 
-  await page.locator("svg").filter({ hasText: "Select all" }).click();
+  await page.getByRole("button", { name: "Select all" }).click();
   await expect(page.locator("canvas")).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -164,13 +164,29 @@ test("Undo after an import of the deleted system keeps one copy", async ({
   await page.getByRole("link", { name: "My systems" }).click();
   await page.getByTitle("Import").setInputFiles([fixture]);
   await page.getByTestId("system[0].<select>").check();
-  await page.locator("svg").filter({ hasText: "Delete" }).click();
+  await page.getByRole("button", { name: "Delete selected" }).click();
 
   await page.getByTitle("Import").setInputFiles([fixture]);
   await page.getByRole("button", { name: "Undo" }).click();
 
   await expect(page.getByTestId("system[0].<name>")).toHaveCount(1);
   await expect(page.getByTestId("system[1].<name>")).toHaveCount(0);
+});
+
+test("Go to comparison scrolls to the comparison", async ({ page }) => {
+  const [system] = JSON.parse(fs.readFileSync(fixture, "utf8"));
+  await page.getByRole("link", { name: "My systems" }).click();
+  // enough systems to push the comparison below the fold
+  await page
+    .getByTitle("Import")
+    .setInputFiles(
+      importFile([1, 2, 3, 4, 5, 6].map((i) => ({ ...system, id: `s${i}` }))),
+    );
+  const heading = page.getByRole("heading", { name: "Comparison" });
+  await expect(heading).not.toBeInViewport();
+
+  await page.getByRole("link", { name: "Go to comparison" }).click();
+  await expect(heading).toBeInViewport();
 });
 
 test("Import rejects an invalid file", async ({ page }) => {

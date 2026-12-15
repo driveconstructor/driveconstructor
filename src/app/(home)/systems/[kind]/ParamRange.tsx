@@ -1,4 +1,5 @@
 import { ParamRangeProps } from "@/model/system";
+import { formatNumber } from "@/model/utils";
 import { useState } from "react";
 import { ChangeHandler } from "./Param";
 
@@ -8,8 +9,11 @@ export default function Range({
   onChange,
   onCommit,
   range,
+  label,
 }: {
   id: string;
+  // the field's own name is its label; the slider gets a name of its own
+  label?: string;
   value: any;
   onChange: ChangeHandler;
   onCommit: ChangeHandler;
@@ -19,9 +23,10 @@ export default function Range({
 
   return (
     <div className="col-span-2 flex lg:col-span-1">
-      <div className="mx-2 text-xs">{range.min}</div>
+      <div className="mx-2 text-xs">{formatNumber(range.min, 6)}</div>
       <input
-        id={id}
+        id={`${id}-slider`}
+        aria-label={label}
         className="min-w-0"
         min={range.min}
         max={range.max}
@@ -45,7 +50,7 @@ export default function Range({
           onCommit(value);
         }}
       />
-      <div className="mx-2 text-xs">{range.max}</div>
+      <div className="mx-2 text-xs">{formatNumber(range.max, 6)}</div>
     </div>
   );
 }

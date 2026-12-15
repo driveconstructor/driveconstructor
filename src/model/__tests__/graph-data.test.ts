@@ -28,6 +28,6 @@ test("a small pump's load curve is smooth, not rounded into steps", () => {
 });
 
 test("the tooltip keeps a decimal for slow speeds and small torques", () => {
-  expect(chartNumber(12.54)).toBe(12.5); // wind turbine blades, rpm
-  expect(chartNumber(1449.6)).toBe(1450);
+  expect(chartNumber(12.54)).toBe("12.5"); // wind turbine blades, rpm
+  expect(chartNumber(1449.6)).toBe("1,450");
 });

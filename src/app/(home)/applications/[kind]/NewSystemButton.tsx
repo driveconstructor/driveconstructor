@@ -29,7 +29,7 @@ export default function NewSystemButton({ kind }: { kind: SystemKind }) {
         </Link>
       ) : null}
       <button
-        className="btn"
+        className="btn btn-primary"
         data-testid={kind}
         onClick={() => {
           if (

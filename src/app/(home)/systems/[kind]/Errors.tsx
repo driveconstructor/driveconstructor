@@ -8,13 +8,13 @@ export default function Errors({
   return (
     <div className="grid">
       <div>&nbsp;</div>
-      <div className="text-red-600 text-lg">
+      <div className="text-red-600 text-lg" role="alert">
         Error: {errors}
         &nbsp;
       </div>
       <div className="flex">
         <div className="grow" />
-        <button className="btn flex-none text-sm" onClick={handleDismissClick}>
+        <button className="btn btn-sm flex-none" onClick={handleDismissClick}>
           Dismiss
         </button>
       </div>

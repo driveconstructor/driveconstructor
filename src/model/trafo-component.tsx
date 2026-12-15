@@ -50,6 +50,7 @@ export type TrafoComponent = {
 
 export const TrafoComponentModel: ComponentModel<TrafoComponent> = {
   kind: "trafo",
+  keyParams: ["price", "ratedPower", "voltageHVmax", "efficiency100", "weight"],
   title: "Trafo",
   params: {
     voltageLVmax: {

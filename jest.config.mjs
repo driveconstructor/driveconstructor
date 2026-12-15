@@ -12,6 +12,8 @@ const config = {
   // setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
 
   testEnvironment: "jest-environment-jsdom",
+  // numbers in English, whatever the language of the machine running tests
+  setupFiles: ["<rootDir>/jest.setup.ts"],
   testRegex: "(/__tests__/.*|(\\.|/)(test))\\.[jt]sx?",
 };
 

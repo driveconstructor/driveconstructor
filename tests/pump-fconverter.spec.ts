@@ -16,7 +16,7 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByLabel("Rated efficiency, %:")).toHaveValue("81");
 
   await expect(page.getByTestId("emachine[0].type")).toContainText("SCIM");
-  await expect(page.getByTestId("emachine[0].price")).toContainText("27882");
+  await expect(page.getByTestId("emachine[0].price")).toContainText("27,882");
   await expect(page.getByTestId("emachine[0].ratedPower")).toContainText("132");
   await expect(page.getByTestId("emachine[0].ratedVoltageY")).toContainText(
     "360-440",
@@ -52,7 +52,7 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("emachine[0].footprint")).toContainText("0.62");
 
   await expect(page.getByTestId("cable[0].length")).toContainText("30");
-  await expect(page.getByTestId("cable[0].price")).toContainText("1021");
+  await expect(page.getByTestId("cable[0].price")).toContainText("1,021");
   await expect(page.getByTestId("cable[0].numberOfRuns")).toContainText("1");
   await expect(page.getByTestId("cable[0].crossSection")).toContainText("150");
   await expect(page.getByTestId("cable[0].material")).toContainText("copper");
@@ -89,7 +89,7 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("fconverter[0].type")).toContainText(
     "2Q-2L-VSC-6p",
   );
-  await expect(page.getByTestId("fconverter[0].price")).toContainText("8990");
+  await expect(page.getByTestId("fconverter[0].price")).toContainText("8,990");
   await expect(page.getByTestId("fconverter[0].ratedPower")).toContainText(
     "160",
   );
@@ -271,4 +271,25 @@ test("Picking a motor ends its highlight in the chart", async ({ page }) => {
   // the mouse stays on the row, so no mouse-leave ends the highlight
   await page.getByTestId("emachine[0].type").click();
   await expect(chart).toHaveCount(0);
+});
+
+test.describe("In German", () => {
+  test.use({ locale: "de-DE" });
+
+  test("numbers follow the browser language", async ({ page }) => {
+    await expect(page.getByTestId("emachine[0].price")).toContainText("27.882");
+    // inputs keep the plain number, so typing works the same everywhere
+    await expect(page.getByLabel("Head, m:")).toHaveValue("200");
+  });
+});
+
+test("A candidate can be picked with the keyboard", async ({ page }) => {
+  await page.getByTestId("fconverter[0].<selected>").focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByTestId("fconverter[0].<selected>")).toBeChecked();
+  await expect(page.getByTestId("progress-done")).toBeVisible();
+
+  // actions are buttons with a visible name, reachable by Tab
+  await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save" })).toBeEnabled();
 });

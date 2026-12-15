@@ -125,32 +125,38 @@ export default function System({
   }
 
   const iconAttributes = {
-    width: 24,
-    height: 24,
-    className: "m-2",
+    width: 18,
+    height: 18,
     "data-testid": "save-icon",
   };
   const { next } = systemProgress(system);
 
   return (
     <div>
-      <div className="flex items-center">
-        <div className="p-4 text-2xl">{model.title}</div>
-        <div className="flex items-center">
+      {/* the topology as the page title; below it the system's own name
+          and what can be done with it */}
+      <div className="pt-3 pb-2">
+        <h1 className="page-title">{model.title}</h1>
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-2 pt-1">
+          <div
+            className={
+              "text-sm " + (isDraft(system) ? "text-gray-500" : "font-medium")
+            }
+            data-testid="system-name"
+          >
+            {system.name}
+          </div>
           <button
             disabled={next != null || invalid}
-            className="cursor-pointer text-slate-700 disabled:cursor-not-allowed disabled:text-gray-300"
+            className={`btn btn-sm ml-2 ${isDraft(system) ? "btn-primary" : ""}`}
             onClick={() => handleClick(system)}
             title={
               invalid
                 ? "Fix the input error to save"
                 : next != null
                   ? `${next} to save`
-                  : isDraft(system)
-                    ? "Save"
-                    : "Rename"
+                  : undefined
             }
-            aria-label={isDraft(system) ? "Save" : "Rename"}
             data-testid="save"
           >
             {isDraft(system) ? (
@@ -158,30 +164,27 @@ export default function System({
             ) : (
               <TagIcon {...iconAttributes} />
             )}
+            {isDraft(system) ? "Save" : "Rename"}
           </button>
-          <div
-            className={(isDraft(system) ? "text-gray-500" : "") + "m-1"}
-            data-testid="system-name"
-          >
-            {system.name}
-          </div>
-          <div
-            className="m-1 cursor-pointer"
-            title="Copy permanent link"
+          <button
+            className="btn btn-sm ml-2"
+            title="Copy a link that opens these inputs"
             onClick={() => {
               const encoded = packValues(model, system);
               const url = window.location.href.split("?")[0];
               navigator.clipboard.writeText(url + "?values=" + encoded);
               setCopied(true);
-              setTimeout(() => setCopied(false), 500);
+              setTimeout(() => setCopied(false), 1500);
             }}
+            aria-live="polite"
           >
             {copied ? (
-              <CheckIcon width={20} height={20} />
+              <CheckIcon width={18} height={18} />
             ) : (
-              <LinkIcon width={20} height={20} />
+              <LinkIcon width={18} height={18} />
             )}
-          </div>
+            {copied ? "Link copied" : "Copy link"}
+          </button>
           <div
             className={`m-1 text-sm text-gray-500 transition-opacity ${
               saved ? "opacity-100" : "opacity-0"

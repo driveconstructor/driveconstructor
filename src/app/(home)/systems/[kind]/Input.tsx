@@ -113,7 +113,7 @@ export default function Input({
             setErrorField(null);
           }}
         />
-        <div className="flex flex-wrap gap-2 p-2 text-sm lg:text-base">
+        <div className="flex flex-wrap gap-2 p-2">
           <button
             className="btn flex-none"
             aria-expanded={showMore}
@@ -138,7 +138,7 @@ export default function Input({
                   ? `${next} to see the report`
                   : undefined
             }
-            className="btn flex-none"
+            className="btn btn-primary flex-none"
             onClick={() =>
               router.push(`/systems/${model.kind}/report/?id=${system.id}`)
             }
@@ -188,7 +188,7 @@ export default function Input({
         }
         aria-hidden={errors.length != 0}
       >
-        <div className="text-2xl">Candidates</div>
+        <h2 className="section-title pt-4">Candidates</h2>
         <Candidates
           onHover={(kind, designation) => {
             if (kind == "emachine") {

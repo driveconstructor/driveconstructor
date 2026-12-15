@@ -92,7 +92,7 @@ export default function RootLayout({
           </NavItem>
         ) : null}
       </nav>
-      <main className="mb-auto"> {children}</main>
+      <main className="mb-auto px-4"> {children}</main>
       <footer className="flex flex-wrap justify-end gap-x-3 p-2 text-xs sm:gap-x-1">
         {/* on a phone the parts wrap, so the dots between them are left out */}
         <span>

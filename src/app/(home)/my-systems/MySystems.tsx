@@ -17,8 +17,9 @@ import {
   SystemParamsModel,
   SystemParamsType,
 } from "@/model/system-params";
-import { round } from "@/model/utils";
+import { formatNumber } from "@/model/utils";
 import {
+  ArrowDownIcon,
   ArrowDownOnSquareStackIcon,
   ArrowUpOnSquareStackIcon,
   ClipboardDocumentCheckIcon,
@@ -107,23 +108,30 @@ export function MySystems() {
         onDelete={setDeleted}
       />
       <div
-        className="flex flex-wrap items-center gap-2 px-4 pb-2 text-sm text-gray-600"
+        className="flex flex-wrap items-center gap-2 pb-4 text-sm text-gray-600"
         data-testid="browser-only"
       >
         Systems are kept in this browser only. Back them up to a file to keep
         them safe or to move them to another computer.
         <button
-          className="btn py-1 text-sm"
+          className="btn btn-sm"
           disabled={systems.length == 0}
           onClick={() => saveSelectedSystems("dc.my-systems.json", systems)}
           data-testid="backup-all"
         >
           Back up all
         </button>
+        {/* the comparison is below the list, out of sight with many systems */}
+        {systems.length >= 2 ? (
+          <a className="btn btn-sm" href="#comparison">
+            <ArrowDownIcon width={14} height={14} aria-hidden />
+            Go to comparison
+          </a>
+        ) : null}
       </div>
       {deleted.length > 0 ? (
         <div
-          className="mx-4 mb-2 flex items-center gap-2 rounded border border-gray-300 bg-gray-50 p-2 text-sm"
+          className="mb-2 flex items-center gap-2 rounded border border-gray-300 bg-gray-50 p-2 text-sm"
           role="status"
           data-testid="undo-delete"
         >
@@ -174,7 +182,9 @@ export function MySystems() {
             setSelected={changeSelection}
           />
         ))}
-        <div className="text-xl p-4">Comparison</div>
+        <h2 id="comparison" className="section-title scroll-mt-4 pt-6 pb-2">
+          Comparison
+        </h2>
         {comparedSystems.length <= 1 ? (
           <div>Select 2 and more systems to compare...</div>
         ) : applications.length > 1 ? (
@@ -232,17 +242,20 @@ function SystemRow({
 }) {
   const model = customizeModel(getModel(system.kind), system);
   const iconAttributes = {
-    width: 16,
-    height: 16,
-    className: "m-1",
+    width: 14,
+    height: 14,
+    "aria-hidden": true,
   };
+  const actionClassName =
+    "flex items-center gap-1 rounded px-1 text-xs text-slate-700 underline-offset-2 hover:bg-slate-100 hover:underline";
   return (
-    <div className="grid grid-cols-12">
-      <div className="col-span-3 border-1">
-        <div className="flex flex-wrap items-center">
+    <div className="mb-2 grid rounded border border-gray-200 bg-white lg:grid-cols-12">
+      <div className="border-gray-200 p-2 lg:col-span-3 lg:border-r">
+        <div className="flex items-center">
           <input
             type="checkbox"
             className="m-1"
+            aria-label={`Select ${system.name}`}
             disabled={system.params == null}
             checked={selected.includes(system.id)}
             onChange={(e) =>
@@ -252,16 +265,24 @@ function SystemRow({
             }
             data-testid={`system[${index}].<select>`}
           />
-          <div>
-            <Link
-              href={`/systems/${system.kind}?id=${system.id}`}
-              data-testid={`system[${index}].<edit>`}
-            >
-              <PencilIcon {...iconAttributes} />
-            </Link>
-          </div>
           <div
-            className="cursor-pointer"
+            className="m-1 font-medium"
+            data-testid={`system[${index}].<name>`}
+          >
+            {system.name}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-x-1 px-1">
+          <Link
+            className={actionClassName}
+            href={`/systems/${system.kind}?id=${system.id}`}
+            data-testid={`system[${index}].<edit>`}
+          >
+            <PencilIcon {...iconAttributes} />
+            Open
+          </Link>
+          <button
+            className={actionClassName}
             data-testid={`system[${index}].<duplicate>`}
             onClick={() => {
               const newName = prompt(
@@ -275,9 +296,10 @@ function SystemRow({
             }}
           >
             <DocumentDuplicateIcon {...iconAttributes} />
-          </div>
-          <div
-            className="cursor-pointer"
+            Duplicate
+          </button>
+          <button
+            className={actionClassName}
             data-testid={`system[${index}].<rename>`}
             onClick={() => {
               const newName = prompt("Enter system name:", system.name);
@@ -291,17 +313,15 @@ function SystemRow({
             }}
           >
             <TagIcon {...iconAttributes} />
-          </div>
-          <div className="m-1 border-1" data-testid={`system[${index}].<name>`}>
-            {system.name}
-          </div>
+            Rename
+          </button>
         </div>
         <Schema model={model} />
-        <div className="text-xs">
+        <div className="text-xs text-gray-500">
           Updated: {new Date(system.timeUpdated).toLocaleString()}
         </div>
       </div>
-      <div className="col-span-9">
+      <div className="p-2 lg:col-span-9">
         {system.params == null ? null : (
           <SystemParams index={index} params={system.params} />
         )}
@@ -320,7 +340,7 @@ function Drafts({
   onDiscard: (draft: System) => void;
 }) {
   return (
-    <div className="mx-4 mb-4 border border-amber-400 bg-amber-50 p-2">
+    <div className="mb-4 border border-amber-400 bg-amber-50 p-2">
       <div className="pb-1 font-semibold text-amber-900">Unsaved drafts</div>
       <div className="pb-2 text-sm text-gray-600">
         A draft is replaced when you start a new system of the same topology.
@@ -339,14 +359,11 @@ function Drafts({
               Changed {new Date(d.timeUpdated).toLocaleString()}
             </div>
           </div>
-          <Link
-            className="btn py-1 text-sm"
-            href={`/systems/${d.kind}?id=${d.id}`}
-          >
+          <Link className="btn btn-sm" href={`/systems/${d.kind}?id=${d.id}`}>
             Open
           </Link>
           <button
-            className="btn py-1 text-sm"
+            className="btn btn-sm"
             onClick={() => {
               const name = prompt(
                 "Enter system name:",
@@ -360,7 +377,7 @@ function Drafts({
             Save
           </button>
           <button
-            className="btn py-1 text-sm"
+            className="btn btn-sm"
             onClick={() => {
               if (confirm("Discard this draft? This cannot be undone.")) {
                 onDiscard(d);
@@ -387,13 +404,13 @@ function ParameterSelection({
   setExcludedParams: (excluded: string[]) => void;
 }) {
   return (
-    <div className="flow">
-      <div className="pb-2">Parameter selection (minimum 3)</div>
+    <div className="flow text-sm">
+      <h3 className="group-title pb-1">Parameter selection (minimum 3)</h3>
       {Object.entries(SystemParamsModel)
         .filter(([k, _]) => availableParams.includes(k))
         .map(([k, v]) => {
           return (
-            <div key={k}>
+            <label key={k} className="flex items-center">
               <input
                 type="checkbox"
                 checked={comparableParams.includes(k)}
@@ -406,8 +423,8 @@ function ParameterSelection({
                   }
                 }}
               />
-              <label>{v.label}</label>
-            </div>
+              {v.label}
+            </label>
           );
         })}
     </div>
@@ -428,22 +445,19 @@ function Toolbox({
   onDelete: (deleted: System[]) => void;
 }) {
   const iconAttributes = {
-    width: 24,
-    height: 24,
+    width: 18,
+    height: 18,
+    "aria-hidden": true,
   };
-
-  const defaultClassName = "cursor-pointer";
-  const selectedClassName =
-    selected.length > 0 ? defaultClassName : "pointer-events-none opacity-50";
+  const buttonClassName = "btn";
 
   return (
-    <div className="flex items-center">
-      <div className="text-2xl p-4">My systems</div>
-      <div className="flex">
-        <ArrowUpOnSquareStackIcon
-          className={selectedClassName}
-          title="Export selected"
-          {...iconAttributes}
+    <div className="flex flex-wrap items-center">
+      <h1 className="page-title py-4 pr-4">My systems</h1>
+      <div className="flex flex-wrap gap-2 pb-2 lg:p-0">
+        <button
+          className={buttonClassName}
+          disabled={selected.length == 0}
           onClick={() => {
             const file = prompt(
               "Enter export file name:",
@@ -456,17 +470,22 @@ function Toolbox({
               );
             }
           }}
-        />
+        >
+          <ArrowUpOnSquareStackIcon {...iconAttributes} />
+          Export selected
+        </button>
 
-        <label title="Import">
-          <ArrowDownOnSquareStackIcon
-            {...iconAttributes}
-            className={defaultClassName}
-          />
-
+        {/* the input stays in the tab order, hidden only visually, so the
+            keyboard opens the file dialog too */}
+        <label
+          title="Import"
+          className={`${buttonClassName} focus-within:outline-2 focus-within:outline-blue-600`}
+        >
+          <ArrowDownOnSquareStackIcon {...iconAttributes} />
+          Import
           <input
             id="file-import"
-            style={{ display: "none" }}
+            className="sr-only"
             type="file"
             accept="application/json"
             data-testid="import"
@@ -511,12 +530,9 @@ function Toolbox({
           ></input>
         </label>
 
-        <ClipboardDocumentCheckIcon
-          {...iconAttributes}
-          className={defaultClassName}
-          title={
-            selected.length == systems.length ? "Deselect all" : "Select all"
-          }
+        <button
+          className={buttonClassName}
+          disabled={systems.length == 0}
           onClick={() => {
             if (selected.length == systems.length) {
               setSelected([]);
@@ -524,12 +540,16 @@ function Toolbox({
               setSelected(systems.map((s) => s.id));
             }
           }}
-        />
+        >
+          <ClipboardDocumentCheckIcon {...iconAttributes} />
+          {selected.length == systems.length && systems.length > 0
+            ? "Deselect all"
+            : "Select all"}
+        </button>
 
-        <TrashIcon
-          {...iconAttributes}
-          title="Delete"
-          className={selectedClassName}
+        <button
+          className={buttonClassName}
+          disabled={selected.length == 0}
           onClick={() => {
             if (confirm(`Confirm removal of ${selected.length} systems?`)) {
               onDelete(systems.filter((s) => selected.includes(s.id)));
@@ -537,7 +557,10 @@ function Toolbox({
               setSelected([]);
             }
           }}
-        />
+        >
+          <TrashIcon {...iconAttributes} />
+          Delete selected
+        </button>
       </div>
     </div>
   );
@@ -551,19 +574,24 @@ function SystemParams({
   params: SystemParamsType;
 }) {
   return (
-    <div className="grid grid-cols-4 lg:grid-cols-8">
+    <dl className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5">
       {Object.entries(params).map(([k, v]) => {
         const model = getSystemParamModel(k);
         return (
-          <div key={k} className="break-normal border-1">
-            <div className="text-sm">{model.label}:</div>
-            <div className="text-left" data-testid={`system[${index}][${k}]`}>
-              {v == null ? "N/A" : round(v, model.precision)}
-            </div>
+          <div key={k} className="min-w-0 p-1">
+            <dt className="text-xs break-normal text-gray-500">
+              {model.label}
+            </dt>
+            <dd
+              className="text-sm text-slate-900"
+              data-testid={`system[${index}][${k}]`}
+            >
+              {v == null ? "N/A" : formatNumber(v, model.precision)}
+            </dd>
           </div>
         );
       })}
-    </div>
+    </dl>
   );
 }
 
