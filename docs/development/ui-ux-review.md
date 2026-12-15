@@ -1,6 +1,7 @@
 # DriveConstructor UI/UX review
 
-December 2026. Phase 1 is on the demo site for review; see
+December 2026. Phase 1 (#137) and Phase 2 round 1 (#147) are on `main`; Phase 2
+round 2 is on the demo site for review. See
 [Implementation status](#implementation-status).
 
 ## Summary
@@ -67,6 +68,22 @@ The plan and its implementation live on one long-lived branch,
 | M2. Protect students' work                 | on demo | Drafts list, Continue draft, Back up all, undo delete, import confirm                                            |
 
 Statuses: not started, in progress, on demo (commit), approved, on main (PR).
+Phase 1 is on main (#137): every item above.
+
+**Phase 2 checklist**
+
+| Item                                 | Status        | Notes                                                                                                                |
+| ------------------------------------ | ------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 13. Numbers in the reader's language | on main, #147 | English outside a browser (scripts, the tutor)                                                                       |
+| 11. Labelled buttons (with 17, 18)   | on main, #147 | Primary button in Fluent 2 blue, #0f6cbd                                                                             |
+| 9. Candidate cards                   | on main, #147 | Key values per component (`keyParams`) for A. Matveev to review                                                      |
+| 14. Report as a hand-in page         | on demo       | Inputs, chosen components, date, Print or save as PDF (two A4 pages); an incomplete system lists what is missing     |
+| M4. Comparison for hand-in           | on demo       | Values table beside the diagram, best value starred, differences against a chosen system, prints the comparison only |
+| 12. In-page dialogs                  | not started   | Round 3                                                                                                              |
+| M3. A real list                      | not started   | Round 3                                                                                                              |
+| 16. Clearer home page                | not started   | Round 3                                                                                                              |
+| M5. Phones                           | not started   | Round 3; the comparison table already fits a 390 px screen                                                           |
+| 10. Candidate table view             | not started   | Proposed to drop: the cards already lead with the compared values                                                    |
 
 ## Method and scope
 
