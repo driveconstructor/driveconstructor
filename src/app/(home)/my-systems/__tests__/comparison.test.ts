@@ -1,6 +1,5 @@
 import { expect, test } from "@jest/globals";
 import {
-  bestIndexes,
   comparisonDifference,
   comparisonPoint,
   comparisonValue,
@@ -29,17 +28,23 @@ test("efficiency uses its fixed range", () => {
   expect(comparisonPoint("efficiency100", range, [70], 70)).toBe(0);
 });
 
-test("the best value of a row: lowest price, highest efficiency, ties, not all", () => {
-  expect(bestIndexes("price", [41210, 37893, 37893])).toEqual([1, 2]);
-  expect(bestIndexes("efficiency100", [92.1, 94.3, null])).toEqual([1]);
-  expect(bestIndexes("thdU", [null, 3])).toEqual([]);
-  expect(bestIndexes("efficiency50", [92.4, 92.4, 92.4])).toEqual([]);
-});
-
 test("differences: relative for prices, points for values in %", () => {
-  expect(comparisonDifference("price", 41210, 37893)).toBe("+8.8 %");
-  expect(comparisonDifference("weight", 900, 1000)).toBe("−10 %");
-  expect(comparisonDifference("efficiency100", 94.3, 92.1)).toBe("+2.2 pt");
-  expect(comparisonDifference("price", 100, 100)).toBe("±0 %");
+  expect(comparisonDifference("price", 41210, 37893)).toEqual({
+    text: "+8.8 %",
+    tone: "worse",
+  });
+  expect(comparisonDifference("weight", 900, 1000)).toEqual({
+    text: "−10 %",
+    tone: "better",
+  });
+  expect(comparisonDifference("efficiency100", 94.3, 92.1)).toEqual({
+    text: "+2.2 pt",
+    tone: "better",
+  });
+  expect(comparisonDifference("efficiency100", 92.1, 94.3)?.tone).toBe("worse");
+  expect(comparisonDifference("price", 100, 100)).toEqual({
+    text: "±0 %",
+    tone: "same",
+  });
   expect(comparisonDifference("thdU", null, 3)).toBeNull();
 });

@@ -2,15 +2,27 @@ import { System } from "@/model/system";
 import { SystemParamsModelType } from "@/model/system-params";
 import { formatNumber } from "@/model/utils";
 import {
-  bestIndexes,
   comparisonColor,
   comparisonDifference,
   lowerIsBetter,
 } from "./comparison";
 
 // The compared values beside the diagram, for a hand-in: one column per
-// system in the diagram's colours, the best value of each row starred, and
-// under each value its difference against the reference system.
+// system in the diagram's colours, and under each value its difference
+// against the reference system, light green where it is better and light
+// red where it is worse.
+const toneClass = {
+  better: "bg-green-50 text-green-800",
+  worse: "bg-red-50 text-red-800",
+  same: "text-gray-500",
+};
+
+const toneText = {
+  better: "better",
+  worse: "worse",
+  same: "the same",
+};
+
 export default function ComparisonTable({
   systems,
   model,
@@ -71,7 +83,6 @@ export default function ComparisonTable({
           <tbody>
             {Object.entries(model).map(([k, m]) => {
               const values = systems.map((s) => value(s, k));
-              const best = bestIndexes(k, values);
               return (
                 <tr key={k} className="border-b border-gray-100 align-top">
                   <th
@@ -97,20 +108,17 @@ export default function ComparisonTable({
                         className="px-2 py-1 tabular-nums"
                         data-testid={`comparison[${i}].${k}`}
                       >
-                        <span
-                          className={best.includes(i) ? "font-semibold" : ""}
-                        >
-                          {v == null ? "N/A" : formatNumber(v, m?.precision)}
-                          {best.includes(i) ? (
-                            <span title="best" aria-label="best">
-                              {" "}
-                              ★
-                            </span>
-                          ) : null}
-                        </span>
+                        {v == null ? "N/A" : formatNumber(v, m?.precision)}
                         {difference ? (
-                          <div className="text-xs text-gray-500">
-                            {difference}
+                          <div
+                            className={`w-fit rounded px-1 text-xs [print-color-adjust:exact] ${toneClass[difference.tone]}`}
+                            title={toneText[difference.tone]}
+                            data-tone={difference.tone}
+                          >
+                            {difference.text}
+                            <span className="sr-only">
+                              , {toneText[difference.tone]}
+                            </span>
                           </div>
                         ) : null}
                       </td>
@@ -123,8 +131,8 @@ export default function ComparisonTable({
         </table>
       </div>
       <div className="pt-1 text-xs text-gray-500">
-        ★ the best value of a row. Differences in % of the reference value; for
-        values in %, in percentage points (pt).
+        Differences against the reference: green is better, red is worse. In %
+        of the reference value; for values in %, in percentage points (pt).
       </div>
     </div>
   );

@@ -47,35 +47,26 @@ export function comparisonColor(index: number, alpha = 1) {
   return `hsla(${Math.round((index * 137.5 + 210) % 360)}, 70%, 45%, ${alpha})`;
 }
 
-// The positions of the best value in a row of the comparison table: the
-// lowest for lower-is-better parameters, otherwise the highest. Ties are all
-// best; a row with fewer than two values, or with all of them equal, has no
-// best, as a star on every value says nothing.
-export function bestIndexes(key: string, values: (number | null)[]): number[] {
-  const present = values.filter((v): v is number => v != null);
-  if (present.length < 2) {
-    return [];
-  }
-  const best = lowerIsBetter.includes(key)
-    ? Math.min(...present)
-    : Math.max(...present);
-  const result = values.flatMap((v, i) => (v == best ? [i] : []));
-  return result.length == present.length ? [] : result;
-}
-
 // parameters given in %, whose differences are in percentage points
 function inPercent(key: string) {
   return key.startsWith("efficiency") || key.startsWith("thd");
 }
 
+export type Difference = {
+  text: string;
+  // better or worse than the reference, by the parameter's direction
+  tone: "better" | "worse" | "same";
+};
+
 // A value against the reference system's: percentage points for values in %
 // (efficiency 94.3 against 92.1 is "+2.2 pt"), otherwise the relative
-// difference ("+8.8 %"). Null when either value is missing.
+// difference ("+8.8 %"), and whether that is better or worse: a lower price
+// is better, a lower efficiency worse. Null when either value is missing.
 export function comparisonDifference(
   key: string,
   value: number | null,
   reference: number | null,
-): string | null {
+): Difference | null {
   if (value == null || reference == null) {
     return null;
   }
@@ -88,5 +79,9 @@ export function comparisonDifference(
     : ((value - reference) / reference) * 100;
   const rounded = Math.round(difference * 10) / 10;
   const sign = rounded > 0 ? "+" : rounded < 0 ? "−" : "±";
-  return `${sign}${formatNumber(Math.abs(rounded), 1)} ${points ? "pt" : "%"}`;
+  const higher = lowerIsBetter.includes(key) ? -rounded : rounded;
+  return {
+    text: `${sign}${formatNumber(Math.abs(rounded), 1)} ${points ? "pt" : "%"}`,
+    tone: higher > 0 ? "better" : higher < 0 ? "worse" : "same",
+  };
 }
