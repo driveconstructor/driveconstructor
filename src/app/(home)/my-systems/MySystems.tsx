@@ -200,7 +200,8 @@ export function MySystems() {
           ))}
         </div>
       </div>
-      <div>
+      {/* room between the comparison and the footer */}
+      <div className="pb-12 print:pb-0">
         <div className="flex flex-wrap items-center gap-3 pt-6 pb-2">
           <h2 id="comparison" className="section-title scroll-mt-4">
             Comparison
