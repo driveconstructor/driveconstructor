@@ -24,6 +24,22 @@ test.beforeEach(async ({ browserName, page }) => {
   page.on("dialog", (dialog) => dialog.accept());
 });
 
+test("New system starts a draft from a saved system", async ({ page }) => {
+  await page.getByTestId("fconverter[0].<selected>").check();
+  await page.getByTestId("save").click();
+  await expect(page.getByTestId("system-name")).toContainText(
+    "New pump system",
+  );
+  await page.getByRole("button", { name: "New system" }).click();
+  await expect(page).toHaveURL(/id=draft_pump-fc/);
+  await expect(page.getByTestId("system-name")).toContainText("Unsaved draft");
+  // the saved system is still there
+  await page.getByRole("link", { name: "My systems" }).click();
+  await expect(page.getByTestId("system[0].<name>")).toContainText(
+    "New pump system",
+  );
+});
+
 test("An incomplete report says what is missing", async ({ page }) => {
   await expect(page.getByTestId("system-name")).toContainText("Unsaved draft");
   await page.goto(
@@ -185,7 +201,7 @@ test("Compare with a selected system without results", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("The comparison table stars the best value and gives differences", async ({
+test("The comparison table marks differences as better or worse", async ({
   page,
 }) => {
   const [system] = JSON.parse(fs.readFileSync(fixture, "utf8"));
@@ -208,13 +224,24 @@ test("The comparison table stars the best value and gives differences", async ({
   const price = (i: number) => page.getByTestId(`comparison[${i}].price`);
   const efficiency = (i: number) =>
     page.getByTestId(`comparison[${i}].efficiency100`);
-  await expect(price(0)).toHaveText("37,892 ★");
-  await expect(price(1)).toHaveText("41,210+8.8 %");
-  await expect(efficiency(0)).toContainText("★");
-  await expect(efficiency(1)).toHaveText("92.1−2.2 pt");
+  // P-3 costs more (worse) and is less efficient (worse) than P-2
+  await expect(price(0)).toHaveText("37,892");
+  await expect(price(1).locator("[data-tone]")).toHaveText("+8.8 %, worse");
+  await expect(price(1).locator("[data-tone]")).toHaveAttribute(
+    "data-tone",
+    "worse",
+  );
+  await expect(efficiency(1).locator("[data-tone]")).toHaveAttribute(
+    "data-tone",
+    "worse",
+  );
+  await expect(efficiency(1).locator("[data-tone]")).toHaveText(
+    "−2.2 pt, worse",
+  );
 
+  // against P-3, P-2 is the cheaper one
   await page.getByTestId("comparison-reference").selectOption("b");
-  await expect(price(0)).toHaveText("37,892 ★−8.1 %");
+  await expect(price(0).locator("[data-tone]")).toHaveText("−8.1 %, better");
   await expect(price(1)).toHaveText("41,210");
   await expect(
     page.getByRole("button", { name: "Print or save as PDF" }),

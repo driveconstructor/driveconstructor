@@ -1,8 +1,9 @@
 "use client";
 
 import { withCandidates } from "@/model/sizing";
-import { createSystem, updateParam } from "@/model/store";
+import { createSystem, getDraft, updateParam } from "@/model/store";
 import { System } from "@/model/system";
+import { PlusIcon } from "@heroicons/react/24/solid";
 import { useRouter } from "next/navigation";
 import { useContext, useEffect, useState } from "react";
 import Candidates from "./Candidates";
@@ -145,12 +146,15 @@ export default function Input({
           >
             Show report
           </button>
+          {/* a new draft with the default inputs: a saved system stays as
+              it is, an edited unsaved draft is replaced, so only that asks */}
           <button
             className="btn"
             onClick={() => {
               if (
+                getDraft(model.kind) != null &&
                 !confirm(
-                  "Reset all inputs and choices to their defaults? This cannot be undone.",
+                  "Start a new system with the default inputs? Your unsaved draft of this topology will be replaced.",
                 )
               ) {
                 return;
@@ -163,7 +167,8 @@ export default function Input({
               router.push(`/systems/${model.kind}/?id=${newSystem.id}`);
             }}
           >
-            Reset
+            <PlusIcon width={16} height={16} aria-hidden />
+            New system
           </button>
         </div>
         <div hidden={errors.length == 0 || errorField != null}>
