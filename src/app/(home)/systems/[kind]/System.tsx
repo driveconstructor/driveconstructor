@@ -23,6 +23,7 @@ import {
   ArrowDownTrayIcon,
   CheckIcon,
   LinkIcon,
+  PlusIcon,
   TagIcon,
 } from "@heroicons/react/24/outline";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -45,6 +46,8 @@ export default function System({
   const [saved, setSaved] = useState(false);
   // an input has an error, so what is on screen is not the system
   const [invalid, setInvalid] = useState(false);
+  // counts "New system" clicks, so the inputs start afresh (no errors)
+  const [fresh, setFresh] = useState(0);
   const loadedId = useRef(null as string | null);
   const router = useRouter();
 
@@ -185,6 +188,28 @@ export default function System({
             )}
             {copied ? "Link copied" : "Copy link"}
           </button>
+          {/* a new draft with the default inputs: a saved system stays as
+              it is, an edited unsaved draft is replaced, so only that asks */}
+          <button
+            className="btn btn-sm ml-2"
+            onClick={() => {
+              if (
+                getDraft(kind) != null &&
+                !confirm(
+                  "Start a new system with the default inputs? Your unsaved draft of this topology will be replaced.",
+                )
+              ) {
+                return;
+              }
+              const newSystem = createSystem(model);
+              setSystem(newSystem);
+              setFresh(fresh + 1);
+              router.push(`/systems/${kind}/?id=${newSystem.id}`);
+            }}
+          >
+            <PlusIcon width={18} height={18} aria-hidden />
+            New system
+          </button>
           <div
             className={`m-1 text-sm text-gray-500 transition-opacity print:hidden ${
               saved ? "opacity-100" : "opacity-0"
@@ -200,7 +225,11 @@ export default function System({
         {showReport ? (
           <SystemReport />
         ) : (
-          <Input setSystem={setSystem} onInvalidChange={setInvalid} />
+          <Input
+            key={fresh}
+            setSystem={setSystem}
+            onInvalidChange={setInvalid}
+          />
         )}
       </SystemContext.Provider>
     </div>
