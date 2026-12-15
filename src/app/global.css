@@ -26,10 +26,11 @@
   @apply inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-gray-400 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100 hover:text-slate-900;
 }
 
-/* the next step on a page: a calm, muted steel blue, so the bright blue
+/* the next step on a page: Fluent 2's brand blue, between Tailwind's bright
+   blue and a grey steel blue; its hue leans away from the bright blue, which
    stays the sign of what is selected (schema, candidate, chart line) */
 .btn-primary {
-  @apply border-[#3b6286] bg-[#3b6286] font-medium text-white hover:border-[#2f4f6d] hover:bg-[#2f4f6d] hover:text-white;
+  @apply border-[#0f6cbd] bg-[#0f6cbd] font-medium text-white hover:border-[#115ea3] hover:bg-[#115ea3] hover:text-white;
 }
 
 .btn-sm {
