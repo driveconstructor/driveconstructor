@@ -46,3 +46,36 @@
   outline: 2px solid var(--color-blue-600);
   outline-offset: 2px;
 }
+
+/* printed pages (the report): no buttons, smaller text, and the chart drawn
+   for the screen scaled down to the page instead of cut off */
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  html {
+    font-size: 11px;
+  }
+
+  .btn {
+    display: none;
+  }
+
+  /* the whole width of the paper, not the screen's column */
+  .container {
+    max-width: none;
+  }
+
+  /* a heading stays with what follows it */
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  canvas {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+}

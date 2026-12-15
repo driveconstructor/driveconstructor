@@ -48,7 +48,7 @@ export default function RootLayout({
 }) {
   return (
     <div className="container mx-auto flex h-screen flex-col justify-between">
-      <nav className="flex items-center">
+      <nav className="flex items-center print:hidden">
         <NavItem href="/" className="text-xl flex items-center">
           <Image
             src={logo.src}

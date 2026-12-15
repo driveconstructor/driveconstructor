@@ -24,6 +24,21 @@ test.beforeEach(async ({ browserName, page }) => {
   page.on("dialog", (dialog) => dialog.accept());
 });
 
+test("An incomplete report says what is missing", async ({ page }) => {
+  await expect(page.getByTestId("system-name")).toContainText("Unsaved draft");
+  await page.goto(
+    page.url().replace("/systems/pump-fc/", "/systems/pump-fc/report/"),
+  );
+  await expect(page.getByTestId("report-incomplete")).toContainText(
+    "Pick a frequency converter",
+  );
+  await page.getByTestId("report-missing.fconverter").click();
+  await expect(page.getByTestId("fconverter[0].<selected>")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Print or save as PDF" }),
+  ).toHaveCount(0);
+});
+
 test("Report and save", async ({ page }) => {
   await expect(page.getByTestId("system-name")).toContainText("Unsaved draft");
   await page.getByTestId("fconverter[0].<selected>").check();
@@ -52,6 +67,18 @@ test("Report and save", async ({ page }) => {
     "2Q-2L-400-160-IP2x-AC-W-6p",
   );
   await expect(page.locator("canvas")).toBeVisible();
+  // the inputs, under the schema's names and the options' own labels
+  await expect(page.getByTestId("input.pump[head]")).toHaveText("200");
+  await expect(page.getByTestId("input.emachine[cooling]")).toHaveText(
+    "self-ventilation",
+  );
+  await expect(page.getByTestId("input.emachine[ratedPower]")).toHaveText(
+    "any",
+  );
+  await expect(page.getByTestId("report-date")).toContainText("Last changed");
+  await expect(
+    page.getByRole("button", { name: "Print or save as PDF" }),
+  ).toBeVisible();
   await page.getByTestId("go-back-link").click();
   await page.getByTestId("fconverter[1].label.<selected>").click();
   await page.getByRole("link", { name: "My systems" }).click();

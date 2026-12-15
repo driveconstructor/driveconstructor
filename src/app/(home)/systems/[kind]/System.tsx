@@ -186,7 +186,7 @@ export default function System({
             {copied ? "Link copied" : "Copy link"}
           </button>
           <div
-            className={`m-1 text-sm text-gray-500 transition-opacity ${
+            className={`m-1 text-sm text-gray-500 transition-opacity print:hidden ${
               saved ? "opacity-100" : "opacity-0"
             }`}
             aria-live="polite"
