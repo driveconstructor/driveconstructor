@@ -5,9 +5,10 @@ import {
   createNamedSystem,
   createSystem,
   deleteSystem,
+  draftId,
   duplicateSystem,
+  findSystem,
   getDraft,
-  getSystem,
   getSystems,
   isDraft,
   saveSystem,
@@ -50,6 +51,8 @@ export default function System({
   showReport: boolean;
 }) {
   const [system, setSystem] = useState(undefined as SystemType | undefined);
+  // the id in the address is not stored in this browser
+  const [missing, setMissing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
   // an input has an error, so what is on screen is not the system
@@ -101,16 +104,30 @@ export default function System({
       };
     }
 
-    const id = searchParams.get("id");
-    if (id == null) {
-      throw new Error(`id is not found: ${id}`);
-    }
-
+    // no id: the topology's unsaved draft
+    const id = searchParams.get("id") ?? draftId(kind);
     // localStorage is only available in the browser, so the system is
     // loaded after hydration rather than during the static prerender
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSystem(getSystem(id));
-  }, [kind, router, searchParams, askConfirm]);
+    const found = findSystem(id);
+    if (found == null && id == draftId(kind)) {
+      // the draft was discarded or saved: its slot starts a fresh one
+      const fresh = createSystem(getModel(kind));
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMissing(false);
+      setSystem(fresh);
+      router.replace(`/systems/${kind}/?id=${fresh.id}`);
+      return;
+    }
+    if (found != null && found.kind != kind) {
+      // a system opened under another topology's address
+      router.replace(
+        `/systems/${found.kind}/${showReport ? "report/" : ""}?id=${found.id}`,
+      );
+      return;
+    }
+    setMissing(found == null);
+    setSystem(found ?? undefined);
+  }, [kind, router, searchParams, askConfirm, showReport]);
 
   useEffect(() => {
     if (system == null) {
@@ -126,6 +143,10 @@ export default function System({
     const timer = setTimeout(() => setSaved(false), 1500);
     return () => clearTimeout(timer);
   }, [system]);
+
+  if (missing) {
+    return <NotFound kind={kind} />;
+  }
 
   if (typeof system == "undefined") {
     return;
@@ -360,6 +381,41 @@ export default function System({
           />
         )}
       </SystemContext.Provider>
+    </div>
+  );
+}
+
+// an address with a system this browser does not have: a deleted system, an
+// old bookmark, or a link to one saved on another computer
+function NotFound({ kind }: { kind: SystemKind }) {
+  return (
+    <div className="max-w-2xl pt-3 pb-8" data-testid="system-not-found">
+      <h1 className="page-title">{getModel(kind).title}</h1>
+      <h2 className="section-title pt-4">This system is not in this browser</h2>
+      <p className="pt-2">
+        Systems are kept in the browser where they were saved. This one may have
+        been deleted, or saved on another computer or in another browser.
+      </p>
+      <p className="pt-2">
+        To move systems between computers, export them on My systems there and
+        import the file here. To share inputs, use Copy link on a system page:
+        that link works anywhere.
+      </p>
+      <div className="flex flex-wrap gap-2 pt-4">
+        <Link className="btn" href="/my-systems">
+          My systems
+        </Link>
+        {/* the topology's draft slot: the student's own draft if there is
+            one (never replaced from here), otherwise a fresh system */}
+        <Link
+          className="btn btn-primary"
+          href={`/systems/${kind}/?id=${draftId(kind)}`}
+          data-testid="not-found-draft"
+        >
+          <PlusIcon width={18} height={18} aria-hidden />
+          {getDraft(kind) == null ? "New system" : "Open your draft"}
+        </Link>
+      </div>
     </div>
   );
 }

@@ -11,12 +11,23 @@ const prefix = "dc-v1.system.";
 const draft_prefix = "draft_";
 
 export function getSystem(id: string): System {
-  const json = localStorage.getItem(prefix + id);
-  if (!json) {
+  const system = findSystem(id);
+  if (system == null) {
     throw new Error("System is not found: " + id);
   }
+  return system;
+}
 
-  return recalculate(JSON.parse(json));
+// the stored system with this id, or null when this browser has none (a
+// deleted system, or a link to one saved in another browser)
+export function findSystem(id: string): System | null {
+  const json = localStorage.getItem(prefix + id);
+  return json ? recalculate(JSON.parse(json)) : null;
+}
+
+// the id of a topology's unsaved draft, e.g. draft_pump-fc
+export function draftId(kind: string) {
+  return draft_prefix + kind;
 }
 
 // sizes a saved system again with the current model, so its results follow
@@ -231,7 +242,7 @@ export function buildSystem(
     initSystemInput(baseModel, override),
   );
 
-  const id = draft_prefix + kind;
+  const id = draftId(kind);
   const result = {
     id,
     kind,
