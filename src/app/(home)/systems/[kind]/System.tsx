@@ -8,6 +8,7 @@ import {
   duplicateSystem,
   getDraft,
   getSystem,
+  getSystems,
   isDraft,
   saveSystem,
   SystemContextType,
@@ -34,6 +35,7 @@ import {
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createContext, useEffect, useRef, useState } from "react";
+import { useDialog } from "../../Dialog";
 import Input from "./Input";
 import { systemProgress } from "./progress";
 import SystemReport from "./report/SystemReport";
@@ -56,6 +58,7 @@ export default function System({
   const [fresh, setFresh] = useState(0);
   const loadedId = useRef(null as string | null);
   const router = useRouter();
+  const { askName, askConfirm } = useDialog();
 
   const searchParams = useSearchParams();
   useEffect(() => {
@@ -63,19 +66,35 @@ export default function System({
     if (values != null) {
       // a link with values (from an exercise or a shared system) starts a
       // new draft, so the student is asked before their own draft is lost
-      if (
-        getDraft(kind) != null &&
-        !confirm(
-          "Replace your unsaved draft of this topology with the values from the link?",
-        )
-      ) {
-        router.replace(`/systems/${kind}/?id=draft_${kind}`);
+      const open = () => {
+        const system = createSystem(getModel(kind), unpackValues(values));
+        router.replace(`/systems/${kind}/?id=${system.id}`);
+      };
+      if (getDraft(kind) == null) {
+        open();
         return;
       }
-      const unpackedValues = unpackValues(values);
-      const system = createSystem(getModel(kind), unpackedValues);
-      router.replace(`/systems/${kind}/?id=${system.id}`);
-      return;
+      // the answer comes later; a re-run of this effect drops it
+      let current = true;
+      askConfirm({
+        title: "Replace your draft?",
+        message:
+          "The link opens new values. Your unsaved draft of this topology will be replaced.",
+        confirmLabel: "Replace draft",
+        danger: true,
+      }).then((replace) => {
+        if (!current) {
+          return;
+        }
+        if (replace) {
+          open();
+        } else {
+          router.replace(`/systems/${kind}/?id=draft_${kind}`);
+        }
+      });
+      return () => {
+        current = false;
+      };
     }
 
     const id = searchParams.get("id");
@@ -87,7 +106,7 @@ export default function System({
     // loaded after hydration rather than during the static prerender
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSystem(getSystem(id));
-  }, [kind, router, searchParams]);
+  }, [kind, router, searchParams, askConfirm]);
 
   useEffect(() => {
     if (system == null) {
@@ -115,11 +134,17 @@ export default function System({
     system,
   };
 
-  function handleClick(system: SystemType) {
-    const newName = prompt(
-      "Enter system name:",
-      isDraft(system) ? `New ${getApplicationType(kind)} system` : system.name,
-    );
+  async function handleClick(system: SystemType) {
+    const draft = isDraft(system);
+    const newName = await askName({
+      title: draft ? "Save system" : "Rename system",
+      details: model.title,
+      value: draft ? `New ${getApplicationType(kind)} system` : system.name,
+      confirmLabel: draft ? "Save" : "Rename",
+      taken: getSystems()
+        .filter((s) => s.id != system.id)
+        .map((s) => s.name),
+    });
     if (newName) {
       if (isDraft(system)) {
         const newSystem = createNamedSystem(system.id, newName);
@@ -194,11 +219,18 @@ export default function System({
                   ? "Fix the input error to duplicate"
                   : undefined
             }
-            onClick={() => {
-              const name = prompt(
-                "Enter new system name:",
-                system.name + " copy",
-              );
+            onClick={async () => {
+              const name = await askName({
+                title: "Duplicate system",
+                details: (
+                  <>
+                    A copy of <b>{system.name}</b> opens, ready to change.
+                  </>
+                ),
+                value: system.name + " copy",
+                confirmLabel: "Duplicate",
+                taken: getSystems().map((s) => s.name),
+              });
               if (name) {
                 const copy = duplicateSystem(system, name);
                 setSystem(copy);
@@ -233,12 +265,16 @@ export default function System({
               it is, an edited unsaved draft is replaced, so only that asks */}
           <button
             className="btn btn-sm ml-2"
-            onClick={() => {
+            onClick={async () => {
               if (
                 getDraft(kind) != null &&
-                !confirm(
-                  "Start a new system with the default inputs? Your unsaved draft of this topology will be replaced.",
-                )
+                !(await askConfirm({
+                  title: "Start a new system?",
+                  message:
+                    "It starts with the default inputs. Your unsaved draft of this topology will be replaced.",
+                  confirmLabel: "Replace draft",
+                  danger: true,
+                }))
               ) {
                 return;
               }

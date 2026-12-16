@@ -8,6 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import { logo, title } from "./branding.mjs";
+import { DialogProvider } from "./Dialog";
 
 export const metadata = {
   title,
@@ -96,7 +97,9 @@ export default function RootLayout({
           </NavItem>
         ) : null}
       </nav>
-      <main className="mb-auto px-4"> {children}</main>
+      <main className="mb-auto px-4">
+        <DialogProvider>{children}</DialogProvider>
+      </main>
       <footer className="flex flex-wrap justify-end gap-x-3 p-2 text-xs sm:gap-x-1">
         {/* on a phone the parts wrap, so the dots between them are left out */}
         <span>

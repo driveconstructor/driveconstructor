@@ -27,6 +27,7 @@ import {
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useDialog } from "../Dialog";
 import Schema from "../systems/[kind]/Schema";
 import ComparisonGraph from "./ComparisonGraph";
 import ComparisonTable from "./ComparisonTable";
@@ -303,6 +304,7 @@ function Drafts({
   onSave: (draft: System, name: string) => void;
   onDiscard: (draft: System) => void;
 }) {
+  const { askName, askConfirm } = useDialog();
   return (
     <div className="mb-4 border border-amber-400 bg-amber-50 p-2">
       <div className="pb-1 font-semibold text-amber-900">Unsaved drafts</div>
@@ -328,11 +330,14 @@ function Drafts({
           </Link>
           <button
             className="btn btn-sm"
-            onClick={() => {
-              const name = prompt(
-                "Enter system name:",
-                `New ${getApplicationType(d.kind)} system`,
-              );
+            onClick={async () => {
+              const name = await askName({
+                title: "Save draft",
+                details: getModel(d.kind).title,
+                value: `New ${getApplicationType(d.kind)} system`,
+                confirmLabel: "Save",
+                taken: getSystems().map((s) => s.name),
+              });
               if (name) {
                 onSave(d, name);
               }
@@ -342,8 +347,15 @@ function Drafts({
           </button>
           <button
             className="btn btn-sm"
-            onClick={() => {
-              if (confirm("Discard this draft? This cannot be undone.")) {
+            onClick={async () => {
+              if (
+                await askConfirm({
+                  title: "Discard draft?",
+                  message: `The unsaved draft of “${getModel(d.kind).title}” is removed. This cannot be undone.`,
+                  confirmLabel: "Discard",
+                  danger: true,
+                })
+              ) {
                 onDiscard(d);
               }
             }}
@@ -417,6 +429,7 @@ function Toolbox({
     "aria-hidden": true,
   };
   const buttonClassName = "btn btn-sm";
+  const { askConfirm, tell } = useDialog();
 
   return (
     // as on the design page: the title, then one action bar with the actions
@@ -444,9 +457,21 @@ function Toolbox({
         <button
           className={buttonClassName}
           disabled={selected.length == 0}
-          onClick={() => {
-            if (confirm(`Confirm removal of ${selected.length} systems?`)) {
-              onDelete(systems.filter((s) => selected.includes(s.id)));
+          onClick={async () => {
+            const removed = systems.filter((s) => selected.includes(s.id));
+            if (
+              await askConfirm({
+                title:
+                  removed.length == 1
+                    ? "Delete 1 system?"
+                    : `Delete ${removed.length} systems?`,
+                message: "You can undo this until you leave the page.",
+                items: removed.map((s) => s.name),
+                confirmLabel: "Delete",
+                danger: true,
+              })
+            ) {
+              onDelete(removed);
               setSystems(systems.filter((s) => !selected.includes(s.id)));
               setSelected([]);
             }
@@ -474,13 +499,17 @@ function Toolbox({
                 const input = e.target;
                 const reader = new FileReader();
                 if (input.files != null && input.files.length > 0) {
-                  reader.onload = () => {
+                  reader.onload = async () => {
                     // allow importing the same file again
                     input.value = "";
                     if (typeof reader.result == "string") {
                       const imported = parseSystems(reader.result);
                       if (imported == null) {
-                        alert("The file does not contain exported systems.");
+                        await tell({
+                          title: "Nothing to import",
+                          message:
+                            "The file does not contain systems exported from DriveConstructor.",
+                        });
                         return;
                       }
                       const replaced = systems.filter((s) =>
@@ -488,11 +517,17 @@ function Toolbox({
                       );
                       if (
                         replaced.length > 0 &&
-                        !confirm(
-                          `The file replaces ${replaced.length} of your systems: ${replaced
-                            .map((s) => s.name)
-                            .join(", ")}. Replace them?`,
-                        )
+                        !(await askConfirm({
+                          title: "Replace your systems?",
+                          message: `The file holds newer copies of ${
+                            replaced.length == 1
+                              ? "1 of your systems"
+                              : `${replaced.length} of your systems`
+                          }:`,
+                          items: replaced.map((s) => s.name),
+                          confirmLabel: "Replace",
+                          danger: true,
+                        }))
                       ) {
                         return;
                       }

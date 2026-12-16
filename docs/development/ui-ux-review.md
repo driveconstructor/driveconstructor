@@ -79,7 +79,7 @@ Phase 1 is on main (#137): every item above.
 | 9. Candidate cards                   | on main, #147 | Key values per component (`keyParams`) for A. Matveev to review                                                  |
 | 14. Report as a hand-in page         | on demo       | Inputs, chosen components, date, Print or save as PDF (two A4 pages); an incomplete system lists what is missing |
 | M4. Comparison for hand-in           | on demo       | Values table under the diagram (values only: students explain the differences), prints the comparison only       |
-| 12. In-page dialogs                  | not started   | Round 3                                                                                                          |
+| 12. In-page dialogs                  | on demo       | All ten browser pop-ups; name checks; My systems tests in every browser                                          |
 | M3. A real list                      | not started   | Round 3                                                                                                          |
 | 16. Clearer home page                | not started   | Round 3                                                                                                          |
 | M5. Phones                           | not started   | Round 3; the comparison table already fits a 390 px screen                                                       |
