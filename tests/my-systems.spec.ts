@@ -49,7 +49,8 @@ test("An incomplete report says what is missing", async ({ page }) => {
     "Pick a frequency converter",
   );
   await page.getByTestId("report-missing.fconverter").click();
-  await expect(page.getByTestId("fconverter[0].<selected>")).toBeVisible();
+  // the link opens the inputs scrolled to the converter candidates
+  await expect(page.getByTestId("fconverter[0].<selected>")).toBeInViewport();
   await expect(
     page.getByRole("button", { name: "Print or save as PDF" }),
   ).toHaveCount(0);
