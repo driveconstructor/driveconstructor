@@ -24,6 +24,24 @@ test.beforeEach(async ({ browserName, page }) => {
   page.on("dialog", (dialog) => dialog.accept());
 });
 
+test("A saved system with an input error: Rename works, Duplicate waits", async ({
+  page,
+}) => {
+  await page.getByTestId("fconverter[0].<selected>").check();
+  await page.getByTestId("save").click();
+  await expect(page.getByTestId("system-name")).toContainText(
+    "New pump system",
+  );
+  await page.getByLabel("Head, m:").fill("5000");
+  // Rename is the only way to rename a saved system, so it stays enabled
+  await expect(page.getByTestId("save")).toBeEnabled();
+  await expect(page.getByTestId("duplicate")).toBeDisabled();
+  await page
+    .getByRole("button", { name: "Restore the last valid value" })
+    .click();
+  await expect(page.getByTestId("duplicate")).toBeEnabled();
+});
+
 test("New system starts a draft from a saved system", async ({ page }) => {
   await page.getByTestId("fconverter[0].<selected>").check();
   await page.getByTestId("save").click();
@@ -58,6 +76,8 @@ test("An incomplete report says what is missing", async ({ page }) => {
 
 test("Report and save", async ({ page }) => {
   await expect(page.getByTestId("system-name")).toContainText("Unsaved draft");
+  // a draft is saved before it can be duplicated
+  await expect(page.getByTestId("duplicate")).toBeDisabled();
   await page.getByTestId("fconverter[0].<selected>").check();
   await page.getByTestId("save").click();
   await expect(page.getByTestId("system-name")).toContainText(
@@ -96,10 +116,19 @@ test("Report and save", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Print or save as PDF" }),
   ).toBeVisible();
+  // on paper the system's name stays, the buttons go
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByTestId("system-name")).toBeVisible();
+  await expect(page.getByTestId("go-back-link")).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
   await page.getByTestId("go-back-link").click();
   await page.getByTestId("fconverter[1].label.<selected>").click();
+  // the copy opens, ready to change
+  await page.getByTestId("duplicate").click();
+  await expect(page.getByTestId("system-name")).toContainText(
+    "New pump system copy",
+  );
   await page.getByRole("link", { name: "My systems" }).click();
-  await page.getByTestId("system[0].<duplicate>").click();
   await expect(page.getByTestId("system[0].<name>")).toContainText(
     "New pump system copy",
   );
@@ -107,7 +136,7 @@ test("Report and save", async ({ page }) => {
     "New pump system",
   );
   await expect(page.getByTestId("system[0][price]")).toContainText("42,089");
-  await page.getByTestId("system[1].<edit>").click();
+  await page.getByTestId("system[1].<name>").click();
   await page.getByTestId("fconverter[0].<selected>").check();
   await page.getByRole("link", { name: "My systems" }).click();
   await expect(page.getByTestId("system[0][price]")).toContainText("37,892");
@@ -129,7 +158,9 @@ test("Export and delete", async ({ page }) => {
     "Test pump system 1",
   );
   await expect(page.getByTestId("system[0][price]")).toContainText("37,892");
-  await page.getByTestId("system[0].<duplicate>").click();
+  await page.getByTestId("system[0].<name>").click();
+  await page.getByTestId("duplicate").click();
+  await page.getByRole("link", { name: "My systems" }).click();
   await expect(page.getByTestId("system[0].<name>")).toContainText(
     "Test pump system 1 copy",
   );
@@ -164,9 +195,12 @@ test("Export and delete", async ({ page }) => {
 
 test("Parameter selection keeps at least 3", async ({ page }) => {
   await page.getByRole("link", { name: "My systems" }).click();
-  await page.getByTitle("Import").setInputFiles([fixture]);
-  await page.getByTestId("system[0].<duplicate>").click();
-  await page.getByTestId("system[0].<duplicate>").click();
+  const [system] = JSON.parse(fs.readFileSync(fixture, "utf8"));
+  await page
+    .getByTitle("Import")
+    .setInputFiles(
+      importFile(["a", "b", "c"].map((id) => ({ ...system, id, name: id }))),
+    );
   await page.getByTestId("system[0].<select>").check();
   await page.getByTestId("system[1].<select>").check();
 
