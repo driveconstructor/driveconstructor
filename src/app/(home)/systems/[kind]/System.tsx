@@ -291,8 +291,10 @@ export default function System({
             <PlusIcon width={18} height={18} aria-hidden />
             New system
           </button>
+          {/* a short note after each change, out of the bar's layout, so it
+              never moves or wraps the buttons */}
           <div
-            className={`m-1 text-sm text-gray-500 transition-opacity print:hidden ${
+            className={`pointer-events-none fixed bottom-4 left-4 z-10 rounded-lg bg-slate-800 px-3 py-1 text-sm text-white shadow transition-opacity print:hidden ${
               saved ? "opacity-100" : "opacity-0"
             }`}
             aria-live="polite"
@@ -300,9 +302,11 @@ export default function System({
           >
             {saved ? (isDraft(system) ? "Draft updated" : "Saved") : ""}
           </div>
-          {/* on the right where the bar has room; on a phone, where it wraps to
-              a line of its own, at the left like the other buttons */}
-          <div className="flex flex-wrap gap-2 sm:ml-auto">
+          {/* a spacer: when the bar fits on one line it pushes the page's own
+              action to the right; when the bar wraps, it stays at the end of
+              the first line and the action starts the next one at the left */}
+          <div className="grow" aria-hidden />
+          <div className="flex flex-wrap gap-2">
             {showReport ? (
               <>
                 <Link

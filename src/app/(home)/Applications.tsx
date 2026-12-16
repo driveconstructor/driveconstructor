@@ -18,7 +18,7 @@ function renderApp(model: ApplicationModel) {
     >
       {/* smaller on a phone, where the cards stack */}
       <Image
-        className="mx-auto h-24 w-24 md:h-[200px] md:w-[200px]"
+        className="mx-auto h-24 w-24 md:h-auto md:w-full md:max-w-[200px]"
         src={model.icon.src}
         alt={model.name}
         width={200}
