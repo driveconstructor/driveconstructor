@@ -21,11 +21,15 @@ import {
 import { packValues, unpackValues } from "@/model/system-utils";
 import {
   ArrowDownTrayIcon,
+  ArrowLeftStartOnRectangleIcon,
   CheckIcon,
+  DocumentTextIcon,
   LinkIcon,
   PlusIcon,
+  PrinterIcon,
   TagIcon,
 } from "@heroicons/react/24/outline";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createContext, useEffect, useRef, useState } from "react";
 import Input from "./Input";
@@ -136,11 +140,12 @@ export default function System({
 
   return (
     <div>
-      {/* the topology as the page title; below it the system's own name
-          and what can be done with it */}
+      {/* the topology as the page title; below it one action bar: the
+          system's name and what can be done with it on the left, the page's
+          own main action on the right */}
       <div className="pt-3 pb-2">
         <h1 className="page-title">{model.title}</h1>
-        <div className="flex flex-wrap items-center gap-x-1 gap-y-2 pt-1">
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-2 pt-1 print:hidden">
           <div
             className={
               "text-sm " + (isDraft(system) ? "text-gray-500" : "font-medium")
@@ -151,7 +156,7 @@ export default function System({
           </div>
           <button
             disabled={next != null || invalid}
-            className={`btn btn-sm ml-2 ${isDraft(system) ? "btn-primary" : ""}`}
+            className="btn btn-sm ml-2"
             onClick={() => handleClick(system)}
             title={
               invalid
@@ -218,6 +223,47 @@ export default function System({
             data-testid="saved-note"
           >
             {saved ? (isDraft(system) ? "Draft updated" : "Saved") : ""}
+          </div>
+          <div className="ml-auto flex flex-wrap gap-2">
+            {showReport ? (
+              <>
+                <Link
+                  className="btn btn-sm"
+                  href={`/systems/${kind}?id=${system.id}`}
+                  data-testid="go-back-link"
+                >
+                  <ArrowLeftStartOnRectangleIcon width={18} height={18} />
+                  Back to inputs
+                </Link>
+                {system.params ? (
+                  <button
+                    className="btn btn-sm btn-primary"
+                    onClick={() => window.print()}
+                  >
+                    <PrinterIcon width={18} height={18} aria-hidden />
+                    Print or save as PDF
+                  </button>
+                ) : null}
+              </>
+            ) : (
+              <button
+                disabled={next != null || invalid}
+                title={
+                  invalid
+                    ? "Fix the input error to see the report"
+                    : next != null
+                      ? `${next} to see the report`
+                      : undefined
+                }
+                className="btn btn-sm btn-primary"
+                onClick={() =>
+                  router.push(`/systems/${kind}/report/?id=${system.id}`)
+                }
+              >
+                <DocumentTextIcon width={18} height={18} aria-hidden />
+                Show report
+              </button>
+            )}
           </div>
         </div>
       </div>

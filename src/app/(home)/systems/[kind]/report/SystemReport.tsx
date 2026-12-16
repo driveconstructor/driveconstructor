@@ -7,11 +7,7 @@ import {
 import { System, SystemModel } from "@/model/system";
 import { getSystemParamModel, SystemParamsType } from "@/model/system-params";
 import { formatNumber } from "@/model/utils";
-import {
-  ArrowLeftStartOnRectangleIcon,
-  ExclamationCircleIcon,
-  PrinterIcon,
-} from "@heroicons/react/24/solid";
+import { ExclamationCircleIcon } from "@heroicons/react/24/solid";
 import Link from "next/link";
 import { useContext } from "react";
 import { elementLabel } from "../element-label";
@@ -36,16 +32,6 @@ export default function SystemReport() {
         <div className="text-sm text-gray-600" data-testid="report-date">
           Last changed {formatDate(system.timeUpdated)}
         </div>
-        <Link className="btn btn-sm" href={back} data-testid="go-back-link">
-          <ArrowLeftStartOnRectangleIcon width={16} height={16} />
-          Back to inputs
-        </Link>
-        {system.params ? (
-          <button className="btn btn-sm" onClick={() => window.print()}>
-            <PrinterIcon width={16} height={16} />
-            Print or save as PDF
-          </button>
-        ) : null}
       </div>
       {system.params ? (
         <div>

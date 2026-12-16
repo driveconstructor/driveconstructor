@@ -3,7 +3,6 @@
 import { withCandidates } from "@/model/sizing";
 import { updateParam } from "@/model/store";
 import { System } from "@/model/system";
-import { useRouter } from "next/navigation";
 import { useContext, useEffect, useState } from "react";
 import Candidates from "./Candidates";
 import DfimExportActions from "./DfimExportActions";
@@ -11,7 +10,6 @@ import Errors from "./Errors";
 import Graph from "./Graph";
 import Param from "./Param";
 import Progress from "./Progress";
-import { systemProgress } from "./progress";
 import Schema from "./Schema";
 import { SystemContext } from "./System";
 
@@ -42,8 +40,6 @@ export default function Input({
     setErrorField(null);
   };
 
-  const router = useRouter();
-  const { next } = systemProgress(system);
   const invalid = errors.length > 0;
   useEffect(() => onInvalidChange?.(invalid), [invalid, onInvalidChange]);
 
@@ -127,23 +123,6 @@ export default function Input({
             }}
           >
             {showMore ? "Hide advanced parameters" : "Advanced parameters"}
-          </button>
-          <div className="grow" />
-          <button
-            disabled={next != null || invalid}
-            title={
-              invalid
-                ? "Fix the input error to see the report"
-                : next != null
-                  ? `${next} to see the report`
-                  : undefined
-            }
-            className="btn btn-primary flex-none"
-            onClick={() =>
-              router.push(`/systems/${model.kind}/report/?id=${system.id}`)
-            }
-          >
-            Show report
           </button>
         </div>
         <div hidden={errors.length == 0 || errorField != null}>

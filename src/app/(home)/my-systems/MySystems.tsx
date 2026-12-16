@@ -119,6 +119,7 @@ export function MySystems() {
           selected={selected}
           setSelected={changeSelection}
           onDelete={setDeleted}
+          exported={exported}
         />
         <div
           className="flex flex-wrap items-center gap-2 pb-4 text-sm text-gray-600"
@@ -126,31 +127,6 @@ export function MySystems() {
         >
           Systems are kept in this browser only. Export them to a file to keep
           them safe or to move them to another computer.
-          {/* one export: the ticked systems, or all when none is ticked,
-              to a dated file, so a new export never overwrites the last */}
-          <button
-            className="btn btn-sm"
-            disabled={systems.length == 0}
-            onClick={() =>
-              saveSelectedSystems(
-                exportFileName(new Date()),
-                exported.length > 0 ? exported : systems,
-              )
-            }
-            data-testid="export"
-          >
-            <ArrowUpOnSquareStackIcon width={16} height={16} aria-hidden />
-            {exported.length > 0
-              ? `Export ${exported.length} selected`
-              : "Export all"}
-          </button>
-          {/* the comparison is below the list, out of sight with many systems */}
-          {systems.length >= 2 ? (
-            <a className="btn btn-sm" href="#comparison">
-              <ArrowDownIcon width={14} height={14} aria-hidden />
-              Go to comparison
-            </a>
-          ) : null}
         </div>
         {deleted.length > 0 ? (
           <div
@@ -484,79 +460,29 @@ function Toolbox({
   selected,
   setSelected,
   onDelete,
+  exported,
 }: {
   systems: System[];
   setSystems: (systems: System[]) => void;
   selected: string[];
   setSelected: (selected: string[]) => void;
   onDelete: (deleted: System[]) => void;
+  // the ticked systems that are still in the list
+  exported: System[];
 }) {
   const iconAttributes = {
     width: 18,
     height: 18,
     "aria-hidden": true,
   };
-  const buttonClassName = "btn";
+  const buttonClassName = "btn btn-sm";
 
   return (
-    <div className="flex flex-wrap items-center">
-      <h1 className="page-title py-4 pr-4">My systems</h1>
-      <div className="flex flex-wrap gap-2 pb-2 lg:p-0">
-        {/* the input stays in the tab order, hidden only visually, so the
-            keyboard opens the file dialog too */}
-        <label
-          title="Import"
-          className={`${buttonClassName} focus-within:outline-2 focus-within:outline-blue-600`}
-        >
-          <ArrowDownOnSquareStackIcon {...iconAttributes} />
-          Import
-          <input
-            id="file-import"
-            className="sr-only"
-            type="file"
-            accept="application/json"
-            data-testid="import"
-            onChange={(e) => {
-              const input = e.target;
-              const reader = new FileReader();
-              if (input.files != null && input.files.length > 0) {
-                reader.onload = () => {
-                  // allow importing the same file again
-                  input.value = "";
-                  if (typeof reader.result == "string") {
-                    const imported = parseSystems(reader.result);
-                    if (imported == null) {
-                      alert("The file does not contain exported systems.");
-                      return;
-                    }
-                    const replaced = systems.filter((s) =>
-                      imported.some((i) => i.id == s.id),
-                    );
-                    if (
-                      replaced.length > 0 &&
-                      !confirm(
-                        `The file replaces ${replaced.length} of your systems: ${replaced
-                          .map((s) => s.name)
-                          .join(", ")}. Replace them?`,
-                      )
-                    ) {
-                      return;
-                    }
-                    setSystems([
-                      // keep non-matching systems
-                      ...systems.filter(
-                        (s) => !imported.map((i) => i.id).includes(s.id),
-                      ),
-                      ...imported,
-                    ]);
-                  }
-                };
-                reader.readAsText(input.files[0]);
-              }
-            }}
-          ></input>
-        </label>
-
+    // as on the design page: the title, then one action bar with the actions
+    // on the ticked systems on the left and the file actions on the right
+    <div className="pt-3 pb-2">
+      <h1 className="page-title">My systems</h1>
+      <div className="flex flex-wrap items-center gap-2 pt-1">
         <button
           className={buttonClassName}
           disabled={systems.length == 0}
@@ -588,6 +514,87 @@ function Toolbox({
           <TrashIcon {...iconAttributes} />
           Delete selected
         </button>
+        <div className="ml-auto flex flex-wrap gap-2">
+          {/* the input stays in the tab order, hidden only visually, so the
+              keyboard opens the file dialog too */}
+          <label
+            title="Import"
+            className={`${buttonClassName} focus-within:outline-2 focus-within:outline-blue-600`}
+          >
+            <ArrowDownOnSquareStackIcon {...iconAttributes} />
+            Import
+            <input
+              id="file-import"
+              className="sr-only"
+              type="file"
+              accept="application/json"
+              data-testid="import"
+              onChange={(e) => {
+                const input = e.target;
+                const reader = new FileReader();
+                if (input.files != null && input.files.length > 0) {
+                  reader.onload = () => {
+                    // allow importing the same file again
+                    input.value = "";
+                    if (typeof reader.result == "string") {
+                      const imported = parseSystems(reader.result);
+                      if (imported == null) {
+                        alert("The file does not contain exported systems.");
+                        return;
+                      }
+                      const replaced = systems.filter((s) =>
+                        imported.some((i) => i.id == s.id),
+                      );
+                      if (
+                        replaced.length > 0 &&
+                        !confirm(
+                          `The file replaces ${replaced.length} of your systems: ${replaced
+                            .map((s) => s.name)
+                            .join(", ")}. Replace them?`,
+                        )
+                      ) {
+                        return;
+                      }
+                      setSystems([
+                        // keep non-matching systems
+                        ...systems.filter(
+                          (s) => !imported.map((i) => i.id).includes(s.id),
+                        ),
+                        ...imported,
+                      ]);
+                    }
+                  };
+                  reader.readAsText(input.files[0]);
+                }
+              }}
+            ></input>
+          </label>
+          {/* one export: the ticked systems, or all when none is ticked,
+                to a dated file, so a new export never overwrites the last */}
+          <button
+            className={buttonClassName}
+            disabled={systems.length == 0}
+            onClick={() =>
+              saveSelectedSystems(
+                exportFileName(new Date()),
+                exported.length > 0 ? exported : systems,
+              )
+            }
+            data-testid="export"
+          >
+            <ArrowUpOnSquareStackIcon width={16} height={16} aria-hidden />
+            {exported.length > 0
+              ? `Export ${exported.length} selected`
+              : "Export all"}
+          </button>
+          {/* the comparison is below the list, out of sight with many systems */}
+          {systems.length >= 2 ? (
+            <a className={buttonClassName} href="#comparison">
+              <ArrowDownIcon width={14} height={14} aria-hidden />
+              Go to comparison
+            </a>
+          ) : null}
+        </div>
       </div>
     </div>
   );
