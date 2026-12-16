@@ -26,7 +26,7 @@ function NavItem({
 }) {
   return (
     <Link
-      className={`rounded-lg px-3 py-2 font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 ${className}`}
+      className={`flex flex-col items-center rounded-lg px-2 py-1 font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 md:flex-row md:px-3 md:py-2 ${className}`}
       href={href}
     >
       {children}
@@ -53,47 +53,38 @@ export default function RootLayout({
 }) {
   return (
     <div className="container mx-auto flex h-screen flex-col justify-between">
+      {/* on a phone a short label under each icon, wider the label beside it */}
       <nav className="flex items-center print:hidden">
-        <NavItem href="/" className="text-xl flex items-center">
-          <Image
-            src={logo.src}
-            alt="logo"
-            width={20}
-            height={20}
-            title="Home"
-          />
-          <div className="pl-1 hidden md:block" title="Home">
-            {title}
-          </div>
+        <NavItem href="/" className="md:text-xl">
+          <Image src={logo.src} alt="" width={20} height={20} />
+          <div className="text-[11px] md:hidden">Home</div>
+          <div className="hidden pl-1 md:block">{title}</div>
         </NavItem>
-        <NavItem href="/docs/textbook" className="text-m flex items-center">
-          <BookOpenIcon width={20} height={20} title="Textbook"></BookOpenIcon>
-          <div className="pl-1 hidden md:block">Textbook</div>
+        <NavItem href="/docs/textbook">
+          <BookOpenIcon width={20} height={20} aria-hidden></BookOpenIcon>
+          <div className="text-[11px] md:pl-1 md:text-base">Textbook</div>
         </NavItem>
-        <NavItem href="/docs/exercises" className="flex items-center text-m">
-          <AcademicCapIcon
-            width={20}
-            height={20}
-            title="Exercises"
-          ></AcademicCapIcon>
-          <div className="pl-1 hidden md:block">Exercises</div>
+        <NavItem href="/docs/exercises">
+          <AcademicCapIcon width={20} height={20} aria-hidden></AcademicCapIcon>
+          <div className="text-[11px] md:pl-1 md:text-base">Exercises</div>
         </NavItem>
-        <NavItem href="/my-systems" className="flex items-center text-m">
+        <NavItem href="/my-systems">
           <ClipboardDocumentCheckIcon
             width={20}
             height={20}
-            title="My systems"
+            aria-hidden
           ></ClipboardDocumentCheckIcon>
-          <div className="pl-1 hidden md:block">My systems</div>
+          <div className="text-[11px] md:pl-1 md:text-base">My systems</div>
         </NavItem>
         {feedbackFormUrl ? (
-          <NavItem href={feedbackFormUrl} className="flex items-center text-m">
+          <NavItem href={feedbackFormUrl}>
             <PaperAirplaneIcon
               width={20}
               height={20}
-              title="Feedback"
+              aria-hidden
             ></PaperAirplaneIcon>
-            <div className="pl-1 hidden md:block">Send feedback</div>
+            <div className="text-[11px] md:hidden">Feedback</div>
+            <div className="hidden pl-1 md:block">Send feedback</div>
           </NavItem>
         ) : null}
       </nav>
