@@ -5,6 +5,7 @@ import {
   createNamedSystem,
   createSystem,
   deleteSystem,
+  duplicateSystem,
   getDraft,
   getSystem,
   isDraft,
@@ -23,6 +24,7 @@ import {
   ArrowDownTrayIcon,
   ArrowLeftStartOnRectangleIcon,
   CheckIcon,
+  DocumentDuplicateIcon,
   DocumentTextIcon,
   LinkIcon,
   PlusIcon,
@@ -174,6 +176,28 @@ export default function System({
             )}
             {isDraft(system) ? "Save" : "Rename"}
           </button>
+          {/* a variant to compare: the copy opens, ready to change; a draft
+              has nothing to copy yet, it is saved first */}
+          {isDraft(system) ? null : (
+            <button
+              className="btn btn-sm ml-2"
+              onClick={() => {
+                const name = prompt(
+                  "Enter new system name:",
+                  system.name + " copy",
+                );
+                if (name) {
+                  const copy = duplicateSystem(system.id, name);
+                  setSystem(copy);
+                  router.push(`/systems/${kind}/?id=${copy.id}`);
+                }
+              }}
+              data-testid="duplicate"
+            >
+              <DocumentDuplicateIcon width={18} height={18} aria-hidden />
+              Duplicate
+            </button>
+          )}
           <button
             className="btn btn-sm ml-2"
             title="Copy a link that opens these inputs"

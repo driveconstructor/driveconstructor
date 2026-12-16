@@ -103,8 +103,12 @@ test("Report and save", async ({ page }) => {
   await page.emulateMedia({ media: "screen" });
   await page.getByTestId("go-back-link").click();
   await page.getByTestId("fconverter[1].label.<selected>").click();
+  // the copy opens, ready to change
+  await page.getByTestId("duplicate").click();
+  await expect(page.getByTestId("system-name")).toContainText(
+    "New pump system copy",
+  );
   await page.getByRole("link", { name: "My systems" }).click();
-  await page.getByTestId("system[0].<duplicate>").click();
   await expect(page.getByTestId("system[0].<name>")).toContainText(
     "New pump system copy",
   );
@@ -134,7 +138,9 @@ test("Export and delete", async ({ page }) => {
     "Test pump system 1",
   );
   await expect(page.getByTestId("system[0][price]")).toContainText("37,892");
-  await page.getByTestId("system[0].<duplicate>").click();
+  await page.getByTestId("system[0].<name>").click();
+  await page.getByTestId("duplicate").click();
+  await page.getByRole("link", { name: "My systems" }).click();
   await expect(page.getByTestId("system[0].<name>")).toContainText(
     "Test pump system 1 copy",
   );
@@ -169,9 +175,12 @@ test("Export and delete", async ({ page }) => {
 
 test("Parameter selection keeps at least 3", async ({ page }) => {
   await page.getByRole("link", { name: "My systems" }).click();
-  await page.getByTitle("Import").setInputFiles([fixture]);
-  await page.getByTestId("system[0].<duplicate>").click();
-  await page.getByTestId("system[0].<duplicate>").click();
+  const [system] = JSON.parse(fs.readFileSync(fixture, "utf8"));
+  await page
+    .getByTitle("Import")
+    .setInputFiles(
+      importFile(["a", "b", "c"].map((id) => ({ ...system, id, name: id }))),
+    );
   await page.getByTestId("system[0].<select>").check();
   await page.getByTestId("system[1].<select>").check();
 

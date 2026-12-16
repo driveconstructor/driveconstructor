@@ -4,7 +4,6 @@ import { getApplicationType } from "@/model/application";
 import {
   createNamedSystem,
   deleteSystem,
-  duplicateSystem,
   getDrafts,
   getSystems,
   saveSystem,
@@ -23,7 +22,6 @@ import {
   ArrowDownOnSquareStackIcon,
   ArrowUpOnSquareStackIcon,
   ClipboardDocumentCheckIcon,
-  DocumentDuplicateIcon,
   PrinterIcon,
   TrashIcon,
 } from "@heroicons/react/24/outline";
@@ -177,8 +175,6 @@ export function MySystems() {
               key={v.id}
               index={index}
               system={v}
-              systems={systems}
-              setSystems={setSystems}
               selected={selected}
               setSelected={changeSelection}
             />
@@ -249,26 +245,15 @@ export function MySystems() {
 function SystemRow({
   index,
   system,
-  systems,
-  setSystems,
   selected,
   setSelected,
 }: {
   index: number;
   system: System;
-  systems: System[];
-  setSystems: (systems: System[]) => void;
   selected: string[];
   setSelected: (selected: string[]) => void;
 }) {
   const model = customizeModel(getModel(system.kind), system);
-  const iconAttributes = {
-    width: 14,
-    height: 14,
-    "aria-hidden": true,
-  };
-  const actionClassName =
-    "flex items-center gap-1 rounded px-1 text-xs text-slate-700 underline-offset-2 hover:bg-slate-100 hover:underline";
   return (
     <div className="mb-2 grid rounded border border-gray-200 bg-white lg:grid-cols-12">
       <div className="border-gray-200 p-2 lg:col-span-3 lg:border-r">
@@ -286,7 +271,7 @@ function SystemRow({
             }
             data-testid={`system[${index}].<select>`}
           />
-          {/* the name opens the system; renaming is done there */}
+          {/* the name opens the system; Rename and Duplicate are on its page */}
           <Link
             className="m-1 font-medium text-blue-700 underline-offset-2 hover:underline"
             href={`/systems/${system.kind}?id=${system.id}`}
@@ -294,25 +279,6 @@ function SystemRow({
           >
             {system.name}
           </Link>
-        </div>
-        <div className="flex flex-wrap gap-x-1 px-1">
-          <button
-            className={actionClassName}
-            data-testid={`system[${index}].<duplicate>`}
-            onClick={() => {
-              const newName = prompt(
-                "Enter new system name:",
-                system.name + " copy",
-              );
-              if (newName) {
-                const newSystem = duplicateSystem(system.id, newName);
-                setSystems([...systems, newSystem]);
-              }
-            }}
-          >
-            <DocumentDuplicateIcon {...iconAttributes} />
-            Duplicate
-          </button>
         </div>
         <Schema model={model} />
         <div className="text-xs text-gray-500">
