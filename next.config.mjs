@@ -7,6 +7,9 @@ const nextConfig = {
   trailingSlash: true,
   basePath: "",
   distDir: "out",
+  env: {
+    build_at: new Date().toISOString(),
+  },
 };
 
 const withMDX = createMDX();
