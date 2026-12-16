@@ -24,6 +24,38 @@ test.beforeEach(async ({ browserName, page }) => {
   page.on("dialog", (dialog) => dialog.accept());
 });
 
+test("New system starts a draft from a saved system", async ({ page }) => {
+  await page.getByTestId("fconverter[0].<selected>").check();
+  await page.getByTestId("save").click();
+  await expect(page.getByTestId("system-name")).toContainText(
+    "New pump system",
+  );
+  await page.getByRole("button", { name: "New system" }).click();
+  await expect(page).toHaveURL(/id=draft_pump-fc/);
+  await expect(page.getByTestId("system-name")).toContainText("Unsaved draft");
+  // the saved system is still there
+  await page.getByRole("link", { name: "My systems" }).click();
+  await expect(page.getByTestId("system[0].<name>")).toContainText(
+    "New pump system",
+  );
+});
+
+test("An incomplete report says what is missing", async ({ page }) => {
+  await expect(page.getByTestId("system-name")).toContainText("Unsaved draft");
+  await page.goto(
+    page.url().replace("/systems/pump-fc/", "/systems/pump-fc/report/"),
+  );
+  await expect(page.getByTestId("report-incomplete")).toContainText(
+    "Pick a frequency converter",
+  );
+  await page.getByTestId("report-missing.fconverter").click();
+  // the link opens the inputs scrolled to the converter candidates
+  await expect(page.getByTestId("fconverter[0].<selected>")).toBeInViewport();
+  await expect(
+    page.getByRole("button", { name: "Print or save as PDF" }),
+  ).toHaveCount(0);
+});
+
 test("Report and save", async ({ page }) => {
   await expect(page.getByTestId("system-name")).toContainText("Unsaved draft");
   await page.getByTestId("fconverter[0].<selected>").check();
@@ -52,6 +84,18 @@ test("Report and save", async ({ page }) => {
     "2Q-2L-400-160-IP2x-AC-W-6p",
   );
   await expect(page.locator("canvas")).toBeVisible();
+  // the inputs, under the schema's names and the options' own labels
+  await expect(page.getByTestId("input.pump[head]")).toHaveText("200");
+  await expect(page.getByTestId("input.emachine[cooling]")).toHaveText(
+    "self-ventilation",
+  );
+  await expect(page.getByTestId("input.emachine[ratedPower]")).toHaveText(
+    "any",
+  );
+  await expect(page.getByTestId("report-date")).toContainText("Last changed");
+  await expect(
+    page.getByRole("button", { name: "Print or save as PDF" }),
+  ).toBeVisible();
   await page.getByTestId("go-back-link").click();
   await page.getByTestId("fconverter[1].label.<selected>").click();
   await page.getByRole("link", { name: "My systems" }).click();
@@ -156,6 +200,74 @@ test("Compare with a selected system without results", async ({ page }) => {
   await page.getByRole("button", { name: "Select all" }).click();
   await expect(page.locator("canvas")).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("The comparison table shows the values of each system", async ({
+  page,
+}) => {
+  const [system] = JSON.parse(fs.readFileSync(fixture, "utf8"));
+  await page.getByRole("link", { name: "My systems" }).click();
+  await page.getByTitle("Import").setInputFiles(
+    importFile([
+      // the newer system is listed, and compared, first
+      { ...system, id: "a", name: "P-2", timeUpdated: system.timeUpdated + 2 },
+      {
+        ...system,
+        id: "b",
+        name: "P-3",
+        timeUpdated: system.timeUpdated + 1,
+        params: { ...system.params, price: 41210, efficiency100: 92.1 },
+      },
+    ]),
+  );
+  await page.getByRole("button", { name: "Select all" }).click();
+
+  const price = (i: number) => page.getByTestId(`comparison[${i}].price`);
+  const efficiency = (i: number) =>
+    page.getByTestId(`comparison[${i}].efficiency100`);
+  // the values of each system, without differences or ratings
+  await expect(price(0)).toHaveText("37,892");
+  await expect(price(1)).toHaveText("41,210");
+  await expect(efficiency(1)).toHaveText("92.1");
+
+  await expect(
+    page.getByRole("button", { name: "Print or save as PDF" }),
+  ).toBeVisible();
+});
+
+test("Export saves the ticked systems, or all, to a dated file", async ({
+  page,
+}) => {
+  const [system] = JSON.parse(fs.readFileSync(fixture, "utf8"));
+  await page.getByRole("link", { name: "My systems" }).click();
+  await page.getByTitle("Import").setInputFiles(
+    importFile([
+      { ...system, id: "a", name: "A" },
+      { ...system, id: "b", name: "B" },
+      { ...system, id: "c", name: "C" },
+    ]),
+  );
+
+  async function exported() {
+    const download = page.waitForEvent("download");
+    await page.getByTestId("export").click();
+    const file = await download;
+    expect(file.suggestedFilename()).toMatch(
+      /^dc-systems-\d{4}-\d{2}-\d{2}\.json$/,
+    );
+    const content = fs.readFileSync(await file.path(), "utf8");
+    return JSON.parse(content)
+      .map((s: { id: string }) => s.id)
+      .sort();
+  }
+
+  await expect(page.getByTestId("export")).toHaveText("Export all");
+  expect(await exported()).toEqual(["a", "b", "c"]);
+
+  await page.getByTestId("system[0].<select>").check();
+  await page.getByTestId("system[1].<select>").check();
+  await expect(page.getByTestId("export")).toHaveText("Export 2 selected");
+  expect(await exported()).toHaveLength(2);
 });
 
 test("Undo after an import of the deleted system keeps one copy", async ({

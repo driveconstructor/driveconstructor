@@ -1,7 +1,7 @@
 "use client";
 
 import { withCandidates } from "@/model/sizing";
-import { createSystem, updateParam } from "@/model/store";
+import { updateParam } from "@/model/store";
 import { System } from "@/model/system";
 import { useRouter } from "next/navigation";
 import { useContext, useEffect, useState } from "react";
@@ -144,26 +144,6 @@ export default function Input({
             }
           >
             Show report
-          </button>
-          <button
-            className="btn"
-            onClick={() => {
-              if (
-                !confirm(
-                  "Reset all inputs and choices to their defaults? This cannot be undone.",
-                )
-              ) {
-                return;
-              }
-              const newSystem = createSystem(model);
-              setErrors([]);
-              setErrorField(null);
-              setSystem(newSystem);
-              setUpdate({ exclude: "", count: update.count + 1 });
-              router.push(`/systems/${model.kind}/?id=${newSystem.id}`);
-            }}
-          >
-            Reset
           </button>
         </div>
         <div hidden={errors.length == 0 || errorField != null}>

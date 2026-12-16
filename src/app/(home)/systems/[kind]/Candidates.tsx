@@ -8,7 +8,7 @@ import { findColorEntry } from "@/model/emachine-utils";
 import { explainNoCandidates } from "@/model/no-candidates";
 import { System } from "@/model/system";
 import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/24/solid";
-import { useContext, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { SystemContext } from "./System";
 
 export default function Candidates({
@@ -74,6 +74,15 @@ function Candidate({
   );
   const [showMore, setShowMore] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+
+  // a link from the report (…#candidates-fconverter) arrives before the
+  // system is loaded from localStorage, so the browser finds no anchor to
+  // scroll to; the list scrolls itself into view once it is shown
+  useEffect(() => {
+    if (location.hash == `#candidates-${kind}`) {
+      document.getElementById(`candidates-${kind}`)?.scrollIntoView();
+    }
+  }, [kind]);
 
   return (
     <>

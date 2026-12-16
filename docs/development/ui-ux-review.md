@@ -1,6 +1,7 @@
 # DriveConstructor UI/UX review
 
-December 2026. Phase 1 is on the demo site for review; see
+December 2026. Phase 1 (#137) and Phase 2 round 1 (#147) are on `main`; Phase 2
+round 2 is on the demo site for review. See
 [Implementation status](#implementation-status).
 
 ## Summary
@@ -53,20 +54,36 @@ The plan and its implementation live on one long-lived branch,
 
 **Phase 1 checklist**
 
-| Item                                       | Status  | Notes                                                                                                            |
-| ------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------- |
-| 2. Save and Report always visible          | on demo | Disabled with the reason as a tooltip                                                                            |
-| 6. Labelled schema, clear active element   | on demo | Wind shows "Turbine" and "Generator"                                                                             |
-| 8. Confirm Reset, "Saved" note             | on demo | "Draft updated" for an unsaved draft                                                                             |
-| 5. Chart legend and highlighted candidate  | on demo | Hover over a motor candidate                                                                                     |
-| 1. Progress strip and "what is missing"    | on demo | Chips link to the candidate lists                                                                                |
-| 7. Starting torque shown, "Advanced" label | on demo | Teaching check: starting torque now shown by default                                                             |
-| 4. Inline errors, work stays visible       | on demo | Errors with no field keep the old box                                                                            |
-| 3. "Open in DriveConstructor" on exercises | on demo | Pumps P-1 to P-3 only; rule to agree: only values the exercise states. P-1 Pump 4 needs 220 %, list stops at 2.0 |
-| M1. Fix the comparison                     | on demo | Tooltip bug fix in #139; axis direction and one-application rule need A. Matveev                                 |
-| M2. Protect students' work                 | on demo | Drafts list, Continue draft, Back up all, undo delete, import confirm                                            |
+| Item                                       | Status  | Notes                                                                                                                       |
+| ------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 2. Save and Report always visible          | on demo | Disabled with the reason as a tooltip                                                                                       |
+| 6. Labelled schema, clear active element   | on demo | Wind shows "Turbine" and "Generator"                                                                                        |
+| 8. Confirm Reset, "Saved" note             | on demo | "Draft updated" for an unsaved draft; Reset renamed "New system" (round 2), asks only before replacing an edited draft      |
+| 5. Chart legend and highlighted candidate  | on demo | Hover over a motor candidate                                                                                                |
+| 1. Progress strip and "what is missing"    | on demo | Chips link to the candidate lists                                                                                           |
+| 7. Starting torque shown, "Advanced" label | on demo | Teaching check: starting torque now shown by default                                                                        |
+| 4. Inline errors, work stays visible       | on demo | Errors with no field keep the old box                                                                                       |
+| 3. "Open in DriveConstructor" on exercises | on demo | Pumps P-1 to P-3 only; rule to agree: only values the exercise states. P-1 Pump 4 needs 220 %, list stops at 2.0            |
+| M1. Fix the comparison                     | on demo | Tooltip bug fix in #139; axis direction and one-application rule need A. Matveev                                            |
+| M2. Protect students' work                 | on demo | Drafts list, Continue draft, Back up all (round 2: one Export, ticked or all, to a dated file), undo delete, import confirm |
 
 Statuses: not started, in progress, on demo (commit), approved, on main (PR).
+Phase 1 is on main (#137): every item above.
+
+**Phase 2 checklist**
+
+| Item                                 | Status        | Notes                                                                                                            |
+| ------------------------------------ | ------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 13. Numbers in the reader's language | on main, #147 | English outside a browser (scripts, the tutor)                                                                   |
+| 11. Labelled buttons (with 17, 18)   | on main, #147 | Primary button in Fluent 2 blue, #0f6cbd                                                                         |
+| 9. Candidate cards                   | on main, #147 | Key values per component (`keyParams`) for A. Matveev to review                                                  |
+| 14. Report as a hand-in page         | on demo       | Inputs, chosen components, date, Print or save as PDF (two A4 pages); an incomplete system lists what is missing |
+| M4. Comparison for hand-in           | on demo       | Values table under the diagram (values only: students explain the differences), prints the comparison only       |
+| 12. In-page dialogs                  | not started   | Round 3                                                                                                          |
+| M3. A real list                      | not started   | Round 3                                                                                                          |
+| 16. Clearer home page                | not started   | Round 3                                                                                                          |
+| M5. Phones                           | not started   | Round 3; the comparison table already fits a 390 px screen                                                       |
+| 10. Candidate table view             | not started   | Proposed to drop: the cards already lead with the compared values                                                |
 
 ## Method and scope
 
@@ -291,7 +308,7 @@ warning.
 ### Target design
 
 ```
- My systems                                        [+ New system] [Import] [Back up all]
+ My systems                                        [+ New system] [Import] [Export all]
  Saved in this browser only. Last backup: never.
  [All] [Pumps 4] [Wind 1] [Winch 0] [Conveyor 2]          Search by name
 

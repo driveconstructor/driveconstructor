@@ -2,22 +2,8 @@
 
 import { useContext } from "react";
 import Element from "./Element";
+import { elementLabel } from "./element-label";
 import { SystemContext } from "./System";
-
-// short names under the schema icons, in the terms students already use
-const labels: Record<string, string> = {
-  pump: "Pump",
-  winch: "Winch",
-  wind: "Turbine",
-  conveyor: "Conveyor",
-  gearbox: "Gearbox",
-  emachine: "Motor",
-  cable: "Cable",
-  fconverter: "Converter",
-  trafo: "Trafo",
-  switch: "Switch",
-  grid: "Grid",
-};
 
 export default function ElementButton({
   name,
@@ -30,10 +16,7 @@ export default function ElementButton({
 
   const model = context.model.input[name];
   const dummy = Object.keys(model.params).length == 0;
-  const label =
-    name == "emachine" && "wind" in context.model.input
-      ? "Generator"
-      : labels[name];
+  const label = elementLabel(context.model, name);
 
   return (
     <Element
