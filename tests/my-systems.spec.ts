@@ -58,6 +58,8 @@ test("An incomplete report says what is missing", async ({ page }) => {
 
 test("Report and save", async ({ page }) => {
   await expect(page.getByTestId("system-name")).toContainText("Unsaved draft");
+  // a draft is saved before it can be duplicated
+  await expect(page.getByTestId("duplicate")).toBeDisabled();
   await page.getByTestId("fconverter[0].<selected>").check();
   await page.getByTestId("save").click();
   await expect(page.getByTestId("system-name")).toContainText(
