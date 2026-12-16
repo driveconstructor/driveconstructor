@@ -2,6 +2,7 @@ import { StaticImageData } from "next/image";
 import icon3w from "../images/el-trafo-3-winding.svg";
 import iconMw from "../images/el-trafo-multi-winding.svg";
 import icon from "../images/el-trafo.svg";
+import { machineAmbientFactor } from "./ambient";
 import {
   EMachineProtectionModel,
   EMachineProtectionType,
@@ -149,9 +150,7 @@ export const TrafoElement: SystemElement<Trafo> = {
 
         switch (trafo.cooling) {
           case "air": {
-            const K1 = trafo.ambientTemperature > 40 ? -0.008 : 0;
-            const deratingT = 1 + K1 * (trafo.ambientTemperature - 40);
-            return deratingA * deratingT;
+            return deratingA * machineAmbientFactor(trafo.ambientTemperature);
           }
           case "water": {
             const deratingC = 1 - 0.008 * (trafo.coolantTemperature - 35);

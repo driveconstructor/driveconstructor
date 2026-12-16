@@ -3,6 +3,7 @@ import iconPMSM from "../images/el-emachine-pmsm.svg";
 import iconSCIM from "../images/el-emachine-scim.svg";
 import iconSyRM from "../images/el-emachine-syrm.svg";
 import icon from "../images/el-emachine.svg";
+import { machineAmbientFactor } from "./ambient";
 import {
   CoolingParam,
   EMachineProtection,
@@ -143,12 +144,7 @@ export const EMachineElement: SystemElement<EMachine> = {
           em.altitude > 1000 ? 1 - 0.00008 * (em.altitude - 1000) : 1;
 
         if (em.cooling == "IC411" || em.cooling == "IC416") {
-          if (em.ambientTemperature > 40) {
-            const deratingT = 1 - 0.008 * (em.ambientTemperature - 40);
-            return deratingA * deratingT;
-          }
-
-          return deratingA;
+          return deratingA * machineAmbientFactor(em.ambientTemperature);
         }
 
         if (em.cooling == "IC71W" && em.protection == "IP21/23") {

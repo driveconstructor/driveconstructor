@@ -9,6 +9,7 @@ import icon_4Q_3L_NPC_VSC from "../images/el-fconverter-4Q-3L-NPC-VSC.svg";
 import icon_4Q_ML_SCHB_VSC from "../images/el-fconverter-4Q-ML-SCHB-VSC.svg";
 
 import { StaticImageData } from "next/image";
+import { converterAmbientFactor } from "./ambient";
 import {
   FcCoolingModel,
   FcCoolingType,
@@ -18,27 +19,6 @@ import {
 import type { EMachineTypeAlias } from "./emachine";
 import { Environment, EnvironmentModel } from "./environment";
 import { SystemElement } from "./system";
-
-// The textbook's power derating of an air-cooled frequency converter by
-// ambient temperature (Ambient and coolant temperatures, Table 1),
-// interpolated between its rows. Below 30 °C it stays at 102 %; above
-// 50 °C it goes on with the last row's slope (-1.6 % per °C).
-const CONVERTER_AMBIENT: [number, number][] = [
-  [30, 1.02],
-  [35, 1.0],
-  [40, 0.98],
-  [45, 0.92],
-  [50, 0.84],
-];
-
-export function converterAmbientFactor(temperature: number): number {
-  const rows = CONVERTER_AMBIENT;
-  if (temperature <= rows[0][0]) return rows[0][1];
-  const i = rows.findIndex(([t]) => t >= temperature);
-  const [[t0, k0], [t1, k1]] =
-    i == -1 ? rows.slice(-2) : [rows[i - 1], rows[i]];
-  return k0 + ((k1 - k0) * (temperature - t0)) / (t1 - t0);
-}
 
 export const FConverterMounting = ["wall", "floor"] as const;
 

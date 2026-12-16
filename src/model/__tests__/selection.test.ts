@@ -27,9 +27,16 @@ test("choosing another motor clears a converter that does not fit it", () => {
     (a, b) => a.ratedPower - b.ratedPower,
   )[0].designation;
   select("fconverter", small);
-  select("emachine", "IM-250-LV-400-SH355-ACS-IP2x-CI-1000-B3-IE4");
+  // the motor with the highest rated power
+  const large = [...system.candidates.emachine!].sort(
+    (a, b) => b.ratedPower - a.ratedPower,
+  )[0];
+  expect(large.ratedPower).toBeGreaterThan(
+    system.candidates.emachine![0].ratedPower,
+  );
+  select("emachine", large.designation);
 
-  // that converter is too small for the 250 kW motor
+  // that converter is too small for the larger motor
   const designations = system.candidates.fconverter!.map((c) => c.designation);
   expect(designations).not.toContain(small);
   // cleared (or replaced by the only converter that fits)
