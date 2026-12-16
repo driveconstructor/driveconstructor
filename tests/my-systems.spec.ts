@@ -345,6 +345,12 @@ test("Go to comparison scrolls to the comparison", async ({ page }) => {
   const heading = page.getByRole("heading", { name: "Comparison" });
   await expect(heading).not.toBeInViewport();
 
+  // nothing to go to before 2 systems are ticked
+  await expect(
+    page.getByRole("button", { name: "Go to comparison" }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Select all" }).click();
+  await expect(heading).not.toBeInViewport();
   await page.getByRole("link", { name: "Go to comparison" }).click();
   await expect(heading).toBeInViewport();
 });

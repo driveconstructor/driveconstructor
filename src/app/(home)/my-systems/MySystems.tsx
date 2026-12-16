@@ -105,6 +105,13 @@ export function MySystems() {
   const applications = [
     ...new Set(comparedSystems.map((s) => getApplicationType(s.kind))),
   ];
+  // why no comparison is shown, if none is
+  const noComparison =
+    comparedSystems.length <= 1
+      ? "Tick 2 or more systems with results to compare them"
+      : applications.length > 1
+        ? "Tick systems of one application to compare them"
+        : null;
 
   return (
     <div>
@@ -117,6 +124,7 @@ export function MySystems() {
           setSelected={changeSelection}
           onDelete={setDeleted}
           exported={exported}
+          noComparison={noComparison}
         />
         <div
           className="flex flex-wrap items-center gap-2 pb-4 text-sm text-gray-600"
@@ -414,6 +422,7 @@ function Toolbox({
   setSelected,
   onDelete,
   exported,
+  noComparison,
 }: {
   systems: System[];
   setSystems: (systems: System[]) => void;
@@ -422,6 +431,8 @@ function Toolbox({
   onDelete: (deleted: System[]) => void;
   // the ticked systems that are still in the list
   exported: System[];
+  // why there is no comparison to go to, or null when there is one
+  noComparison: string | null;
 }) {
   const iconAttributes = {
     width: 18,
@@ -563,13 +574,19 @@ function Toolbox({
               ? `Export ${exported.length} selected`
               : "Export all"}
           </button>
-          {/* the comparison is below the list, out of sight with many systems */}
-          {systems.length >= 2 ? (
+          {/* the comparison is below the list, out of sight with many
+              systems; without one the button is disabled with the reason */}
+          {noComparison == null ? (
             <a className={buttonClassName} href="#comparison">
               <ArrowDownIcon width={14} height={14} aria-hidden />
               Go to comparison
             </a>
-          ) : null}
+          ) : (
+            <button className={buttonClassName} disabled title={noComparison}>
+              <ArrowDownIcon width={14} height={14} aria-hidden />
+              Go to comparison
+            </button>
+          )}
         </div>
       </div>
     </div>
