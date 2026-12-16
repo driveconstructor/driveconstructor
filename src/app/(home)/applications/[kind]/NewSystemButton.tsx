@@ -4,9 +4,11 @@ import { SystemKind, getModel } from "@/model/system";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useDialog } from "../../Dialog";
 
 export default function NewSystemButton({ kind }: { kind: SystemKind }) {
   const router = useRouter();
+  const { askConfirm } = useDialog();
   // "New System" replaces the unsaved draft of this topology, so the draft
   // is offered first; localStorage is read after hydration
   const [draftTime, setDraftTime] = useState(null as number | null);
@@ -31,12 +33,16 @@ export default function NewSystemButton({ kind }: { kind: SystemKind }) {
       <button
         className="btn btn-primary"
         data-testid={kind}
-        onClick={() => {
+        onClick={async () => {
           if (
             draftTime != null &&
-            !confirm(
-              "Start a new system? Your unsaved draft of this topology will be replaced.",
-            )
+            !(await askConfirm({
+              title: "Start a new system?",
+              message:
+                "Your unsaved draft of this topology will be replaced. To keep it, continue the draft and save it.",
+              confirmLabel: "Replace draft",
+              danger: true,
+            }))
           ) {
             return;
           }

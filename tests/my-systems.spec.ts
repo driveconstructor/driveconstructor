@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, Page, test } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 
@@ -13,15 +13,22 @@ function importFile(content: unknown) {
   };
 }
 
-test.beforeEach(async ({ browserName, page }) => {
-  // for some reason dialogs are not working im chromium
-  test.skip(browserName.toLowerCase() != "firefox", "Test only for firefox!");
+// answers the in-page dialog with its main button, after typing a name
+async function confirmDialog(page: Page, name?: string) {
+  const dialog = page.getByTestId("dialog");
+  if (name != null) {
+    await dialog.getByTestId("dialog-name").fill(name);
+  }
+  await dialog.getByTestId("dialog-confirm").click();
+  await expect(dialog).toHaveCount(0);
+}
+
+test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => window.localStorage.clear());
 
   await page.getByTestId("pump").click();
   await page.getByTestId("pump-fc").click();
-  page.on("dialog", (dialog) => dialog.accept());
 });
 
 test("A saved system with an input error: Rename works, Duplicate waits", async ({
@@ -29,6 +36,7 @@ test("A saved system with an input error: Rename works, Duplicate waits", async 
 }) => {
   await page.getByTestId("fconverter[0].<selected>").check();
   await page.getByTestId("save").click();
+  await confirmDialog(page);
   await expect(page.getByTestId("system-name")).toContainText(
     "New pump system",
   );
@@ -45,6 +53,7 @@ test("A saved system with an input error: Rename works, Duplicate waits", async 
 test("New system starts a draft from a saved system", async ({ page }) => {
   await page.getByTestId("fconverter[0].<selected>").check();
   await page.getByTestId("save").click();
+  await confirmDialog(page);
   await expect(page.getByTestId("system-name")).toContainText(
     "New pump system",
   );
@@ -80,6 +89,7 @@ test("Report and save", async ({ page }) => {
   await expect(page.getByTestId("duplicate")).toBeDisabled();
   await page.getByTestId("fconverter[0].<selected>").check();
   await page.getByTestId("save").click();
+  await confirmDialog(page);
   await expect(page.getByTestId("system-name")).toContainText(
     "New pump system",
   );
@@ -125,6 +135,7 @@ test("Report and save", async ({ page }) => {
   await page.getByTestId("fconverter[1].label.<selected>").click();
   // the copy opens, ready to change
   await page.getByTestId("duplicate").click();
+  await confirmDialog(page);
   await expect(page.getByTestId("system-name")).toContainText(
     "New pump system copy",
   );
@@ -160,6 +171,7 @@ test("Export and delete", async ({ page }) => {
   await expect(page.getByTestId("system[0][price]")).toContainText("37,892");
   await page.getByTestId("system[0].<name>").click();
   await page.getByTestId("duplicate").click();
+  await confirmDialog(page);
   await page.getByRole("link", { name: "My systems" }).click();
   await expect(page.getByTestId("system[0].<name>")).toContainText(
     "Test pump system 1 copy",
@@ -183,6 +195,7 @@ test("Export and delete", async ({ page }) => {
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Delete selected" }).click();
+  await confirmDialog(page);
 
   await expect(page.getByTestId("system[0].<name>")).toContainText(
     "Test pump system 1",
@@ -311,6 +324,7 @@ test("Undo after an import of the deleted system keeps one copy", async ({
   await page.getByTitle("Import").setInputFiles([fixture]);
   await page.getByTestId("system[0].<select>").check();
   await page.getByRole("button", { name: "Delete selected" }).click();
+  await confirmDialog(page);
 
   await page.getByTitle("Import").setInputFiles([fixture]);
   await page.getByRole("button", { name: "Undo" }).click();
@@ -331,25 +345,33 @@ test("Go to comparison scrolls to the comparison", async ({ page }) => {
   const heading = page.getByRole("heading", { name: "Comparison" });
   await expect(heading).not.toBeInViewport();
 
+  // nothing to go to before 2 systems are ticked
+  await expect(
+    page.getByRole("button", { name: "Go to comparison" }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Select all" }).click();
+  await expect(heading).not.toBeInViewport();
   await page.getByRole("link", { name: "Go to comparison" }).click();
   await expect(heading).toBeInViewport();
 });
 
 test("Import rejects an invalid file", async ({ page }) => {
-  const messages: string[] = [];
-  page.on("dialog", (dialog) => messages.push(dialog.message()));
   await page.getByRole("link", { name: "My systems" }).click();
   await page.getByTitle("Import").setInputFiles(importFile({ not: "a list" }));
 
-  await expect
-    .poll(() => messages)
-    .toContain("The file does not contain exported systems.");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText(
+    "The file does not contain systems exported from DriveConstructor.",
+  );
+  await dialog.getByRole("button", { name: "OK" }).click();
+  await expect(dialog).toHaveCount(0);
   await expect(page.getByTestId("system[0].<name>")).toHaveCount(0);
 });
 
 test("A saved draft is no longer listed as unsaved", async ({ page }) => {
   await page.getByTestId("fconverter[0].<selected>").check();
   await page.getByTestId("save").click();
+  await confirmDialog(page);
   await expect(page.getByTestId("system-name")).toContainText(
     "New pump system",
   );
@@ -366,15 +388,60 @@ test("A link with values asks before replacing a draft", async ({ page }) => {
   const head = page.getByLabel("Head, m:");
 
   // the student keeps their draft
-  page.removeAllListeners("dialog");
-  page.once("dialog", (dialog) => dialog.dismiss());
   const values = encodeURIComponent(JSON.stringify([["pump", "head", 50]]));
   await page.goto(`/systems/pump-fc/?values=${values}`);
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Cancel" })
+    .click();
   await expect(page.getByTestId("progress-done")).toBeVisible();
   await expect(head).toHaveValue("200");
 
+  // Back while asked, inside the app: the question goes with the page
+  await page.evaluate(
+    (url) =>
+      (
+        window as unknown as { next: { router: { push: (u: string) => void } } }
+      ).next.router.push(url),
+    `/systems/pump-fc/?values=${values}`,
+  );
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
   // the student takes the values from the link
-  page.once("dialog", (dialog) => dialog.accept());
   await page.goto(`/systems/pump-fc/?values=${values}`);
+  await confirmDialog(page);
   await expect(head).toHaveValue("50");
+});
+
+test("Dialogs check the name and list what they change", async ({ page }) => {
+  await page.getByTestId("fconverter[0].<selected>").check();
+  await page.getByTestId("save").click();
+  await confirmDialog(page, "P-1");
+
+  // a copy needs a name of its own
+  await page.getByTestId("duplicate").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("A copy of P-1 opens");
+  await dialog.getByTestId("dialog-name").fill("p-1");
+  await dialog.getByTestId("dialog-confirm").click();
+  await expect(dialog.getByRole("alert")).toHaveText(
+    "A system named “p-1” already exists.",
+  );
+  await dialog.getByTestId("dialog-name").fill("");
+  await expect(dialog.getByRole("alert")).toHaveText("Enter a name.");
+  // Escape cancels: no copy
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId("system-name")).toHaveText("P-1");
+
+  // a delete names the systems it removes
+  await page.getByRole("link", { name: "My systems" }).click();
+  await page.getByRole("button", { name: "Select all" }).click();
+  await page.getByRole("button", { name: "Delete selected" }).click();
+  await expect(dialog).toContainText("Delete 1 system?");
+  await expect(dialog.getByRole("listitem")).toHaveText(["P-1"]);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByTestId("system[0].<name>")).toHaveText("P-1");
 });
