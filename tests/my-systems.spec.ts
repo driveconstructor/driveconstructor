@@ -202,7 +202,7 @@ test("Compare with a selected system without results", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("The comparison table marks differences as better or worse", async ({
+test("The comparison table shows the values of each system", async ({
   page,
 }) => {
   const [system] = JSON.parse(fs.readFileSync(fixture, "utf8"));
@@ -225,20 +225,10 @@ test("The comparison table marks differences as better or worse", async ({
   const price = (i: number) => page.getByTestId(`comparison[${i}].price`);
   const efficiency = (i: number) =>
     page.getByTestId(`comparison[${i}].efficiency100`);
-  // P-3 costs more (worse) and is less efficient (worse) than P-2
+  // the values of each system, without differences or ratings
   await expect(price(0)).toHaveText("37,892");
-  await expect(price(1).locator("[data-tone]")).toHaveText("+8.8 %, worse");
-  await expect(price(1).locator("[data-tone]")).toHaveAttribute(
-    "data-tone",
-    "worse",
-  );
-  await expect(efficiency(1).locator("[data-tone]")).toHaveAttribute(
-    "data-tone",
-    "worse",
-  );
-  await expect(efficiency(1).locator("[data-tone]")).toHaveText(
-    "−2.2 pt, worse",
-  );
+  await expect(price(1)).toHaveText("41,210");
+  await expect(efficiency(1)).toHaveText("92.1");
 
   await expect(
     page.getByRole("button", { name: "Print or save as PDF" }),
