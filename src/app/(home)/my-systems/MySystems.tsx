@@ -247,17 +247,18 @@ export function MySystems() {
                   setExcludedParams={setExcludedParams}
                 />
               </div>
-              <div className="lg:col-span-5">
-                <div className="text-sm text-gray-600">
-                  The outer edge is the best value: for price, size, weight and
-                  THD, the lowest of the compared systems.
+              {/* the values table under the diagram, as on the printed page */}
+              <div className="space-y-4 lg:col-span-9">
+                <div>
+                  <div className="text-sm text-gray-600">
+                    The outer edge is the best value: for price, size, weight
+                    and THD, the lowest of the compared systems.
+                  </div>
+                  <ComparisonGraph
+                    systems={comparedSystems}
+                    model={comparedModel}
+                  />
                 </div>
-                <ComparisonGraph
-                  systems={comparedSystems}
-                  model={comparedModel}
-                />
-              </div>
-              <div className="lg:col-span-4">
                 <ComparisonTable
                   systems={comparedSystems}
                   model={comparedModel}
