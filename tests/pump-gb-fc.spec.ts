@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 
 test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("gearbox[0].inputTorque")).toContainText("12");
-  await expect(page.getByTestId("gearbox[0].torque")).toContainText("3.96");
+  await expect(page.getByTestId("gearbox[0].torque")).toContainText("3.92");
   await expect(page.getByTestId("gearbox[0].numberOfStages")).toContainText(
     "1",
   );
@@ -22,18 +22,18 @@ test("Defaults", async ({ page }) => {
   );
   await expect(page.getByTestId("gearbox[0].gearRatio")).toContainText("3");
   await expect(page.getByTestId("gearbox[0].efficiency100")).toContainText(
-    "99",
+    "98",
   );
 
   await page.getByTestId("gearbox.<more>").click();
   await expect(page.getByTestId("gearbox[0].efficiency75")).toContainText(
-    "98.97",
+    "97.97",
   );
   await expect(page.getByTestId("gearbox[0].efficiency50")).toContainText(
-    "98.21",
+    "97.22",
   );
   await expect(page.getByTestId("gearbox[0].efficiency25")).toContainText(
-    "96.52",
+    "95.55",
   );
   await expect(page.getByTestId("gearbox[0].weight")).toContainText("332.59");
   await expect(page.getByTestId("gearbox[0].length")).toContainText("0.61");

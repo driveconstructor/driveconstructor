@@ -12,6 +12,7 @@ test("two parallel runs halve the voltage drop", () => {
     findCableComponent(
       { ...system.input.cable, numberOfRuns, crossSection: 150 },
       emachine,
+      1000,
     )[0];
 
   expect(cable(1).designation).toBe("CU-3x150-01kV");

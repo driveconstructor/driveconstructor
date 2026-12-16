@@ -309,7 +309,11 @@ export function withCandidates(system: System): System {
 
   let cable: CableComponent[] = [];
   if (components.emachine) {
-    cable = findCableComponent(system.input.cable, components.emachine);
+    cable = findCableComponent(
+      system.input.cable,
+      components.emachine,
+      system.input.emachine.altitude,
+    );
     if (cable.length == 1) {
       components = { ...components, cable: cable[0] };
     }
