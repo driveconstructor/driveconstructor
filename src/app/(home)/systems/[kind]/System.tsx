@@ -300,7 +300,9 @@ export default function System({
           >
             {saved ? (isDraft(system) ? "Draft updated" : "Saved") : ""}
           </div>
-          <div className="ml-auto flex flex-wrap gap-2">
+          {/* on the right where the bar has room; on a phone, where it wraps to
+              a line of its own, at the left like the other buttons */}
+          <div className="flex flex-wrap gap-2 sm:ml-auto">
             {showReport ? (
               <>
                 <Link
