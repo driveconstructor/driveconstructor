@@ -157,15 +157,19 @@ export default function System({
             {system.name}
           </div>
           <button
-            disabled={next != null || invalid}
+            // a draft is saved only when complete and valid; a saved system
+            // can be renamed in any state
+            disabled={isDraft(system) && (next != null || invalid)}
             className="btn btn-sm ml-2"
             onClick={() => handleClick(system)}
             title={
-              invalid
-                ? "Fix the input error to save"
-                : next != null
-                  ? `${next} to save`
-                  : undefined
+              !isDraft(system)
+                ? undefined
+                : invalid
+                  ? "Fix the input error to save"
+                  : next != null
+                    ? `${next} to save`
+                    : undefined
             }
             data-testid="save"
           >
@@ -180,9 +184,15 @@ export default function System({
               is saved first, so it shows the button disabled with the reason */}
           <button
             className="btn btn-sm ml-2"
-            disabled={isDraft(system)}
+            // the copy is what is on screen, so not while an input has an
+            // error
+            disabled={isDraft(system) || invalid}
             title={
-              isDraft(system) ? "Save the system to duplicate it" : undefined
+              isDraft(system)
+                ? "Save the system to duplicate it"
+                : invalid
+                  ? "Fix the input error to duplicate"
+                  : undefined
             }
             onClick={() => {
               const name = prompt(
@@ -190,7 +200,7 @@ export default function System({
                 system.name + " copy",
               );
               if (name) {
-                const copy = duplicateSystem(system.id, name);
+                const copy = duplicateSystem(system, name);
                 setSystem(copy);
                 router.push(`/systems/${kind}/?id=${copy.id}`);
               }

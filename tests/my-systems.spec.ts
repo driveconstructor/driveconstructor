@@ -24,6 +24,24 @@ test.beforeEach(async ({ browserName, page }) => {
   page.on("dialog", (dialog) => dialog.accept());
 });
 
+test("A saved system with an input error: Rename works, Duplicate waits", async ({
+  page,
+}) => {
+  await page.getByTestId("fconverter[0].<selected>").check();
+  await page.getByTestId("save").click();
+  await expect(page.getByTestId("system-name")).toContainText(
+    "New pump system",
+  );
+  await page.getByLabel("Head, m:").fill("5000");
+  // Rename is the only way to rename a saved system, so it stays enabled
+  await expect(page.getByTestId("save")).toBeEnabled();
+  await expect(page.getByTestId("duplicate")).toBeDisabled();
+  await page
+    .getByRole("button", { name: "Restore the last valid value" })
+    .click();
+  await expect(page.getByTestId("duplicate")).toBeEnabled();
+});
+
 test("New system starts a draft from a saved system", async ({ page }) => {
   await page.getByTestId("fconverter[0].<selected>").check();
   await page.getByTestId("save").click();

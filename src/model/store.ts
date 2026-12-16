@@ -369,8 +369,10 @@ export function isDraft(system: System) {
   return system.id == null || system.id.startsWith(draft_prefix);
 }
 
-export function duplicateSystem(id: string, name: string): System {
-  const system = getSystem(id);
-  const newId = generateSystemId();
-  return updateSystem({ ...system, id: newId, name });
+// a saved copy of the system as it is in memory, which may be newer than
+// the stored one; it is stored before it is opened
+export function duplicateSystem(system: System, name: string): System {
+  const copy = updateSystem({ ...system, id: generateSystemId(), name });
+  saveSystem(copy);
+  return copy;
 }
