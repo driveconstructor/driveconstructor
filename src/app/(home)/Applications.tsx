@@ -16,8 +16,9 @@ function renderApp(model: ApplicationModel) {
       key={model.name}
       className="rounded border border-gray-200 bg-white p-2"
     >
+      {/* smaller on a phone, where the cards stack */}
       <Image
-        className="mx-auto"
+        className="mx-auto h-24 w-24 md:h-auto md:w-full md:max-w-[200px]"
         src={model.icon.src}
         alt={model.name}
         width={200}

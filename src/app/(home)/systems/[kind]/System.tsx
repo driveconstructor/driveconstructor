@@ -176,7 +176,7 @@ export default function System({
           own main action on the right */}
       <div className="pt-3 pb-2">
         <h1 className="page-title">{model.title}</h1>
-        <div className="flex flex-wrap items-center gap-x-1 gap-y-2 pt-1">
+        <div className="flex flex-wrap items-center gap-2 pt-1">
           <div
             className={
               "text-sm " + (isDraft(system) ? "text-gray-500" : "font-medium")
@@ -189,7 +189,7 @@ export default function System({
             // a draft is saved only when complete and valid; a saved system
             // can be renamed in any state
             disabled={isDraft(system) && (next != null || invalid)}
-            className="btn btn-sm ml-2"
+            className="btn btn-sm"
             onClick={() => handleClick(system)}
             title={
               !isDraft(system)
@@ -212,7 +212,7 @@ export default function System({
           {/* a variant to compare: the copy opens, ready to change; a draft
               is saved first, so it shows the button disabled with the reason */}
           <button
-            className="btn btn-sm ml-2"
+            className="btn btn-sm"
             // the copy is what is on screen, so not while an input has an
             // error
             disabled={isDraft(system) || invalid}
@@ -247,7 +247,7 @@ export default function System({
             Duplicate
           </button>
           <button
-            className="btn btn-sm ml-2"
+            className="btn btn-sm"
             title="Copy a link that opens these inputs"
             onClick={() => {
               const encoded = packValues(model, system);
@@ -268,7 +268,7 @@ export default function System({
           {/* a new draft with the default inputs: a saved system stays as
               it is, an edited unsaved draft is replaced, so only that asks */}
           <button
-            className="btn btn-sm ml-2"
+            className="btn btn-sm"
             onClick={async () => {
               if (
                 getDraft(kind) != null &&
@@ -291,8 +291,10 @@ export default function System({
             <PlusIcon width={18} height={18} aria-hidden />
             New system
           </button>
+          {/* a short note after each change, out of the bar's layout, so it
+              never moves or wraps the buttons */}
           <div
-            className={`m-1 text-sm text-gray-500 transition-opacity print:hidden ${
+            className={`pointer-events-none fixed bottom-4 left-4 z-10 rounded-lg bg-slate-800 px-3 py-1 text-sm text-white shadow transition-opacity print:hidden ${
               saved ? "opacity-100" : "opacity-0"
             }`}
             aria-live="polite"
@@ -300,7 +302,11 @@ export default function System({
           >
             {saved ? (isDraft(system) ? "Draft updated" : "Saved") : ""}
           </div>
-          <div className="ml-auto flex flex-wrap gap-2">
+          {/* a spacer: when the bar fits on one line it pushes the page's own
+              action to the right; when the bar wraps, it stays at the end of
+              the first line and the action starts the next one at the left */}
+          <div className="grow" aria-hidden />
+          <div className="flex flex-wrap gap-2">
             {showReport ? (
               <>
                 <Link

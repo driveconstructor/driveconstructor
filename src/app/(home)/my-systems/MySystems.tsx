@@ -491,7 +491,11 @@ function Toolbox({
           <TrashIcon {...iconAttributes} />
           Delete selected
         </button>
-        <div className="ml-auto flex flex-wrap gap-2">
+        {/* a spacer: when the bar fits on one line it pushes the page's own
+              action to the right; when the bar wraps, it stays at the end of
+              the first line and the action starts the next one at the left */}
+        <div className="grow" aria-hidden />
+        <div className="flex flex-wrap gap-2">
           {/* the input stays in the tab order, hidden only visually, so the
               keyboard opens the file dialog too */}
           <label
