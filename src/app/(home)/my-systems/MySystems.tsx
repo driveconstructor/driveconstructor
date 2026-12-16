@@ -24,9 +24,7 @@ import {
   ArrowUpOnSquareStackIcon,
   ClipboardDocumentCheckIcon,
   DocumentDuplicateIcon,
-  PencilIcon,
   PrinterIcon,
-  TagIcon,
   TrashIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
@@ -288,22 +286,16 @@ function SystemRow({
             }
             data-testid={`system[${index}].<select>`}
           />
-          <div
-            className="m-1 font-medium"
+          {/* the name opens the system; renaming is done there */}
+          <Link
+            className="m-1 font-medium text-blue-700 underline-offset-2 hover:underline"
+            href={`/systems/${system.kind}?id=${system.id}`}
             data-testid={`system[${index}].<name>`}
           >
             {system.name}
-          </div>
+          </Link>
         </div>
         <div className="flex flex-wrap gap-x-1 px-1">
-          <Link
-            className={actionClassName}
-            href={`/systems/${system.kind}?id=${system.id}`}
-            data-testid={`system[${index}].<edit>`}
-          >
-            <PencilIcon {...iconAttributes} />
-            Open
-          </Link>
           <button
             className={actionClassName}
             data-testid={`system[${index}].<duplicate>`}
@@ -320,23 +312,6 @@ function SystemRow({
           >
             <DocumentDuplicateIcon {...iconAttributes} />
             Duplicate
-          </button>
-          <button
-            className={actionClassName}
-            data-testid={`system[${index}].<rename>`}
-            onClick={() => {
-              const newName = prompt("Enter system name:", system.name);
-              if (newName) {
-                const newSystem = updateSystem({ ...system, name: newName });
-                setSystems([
-                  ...systems.filter((s) => s.id != newSystem.id),
-                  newSystem,
-                ]);
-              }
-            }}
-          >
-            <TagIcon {...iconAttributes} />
-            Rename
           </button>
         </div>
         <Schema model={model} />

@@ -145,7 +145,7 @@ export default function System({
           own main action on the right */}
       <div className="pt-3 pb-2">
         <h1 className="page-title">{model.title}</h1>
-        <div className="flex flex-wrap items-center gap-x-1 gap-y-2 pt-1 print:hidden">
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-2 pt-1">
           <div
             className={
               "text-sm " + (isDraft(system) ? "text-gray-500" : "font-medium")

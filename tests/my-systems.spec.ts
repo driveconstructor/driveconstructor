@@ -96,6 +96,11 @@ test("Report and save", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Print or save as PDF" }),
   ).toBeVisible();
+  // on paper the system's name stays, the buttons go
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByTestId("system-name")).toBeVisible();
+  await expect(page.getByTestId("go-back-link")).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
   await page.getByTestId("go-back-link").click();
   await page.getByTestId("fconverter[1].label.<selected>").click();
   await page.getByRole("link", { name: "My systems" }).click();
@@ -107,7 +112,7 @@ test("Report and save", async ({ page }) => {
     "New pump system",
   );
   await expect(page.getByTestId("system[0][price]")).toContainText("42,089");
-  await page.getByTestId("system[1].<edit>").click();
+  await page.getByTestId("system[1].<name>").click();
   await page.getByTestId("fconverter[0].<selected>").check();
   await page.getByRole("link", { name: "My systems" }).click();
   await expect(page.getByTestId("system[0][price]")).toContainText("37,892");
