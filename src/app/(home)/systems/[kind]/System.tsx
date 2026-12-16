@@ -74,14 +74,17 @@ export default function System({
         open();
         return;
       }
-      // the answer comes later; a re-run of this effect drops it
+      // the answer comes later; a re-run of this effect, or leaving the
+      // page, closes the dialog and drops it
       let current = true;
+      const asked = new AbortController();
       askConfirm({
         title: "Replace your draft?",
         message:
           "The link opens new values. Your unsaved draft of this topology will be replaced.",
         confirmLabel: "Replace draft",
         danger: true,
+        signal: asked.signal,
       }).then((replace) => {
         if (!current) {
           return;
@@ -94,6 +97,7 @@ export default function System({
       });
       return () => {
         current = false;
+        asked.abort();
       };
     }
 

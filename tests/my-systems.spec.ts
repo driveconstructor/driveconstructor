@@ -397,6 +397,18 @@ test("A link with values asks before replacing a draft", async ({ page }) => {
   await expect(page.getByTestId("progress-done")).toBeVisible();
   await expect(head).toHaveValue("200");
 
+  // Back while asked, inside the app: the question goes with the page
+  await page.evaluate(
+    (url) =>
+      (
+        window as unknown as { next: { router: { push: (u: string) => void } } }
+      ).next.router.push(url),
+    `/systems/pump-fc/?values=${values}`,
+  );
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
   // the student takes the values from the link
   await page.goto(`/systems/pump-fc/?values=${values}`);
   await confirmDialog(page);

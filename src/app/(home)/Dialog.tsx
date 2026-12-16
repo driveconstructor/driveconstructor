@@ -7,6 +7,7 @@
 // browser. One dialog at a time, asked through useDialog(), which returns a
 // promise like the browser's functions return a value.
 
+import { usePathname } from "next/navigation";
 import React, {
   createContext,
   useCallback,
@@ -34,6 +35,8 @@ export type ConfirmRequest = {
   confirmLabel: string;
   // an action that loses work is shown in red
   danger?: boolean;
+  // closes the dialog as cancelled, e.g. when the page that asked is left
+  signal?: AbortSignal;
 };
 
 export type MessageRequest = {
@@ -78,22 +81,59 @@ export function nameProblem(name: string, taken: string[] = []) {
   return null;
 }
 
+// a path as the router and the address bar both give it (trailing slash)
+function samePath(path: string) {
+  return path.replace(/\/+$/, "") || "/";
+}
+
 export function DialogProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(
-    null as { request: Request; resolve: (answer: Answer) => void } | null,
+    null as {
+      id: number;
+      // the page that asked
+      path: string;
+      request: Request;
+      resolve: (answer: Answer) => void;
+    } | null,
   );
+  const lastId = useRef(0);
+
+  // closes the dialog with this id, if it is still open, as cancelled
+  const close = useCallback((id: number, answer: Answer) => {
+    setOpen((current) => {
+      if (current?.id != id) {
+        return current;
+      }
+      current.resolve(answer);
+      return null;
+    });
+  }, []);
 
   const ask = useCallback(
     (request: Request) =>
       new Promise<Answer>((resolve) => {
+        // each request has its own id, so a new one starts a fresh dialog
+        const id = ++lastId.current;
+        if (request.kind == "confirm" && request.signal != null) {
+          if (request.signal.aborted) {
+            resolve(null);
+            return;
+          }
+          request.signal.addEventListener("abort", () => close(id, null));
+        }
         // a second request replaces an open one, which counts as cancelled
         setOpen((previous) => {
           previous?.resolve(null);
-          return { request, resolve };
+          return { id, path: samePath(location.pathname), request, resolve };
         });
       }),
-    [],
+    [close],
   );
+
+  // the provider outlives the pages: a dialog shows only on the page that
+  // asked, so one left open by a page that is left (Back, a link) is gone;
+  // its promise is settled as cancelled by the next request
+  const pathname = usePathname();
 
   const [api] = useState<DialogApi>(() => ({
     askName: (r) => ask({ kind: "name", ...r }) as Promise<string | null>,
@@ -105,13 +145,11 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
   return (
     <DialogContext.Provider value={api}>
       {children}
-      {open ? (
+      {open != null && open.path == samePath(pathname) ? (
         <Dialog
+          key={open.id}
           request={open.request}
-          onClose={(answer) => {
-            open.resolve(answer);
-            setOpen(null);
-          }}
+          onClose={(answer) => close(open.id, answer)}
         />
       ) : null}
     </DialogContext.Provider>
