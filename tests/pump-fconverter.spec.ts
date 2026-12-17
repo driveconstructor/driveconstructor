@@ -94,7 +94,7 @@ test("Defaults", async ({ page }) => {
     "160",
   );
   await expect(page.getByTestId("fconverter[0].voltage")).toContainText(
-    "360-420",
+    "380-440",
   );
   await expect(page.getByTestId("fconverter[0].workingVoltage")).toContainText(
     "400",

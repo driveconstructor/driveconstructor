@@ -12,6 +12,7 @@ import {
 } from "./gearbox-sizing";
 import {
   createMechanism,
+  forMotor,
   getTrafoRatio,
   withCandidates,
   withGearbox,
@@ -69,6 +70,8 @@ function explain(system: System): NoCandidateReasons {
       getApplicationType(system.kind),
     );
   }
+
+  mechanism = forMotor(mechanism, input.emachine);
 
   if (candidates.gearbox?.length === 0) {
     // sizing does not offer motors for a system without its gearbox

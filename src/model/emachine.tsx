@@ -9,6 +9,12 @@ import {
   EMachineProtectionType,
   ProtectionParam,
 } from "./cooling-protection";
+import {
+  machineAltitudeFactor,
+  machineAltitudeVoltageFactor,
+  machineAmbientFactor,
+  machineCoolantFactor,
+} from "./derating";
 import { Environment, EnvironmentModel } from "./environment";
 import { SystemElement } from "./system";
 
@@ -139,21 +145,16 @@ export const EMachineElement: SystemElement<EMachine> = {
       type: "number",
       precision: 4,
       value: (em) => {
-        const deratingA =
-          em.altitude > 1000 ? 1 - 0.00008 * (em.altitude - 1000) : 1;
+        const deratingA = machineAltitudeFactor(em.altitude);
 
         if (em.cooling == "IC411" || em.cooling == "IC416") {
-          if (em.ambientTemperature > 40) {
-            const deratingT = 1 - 0.008 * (em.ambientTemperature - 40);
-            return deratingA * deratingT;
-          }
-
-          return deratingA;
+          return deratingA * machineAmbientFactor(em.ambientTemperature);
         }
 
         if (em.cooling == "IC71W" && em.protection == "IP21/23") {
-          const deratingC = 1 - 0.008 * (em.coolantTemperature - 35);
-          const deratingT = 1 - 0.004 * (em.ambientTemperature - 40);
+          // water-cooled with an open (air-cooled) part: the smaller of the two
+          const deratingC = machineCoolantFactor(em.coolantTemperature);
+          const deratingT = machineAmbientFactor(em.ambientTemperature);
 
           const derating1 = deratingA * deratingC;
           const derating2 = deratingA * deratingT;
@@ -162,8 +163,7 @@ export const EMachineElement: SystemElement<EMachine> = {
         }
 
         if (em.cooling == "IC71W" && em.protection == "IP54/55") {
-          const deratingT = 1 - 0.008 * (em.coolantTemperature - 35);
-          return deratingA * deratingT;
+          return deratingA * machineCoolantFactor(em.coolantTemperature);
         }
 
         throw new Error("Invalid combination");
@@ -173,8 +173,7 @@ export const EMachineElement: SystemElement<EMachine> = {
       label: "Voltage derating",
       type: "number",
       precision: 4,
-      value: (em) =>
-        em.altitude > 1000 ? 1 - 0.00015 * (em.altitude - 1000) : 1,
+      value: (em) => machineAltitudeVoltageFactor(em.altitude),
     },
   },
   customize: (model, value) => {

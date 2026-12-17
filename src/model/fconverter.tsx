@@ -15,30 +15,15 @@ import {
   FcProtectionModel,
   FcProtectionType,
 } from "./cooling-protection";
+import {
+  converterAltitudeFactor,
+  converterAltitudeVoltageFactor,
+  converterAmbientFactor,
+  converterCoolantFactor,
+} from "./derating";
 import type { EMachineTypeAlias } from "./emachine";
 import { Environment, EnvironmentModel } from "./environment";
 import { SystemElement } from "./system";
-
-// The textbook's power derating of an air-cooled frequency converter by
-// ambient temperature (Ambient and coolant temperatures, Table 1),
-// interpolated between its rows. Below 30 °C it stays at 102 %; above
-// 50 °C it goes on with the last row's slope (-1.6 % per °C).
-const CONVERTER_AMBIENT: [number, number][] = [
-  [30, 1.02],
-  [35, 1.0],
-  [40, 0.98],
-  [45, 0.92],
-  [50, 0.84],
-];
-
-export function converterAmbientFactor(temperature: number): number {
-  const rows = CONVERTER_AMBIENT;
-  if (temperature <= rows[0][0]) return rows[0][1];
-  const i = rows.findIndex(([t]) => t >= temperature);
-  const [[t0, k0], [t1, k1]] =
-    i == -1 ? rows.slice(-2) : [rows[i - 1], rows[i]];
-  return k0 + ((k1 - k0) * (temperature - t0)) / (t1 - t0);
-}
 
 export const FConverterMounting = ["wall", "floor"] as const;
 
@@ -151,24 +136,16 @@ function FConverterElement(
         label: "Voltage derating",
         type: "number",
         precision: 4,
-        value: (fc, input) => {
-          const K = input?.grid.voltage < 1000 ? 0.00015 : 0.0001;
-
-          return fc.altitude > 2000 ? 1 - K * (fc.altitude - 2000) : 1;
-        },
+        value: (fc) => converterAltitudeVoltageFactor(fc.altitude),
       },
       overallCurrentDerating: {
         label: "Overall current derating",
         type: "number",
         precision: 4,
         value: (fc) => {
-          const deratingA =
-            fc.altitude > 1000 ? 1 - 0.000066 * (fc.altitude - 1000) : 1;
-
-          const K2 = fc.coolantTemperature > 35 ? 0.02 : 0.005;
-
+          const deratingA = converterAltitudeFactor(fc.altitude);
           const deratingT = converterAmbientFactor(fc.ambientTemperature);
-          const deratingC = 1 - K2 * (fc.coolantTemperature - 35);
+          const deratingC = converterCoolantFactor(fc.coolantTemperature);
 
           switch (fc.cooling) {
             case "air":

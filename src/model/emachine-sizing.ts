@@ -81,7 +81,8 @@ export function findTypeSpeedTorque(
             isWithinDfimSpeedRange(mechanism.ratedSpeed, o.ratedSynchSpeed)) &&
           o.ratedSpeed <= mechanism.ratedSpeed * 2 &&
           o.ratedTorque >= mechanism.ratedTorque &&
-          o.ratedTorque < mechanism.ratedTorque / 0.6 &&
+          o.ratedTorque <
+            (mechanism.maximumRatedTorque ?? mechanism.ratedTorque / 0.6) &&
           o.ratedTorque * o.ratedSpeed >=
             mechanism.ratedSpeed * mechanism.ratedTorque &&
           (mechanism.ratedMinimalSpeed == null ||
