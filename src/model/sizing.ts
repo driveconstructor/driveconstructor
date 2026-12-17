@@ -492,8 +492,10 @@ function thdU(
     return 120 / scr;
   }
 
+  // 4Q (AFE): the lowest distortion of the three, in proportion to its
+  // current distortion (5 % against 15 % for 12-pulse: 120 × 5 / 15 = 40)
   if (fconverter.type == "4Q-2L-VSC" && trafo.typeIII == "2-winding") {
-    return 150 / scr;
+    return 40 / scr;
   }
 
   return null;
@@ -512,7 +514,7 @@ function thdI(
   }
 
   if (fconverter.type === "4Q-2L-VSC" && trafo.typeIII === "2-winding") {
-    return 4;
+    return 5;
   }
 
   return null;
