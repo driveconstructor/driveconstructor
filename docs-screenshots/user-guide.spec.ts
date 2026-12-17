@@ -313,7 +313,10 @@ test("Benchmarking", async ({ page }) => {
   ]);
   await shoot(page, "my-systems-one");
 
-  // the second system, without a transformer, the same way
+  // the second system, without a transformer, the same way, a little later:
+  // My systems lists the newest first, and equal times would leave the order
+  // to the systems' random ids
+  await page.clock.setFixedTime(new Date("2026-09-01T10:05:00"));
   await home.click();
   await page.getByTestId("pump").click();
   await page.getByTestId("pump-fc").click();
