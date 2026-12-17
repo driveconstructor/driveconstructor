@@ -16,7 +16,23 @@ const nav = (page: Page, name: string) =>
 test("Main page", async ({ page }) => {
   await page.goto("/");
   await steady(page);
+  // the menu shows "Send feedback" only when the build has the form's
+  // address (npm run docs:screenshots gives it one; a CI build may not)
+  const feedback = nav(page, "Send feedback");
+  const feedbackNote =
+    (await feedback.count()) > 0
+      ? [
+          {
+            target: feedback,
+            text: "Comments, proposals and problems, to the course developers",
+            dx: 340,
+            dy: 0,
+            width: 330,
+          },
+        ]
+      : [];
   await annotate(page, [
+    ...feedbackNote,
     {
       target: nav(page, "Textbook"),
       text: "Read the textbook before you start",
@@ -37,13 +53,6 @@ test("Main page", async ({ page }) => {
       dx: 330,
       dy: 128,
       width: 300,
-    },
-    {
-      target: nav(page, "Send feedback"),
-      text: "Comments, proposals and problems, to the course developers",
-      dx: 340,
-      dy: 0,
-      width: 330,
     },
     {
       target: page.getByTestId("pump"),
