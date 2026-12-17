@@ -118,7 +118,6 @@ export const ConveyorElement: SystemElement<Conveyor> = {
         max: 20,
       },
       precision: 1,
-      advanced: true,
     },
     ratedSpeed: {
       ...RatedSpeedParam,

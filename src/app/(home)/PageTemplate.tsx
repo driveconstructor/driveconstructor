@@ -9,8 +9,8 @@ export default function PageTemplate({
 }) {
   return (
     <div>
-      {title ? <div className="p-4 text-2xl">{title}</div> : null}
-      {text ? <div className="p-4">{text}</div> : null}
+      {title ? <h1 className="page-title pt-4 pb-2">{title}</h1> : null}
+      {text ? <div className="pb-4">{text}</div> : null}
       {children}
     </div>
   );

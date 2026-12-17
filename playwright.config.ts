@@ -31,6 +31,8 @@ const config = defineConfig({
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: "on-first-retry",
     screenshot: "only-on-failure",
+    /* numbers follow the browser language, so the expected values are English */
+    locale: "en-US",
   },
 
   /* Configure projects for major browsers */

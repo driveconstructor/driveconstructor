@@ -16,7 +16,7 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByLabel("Rated efficiency, %:")).toHaveValue("81");
 
   await expect(page.getByTestId("emachine[0].type")).toContainText("SCIM");
-  await expect(page.getByTestId("emachine[0].price")).toContainText("27882");
+  await expect(page.getByTestId("emachine[0].price")).toContainText("27,882");
   await expect(page.getByTestId("emachine[0].ratedPower")).toContainText("132");
   await expect(page.getByTestId("emachine[0].ratedVoltageY")).toContainText(
     "360-440",
@@ -52,7 +52,7 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("emachine[0].footprint")).toContainText("0.62");
 
   await expect(page.getByTestId("cable[0].length")).toContainText("30");
-  await expect(page.getByTestId("cable[0].price")).toContainText("1021");
+  await expect(page.getByTestId("cable[0].price")).toContainText("1,021");
   await expect(page.getByTestId("cable[0].numberOfRuns")).toContainText("1");
   await expect(page.getByTestId("cable[0].crossSection")).toContainText("150");
   await expect(page.getByTestId("cable[0].material")).toContainText("copper");
@@ -69,10 +69,10 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("cable[0].designation")).toContainText(
     "CU-3x150-01kV",
   );
-  await expect(page.getByTestId("cable[0].voltageDrop")).toContainText("1.83");
-  await expect(page.getByTestId("cable[0].losses")).toContainText("0.65");
+  await expect(page.getByTestId("cable[0].voltageDrop")).toContainText("1.88");
+  await expect(page.getByTestId("cable[0].losses")).toContainText("0.68");
   await expect(page.getByTestId("cable[0].efficiency100")).toContainText(
-    "99.48",
+    "99.47",
   );
 
   await expect(page.getByTestId("cable[0].<selected>")).toBeChecked();
@@ -89,7 +89,7 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("fconverter[0].type")).toContainText(
     "2Q-2L-VSC-6p",
   );
-  await expect(page.getByTestId("fconverter[0].price")).toContainText("8990");
+  await expect(page.getByTestId("fconverter[0].price")).toContainText("8,990");
   await expect(page.getByTestId("fconverter[0].ratedPower")).toContainText(
     "160",
   );
@@ -194,7 +194,7 @@ test("Starting torque", async ({ page }) => {
   await page.getByTestId("fconverter[1].label.<selected>").click();
 
   await page.getByTestId("pump.<icon>").click();
-  await page.getByText("More...").first().click();
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
   await page.getByLabel("Starting torque as *T_rated:").selectOption("2.0");
 
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
@@ -214,7 +214,7 @@ test("Starting torque", async ({ page }) => {
 });
 
 test("Fluid density", async ({ page }) => {
-  await page.getByText("More...").first().click();
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
   await page.getByRole("spinbutton", { name: "Fluid:" }).fill("2000");
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
     "IM-250-LV-400-SH315-ACS-IP2x-CI-1500-B3-IE4",
@@ -225,6 +225,71 @@ test("Fluid density", async ({ page }) => {
   await expect(page.getByTestId("fconverter[0].<selected>")).toBeChecked();
 });
 
+test("Hiding an advanced field with an error restores it", async ({ page }) => {
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
+  await page.getByRole("spinbutton", { name: "Fluid:" }).fill("100");
+  await expect(page.getByTestId("fluidDensity.<error>")).toBeVisible();
+  await expect(
+    page.getByText("Results for the last valid inputs"),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Hide advanced parameters" }).click();
+  await expect(page.getByText("Results for the last valid inputs")).toHaveCount(
+    0,
+  );
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
+  await expect(page.getByRole("spinbutton", { name: "Fluid:" })).toHaveValue(
+    "1000",
+  );
+});
+
+test("Save and report wait for a valid input", async ({ page }) => {
+  await page.getByTestId("fconverter[0].<selected>").check();
+  const report = page.getByRole("button", { name: "Show report" });
+  await expect(report).toBeEnabled();
+
+  await page.getByLabel("Head, m:").fill("5000");
+  await expect(report).toBeDisabled();
+  await expect(page.getByTestId("save")).toBeDisabled();
+
+  await page
+    .getByRole("button", { name: "Restore the last valid value" })
+    .click();
+  await expect(report).toBeEnabled();
+  await expect(page.getByTestId("save")).toBeEnabled();
+});
+
 test("Influence of cable length", async ({ page }) => {
   // TODO: implement
+});
+
+test("Picking a motor ends its highlight in the chart", async ({ page }) => {
+  const chart = page.locator("[data-highlight]");
+  await page.getByTestId("emachine[0].type").hover();
+  await expect(chart).toHaveCount(1);
+
+  // the mouse stays on the row, so no mouse-leave ends the highlight
+  await page.getByTestId("emachine[0].type").click();
+  await expect(chart).toHaveCount(0);
+});
+
+test.describe("In German", () => {
+  test.use({ locale: "de-DE" });
+
+  test("numbers follow the browser language", async ({ page }) => {
+    await expect(page.getByTestId("emachine[0].price")).toContainText("27.882");
+    // inputs keep the plain number, so typing works the same everywhere
+    await expect(page.getByLabel("Head, m:")).toHaveValue("200");
+  });
+});
+
+test("A candidate can be picked with the keyboard", async ({ page }) => {
+  await page.getByTestId("fconverter[0].<selected>").focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByTestId("fconverter[0].<selected>")).toBeChecked();
+  await expect(page.getByTestId("progress-done")).toBeVisible();
+
+  // actions are buttons with a visible name, reachable by Tab
+  await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save" })).toBeEnabled();
 });

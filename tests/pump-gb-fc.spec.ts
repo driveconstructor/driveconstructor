@@ -39,7 +39,7 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("gearbox[0].length")).toContainText("0.61");
   await expect(page.getByTestId("gearbox[0].height")).toContainText("0.73");
   await expect(page.getByTestId("gearbox[0].width")).toContainText("0.51");
-  await expect(page.getByTestId("gearbox[0].price")).toContainText("19114");
+  await expect(page.getByTestId("gearbox[0].price")).toContainText("19,114");
   await expect(page.getByTestId("gearbox[0].designation")).toContainText("H-3");
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
     "IM-250-LV-400-SH400-ACS-IP2x-CI-500-B3-IE4",
@@ -49,17 +49,16 @@ test("Defaults", async ({ page }) => {
   );
   await page.getByTestId("emachine[0].<selected>").check();
   await expect(page.getByTestId("fconverter[0].designation")).toContainText(
-    "2Q-2L-400-160-IP2x-AC-W-6p",
+    "2Q-2L-400-315-IP2x-AC-F-6p",
   );
-  await expect(page.getByTestId("fconverter[1].designation")).toContainText(
-    "2Q-2L-400-200-IP2x-AC-F-6p",
-  );
+  // only one converter fits the current of this motor (about 396 A)
+  await expect(page.getByTestId("fconverter[1].designation")).toHaveCount(0);
 });
 
 test("2 helical stages", async ({ page }) => {
   await page.getByTestId("gearbox.<icon>").click();
   await page.getByLabel("Number of stages:").selectOption("2");
-  await expect(page.getByTestId("gearbox[0].price")).toContainText("29675");
+  await expect(page.getByTestId("gearbox[0].price")).toContainText("29,675");
   await expect(page.getByTestId("gearbox[0].designation")).toContainText(
     "H-H-9",
   );

@@ -4,6 +4,83 @@
 
 @import "./docs/images.css";
 
+/*
+ * Shared styles, so every page uses the same frame, text sizes and buttons.
+ * Text: page title > section title > group title > label (text-xs, grey).
+ * Buttons: .btn (secondary), .btn-primary for the one next step on a page,
+ * .btn-sm in tight places (page header, candidate groups).
+ */
+.page-title {
+  @apply text-xl font-semibold text-slate-900;
+}
+
+.section-title {
+  @apply text-lg font-semibold text-slate-800;
+}
+
+.group-title {
+  @apply text-base font-medium text-slate-600;
+}
+
 .btn {
-  @apply cursor-pointer rounded-lg border border-gray-400 px-3 py-2 text-slate-700 hover:bg-slate-100 hover:text-slate-900;
+  @apply inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-gray-400 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100 hover:text-slate-900;
+}
+
+/* the next step on a page: Fluent 2's brand blue, between Tailwind's bright
+   blue and a grey steel blue; its hue leans away from the bright blue, which
+   stays the sign of what is selected (schema, candidate, chart line) */
+.btn-primary {
+  @apply border-[#0f6cbd] bg-[#0f6cbd] font-medium text-white hover:border-[#115ea3] hover:bg-[#115ea3] hover:text-white;
+}
+
+/* an action that loses work (delete, discard, replace), in a dialog */
+.btn-danger {
+  @apply border-red-700 bg-red-700 font-medium text-white hover:border-red-800 hover:bg-red-800 hover:text-white;
+}
+
+.btn-sm {
+  @apply px-2 py-0.5;
+}
+
+.btn:disabled {
+  @apply cursor-not-allowed border-gray-300 bg-white font-normal text-gray-400 hover:border-gray-300 hover:bg-white hover:text-gray-400;
+}
+
+/* keyboard users see where they are; a mouse click shows no outline */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-blue-600);
+  outline-offset: 2px;
+}
+
+/* printed pages (the report): no buttons, smaller text, and the chart drawn
+   for the screen scaled down to the page instead of cut off */
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  html {
+    font-size: 11px;
+  }
+
+  .btn {
+    display: none;
+  }
+
+  /* the whole width of the paper, not the screen's column */
+  .container {
+    max-width: none;
+  }
+
+  /* a heading stays with what follows it */
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  canvas {
+    max-width: 100% !important;
+    height: auto !important;
+  }
 }

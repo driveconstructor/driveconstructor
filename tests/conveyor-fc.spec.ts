@@ -24,7 +24,7 @@ test("Defaults", async ({ page }) => {
   );
 
   await expect(page.getByTestId("emachine[0].type")).toContainText("PMSM");
-  await expect(page.getByTestId("emachine[0].price")).toContainText("187794");
+  await expect(page.getByTestId("emachine[0].price")).toContainText("187,794");
   await expect(page.getByTestId("emachine[0].ratedPower")).toContainText("110");
   await expect(page.getByTestId("emachine[0].ratedSpeed")).toContainText("100");
   await expect(page.getByTestId("emachine[0].ratedVoltageY")).toContainText(
@@ -47,14 +47,14 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("emachine[0].footprint")).toContainText(
     "2.2177",
   );
-  await expect(page.getByTestId("emachine[0].weight")).toContainText("6096.2");
+  await expect(page.getByTestId("emachine[0].weight")).toContainText("6,096.2");
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
     "PM-110-LV-400-SH500-ACS-IP2x-CI-100-B3-IE4",
   );
 
   await page.getByRole("spinbutton", { name: "Rated torque, kNm:" }).fill("20");
 
-  await expect(page.getByTestId("emachine[0].price")).toContainText("318749");
+  await expect(page.getByTestId("emachine[0].price")).toContainText("318,749");
   await expect(page.getByTestId("emachine[0].ratedPower")).toContainText("250");
   await expect(page.getByTestId("emachine[0].ratedSpeed")).toContainText("100");
   await expect(page.getByTestId("emachine[0].efficiency100")).toContainText(
@@ -68,7 +68,7 @@ test("Defaults", async ({ page }) => {
     "3.3944",
   );
   await expect(page.getByTestId("emachine[0].weight")).toContainText(
-    "11757.01",
+    "11,757.01",
   );
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
     "PM-250-LV-400-SH630-ACS-IP2x-CI-100-B3-IE4",
@@ -76,14 +76,14 @@ test("Defaults", async ({ page }) => {
 
   await page.getByRole("spinbutton", { name: "Max speed, rpm:" }).fill("200");
 
-  await expect(page.getByTestId("emachine[0].price")).toContainText("284895");
+  await expect(page.getByTestId("emachine[0].price")).toContainText("284,895");
   await expect(page.getByTestId("emachine[0].ratedPower")).toContainText("630");
   await expect(page.getByTestId("emachine[0].ratedSpeed")).toContainText("200");
   await expect(page.getByTestId("emachine[0].efficiency100")).toContainText(
     "94.83",
   );
   await expect(page.getByTestId("emachine[0].ratedCurrent")).toContainText(
-    "1009",
+    "1,009",
   );
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
     "PM-630-LV-400-SH630-ACS-IP2x-CI-200-B3-IE4",

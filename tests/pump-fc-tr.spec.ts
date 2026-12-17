@@ -17,7 +17,7 @@ test("Change voltage", async ({ page }) => {});
 
 test("Tappings", async ({ page }) => {
   await page.getByTestId("trafo.<icon>").click();
-  await page.getByText("More...").first().click();
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
   const ratio = page.getByLabel("Transformation ratio:");
   await expect(ratio).toHaveValue("8.9");
 

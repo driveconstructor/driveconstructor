@@ -9,7 +9,7 @@ import {
 } from "./fconverter-component";
 import { GearboxComponent, GearboxComponentModel } from "./gearbox-component";
 import { TrafoComponent, TrafoComponentModel } from "./trafo-component";
-import { round } from "./utils";
+import { formatNumber } from "./utils";
 
 export type ComponentParam<T = any> = {
   label: React.ReactNode;
@@ -23,7 +23,7 @@ export function renderComponentParam(model: ComponentParam, value: any) {
   return model.render
     ? model.render(value)
     : typeof value == "number"
-      ? round(value, model.precision)
+      ? formatNumber(value, model.precision)
       : value;
 }
 
@@ -31,6 +31,8 @@ export type ComponentModel<T = any> = {
   kind: string;
   title: React.ReactNode;
   params: { [P in keyof T]: ComponentParam<T[P]> };
+  // the values a candidate card shows first, in bold: what a student compares
+  keyParams?: (keyof T)[];
   customize?: (model: ComponentModel<T>, component: T) => ComponentModel<T>;
 };
 

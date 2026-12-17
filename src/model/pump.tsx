@@ -31,8 +31,9 @@ export const PumpElement: SystemElement<Pump> = {
     head: {
       label: "Head, m",
       type: "number",
+      // a pump with no head or no flow has no load to size a motor for
       range: {
-        min: 0,
+        min: 1,
         max: 1000,
       },
       value: 200,
@@ -41,7 +42,7 @@ export const PumpElement: SystemElement<Pump> = {
       label: "Flow, l/s",
       type: "number",
       range: {
-        min: 0,
+        min: 1,
         max: 500,
       },
       value: 50,
@@ -82,7 +83,6 @@ export const PumpElement: SystemElement<Pump> = {
       value: 0.0,
       options: [...Array(21)].map((_, i) => i * 0.1),
       optionLabels: [...Array(21)].map((_, i) => (i * 0.1).toFixed(1)),
-      advanced: true,
     },
     fluidDensity: {
       label: "Fluid",

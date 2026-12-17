@@ -23,6 +23,7 @@ import {
   RatedPowerParam,
 } from "./emachine";
 import { ERatedSynchSpeed } from "./emachine-sizing";
+import { formatNumber } from "./utils";
 import { VoltageY } from "./voltage";
 
 export const InsulationClass = ["B", "H", "F"];
@@ -63,6 +64,7 @@ export type EMachineComponent = {
 
 export const EMachineComponentModel: ComponentModel<EMachineComponent> = {
   kind: "emachine",
+  keyParams: ["type", "price", "ratedPower", "ratedSpeed", "efficiency100"],
   title: "Electric machine",
   params: {
     type: {
@@ -75,7 +77,7 @@ export const EMachineComponentModel: ComponentModel<EMachineComponent> = {
     },
     ratedVoltageY: {
       label: "Voltage, V",
-      render: (v) => `${v.min.toFixed(0)}-${v.max.toFixed(0)}`,
+      render: (v) => `${formatNumber(v.min)}-${formatNumber(v.max)}`,
     },
     ratedSynchSpeed: {
       label: "Rated synchronous speed, rpm",

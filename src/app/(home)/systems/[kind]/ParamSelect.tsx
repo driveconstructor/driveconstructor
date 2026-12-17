@@ -5,18 +5,25 @@ export default function ParamSelect({
   id,
   value,
   model,
+  invalid,
   onChange,
 }: {
   id: string;
   value: string | number;
   model: SystemParam;
+  invalid?: boolean;
   onChange: ChangeHandler;
 }) {
   return (
     <>
       <select
         id={id}
-        className="border bg-transparent text-left"
+        aria-invalid={invalid}
+        aria-describedby={invalid ? `${id}-error` : undefined}
+        className={
+          "border text-left " +
+          (invalid ? "border-red-500 bg-red-50" : "bg-transparent")
+        }
         value={value}
         disabled={model.disabled}
         onChange={(e) => {
@@ -29,7 +36,7 @@ export default function ParamSelect({
           </option>
         ))}
       </select>
-      <div></div>
+      <div className="hidden lg:block"></div>
     </>
   );
 }

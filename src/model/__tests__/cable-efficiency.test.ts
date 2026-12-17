@@ -4,8 +4,7 @@ import { buildSystem, updateParam } from "../store";
 import { getModel } from "../system";
 
 test("cable efficiency does not depend on the motor's rated power", () => {
-  // exercise SYS-1: the same pump with a 1000 rpm and a 1500 rpm motor; the
-  // cables carry the same load and have almost the same losses
+  // exercise SYS-1: the same pump with a 1000 rpm and a 1500 rpm motor
   const model = getModel("pump-fc");
   let system = buildSystem(model);
   for (const [element, name, value] of [
@@ -18,11 +17,21 @@ test("cable efficiency does not depend on the motor's rated power", () => {
     system = updateParam(model, { ...system, element }, name, value);
   }
 
-  const [slow, fast] = system.candidates.emachine!.map(
-    (emachine) =>
-      withCandidates({ ...system, components: { emachine } }).components.cable!,
-  );
-  // 132 kW and 200 kW motors: losses 0.70 and 0.68 kW; the efficiency was
-  // 99.47 and 99.66 % when divided by the rated power
-  expect(fast.efficiency100 - slow.efficiency100).toBeLessThan(0.05);
+  for (const emachine of system.candidates.emachine!) {
+    const cable = withCandidates({ ...system, components: { emachine } })
+      .components.cable!;
+    // the losses compared with the power the cable carries at the motor's
+    // working current, not with the motor's rated power (that made the cable
+    // of the 200 kW motor look more efficient: 99.66 against 99.47 %)
+    const carried =
+      (Math.sqrt(3) *
+        emachine.ratedVoltageY.value *
+        emachine.workingCurrent *
+        emachine.cosFi100) /
+      1000;
+    expect(cable.efficiency100).toBeCloseTo(
+      100 * (1 - cable.losses / carried),
+      6,
+    );
+  }
 });
