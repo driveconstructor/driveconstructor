@@ -7,6 +7,7 @@
     "build": "jest && next build",
     "test": "jest",
     "test:e2e": "playwright test",
+    "docs:screenshots": "FEEDBACK_FORM_URL=${FEEDBACK_FORM_URL:-https://example.org/feedback} next build && playwright test --config playwright.screenshots.config.ts",
     "format": "prettier --write --ignore-path .gitignore .",
     "serve": "serve out",
     "verify": "npm run format && npm run build && npm run test:e2e"

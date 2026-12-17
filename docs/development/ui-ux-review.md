@@ -54,21 +54,21 @@ The plan and its implementation live on one long-lived branch,
 
 **Phase 1 checklist**
 
-| Item                                       | Status  | Notes                                                                                                                       |
-| ------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------- |
-| 2. Save and Report always visible          | on demo | Disabled with the reason as a tooltip                                                                                       |
-| 6. Labelled schema, clear active element   | on demo | Wind shows "Turbine" and "Generator"                                                                                        |
-| 8. Confirm Reset, "Saved" note             | on demo | "Draft updated" for an unsaved draft; Reset renamed "New system" (round 2), asks only before replacing an edited draft      |
-| 5. Chart legend and highlighted candidate  | on demo | Hover over a motor candidate                                                                                                |
-| 1. Progress strip and "what is missing"    | on demo | Chips link to the candidate lists                                                                                           |
-| 7. Starting torque shown, "Advanced" label | on demo | Teaching check: starting torque now shown by default                                                                        |
-| 4. Inline errors, work stays visible       | on demo | Errors with no field keep the old box                                                                                       |
-| 3. "Open in DriveConstructor" on exercises | on demo | Pumps P-1 to P-3 only; rule to agree: only values the exercise states. P-1 Pump 4 needs 220 %, list stops at 2.0            |
-| M1. Fix the comparison                     | on demo | Tooltip bug fix in #139; axis direction and one-application rule need A. Matveev                                            |
-| M2. Protect students' work                 | on demo | Drafts list, Continue draft, Back up all (round 2: one Export, ticked or all, to a dated file), undo delete, import confirm |
+| Item                                       | Status        | Notes                                                                                                                       |
+| ------------------------------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 2. Save and Report always visible          | on main, #137 | Disabled with the reason as a tooltip                                                                                       |
+| 6. Labelled schema, clear active element   | on main, #137 | Wind shows "Turbine" and "Generator"                                                                                        |
+| 8. Confirm Reset, "Saved" note             | on main, #137 | "Draft updated" for an unsaved draft; Reset renamed "New system" (round 2), asks only before replacing an edited draft      |
+| 5. Chart legend and highlighted candidate  | on main, #137 | Hover over a motor candidate                                                                                                |
+| 1. Progress strip and "what is missing"    | on main, #137 | Chips link to the candidate lists                                                                                           |
+| 7. Starting torque shown, "Advanced" label | on main, #137 | Teaching check: starting torque now shown by default                                                                        |
+| 4. Inline errors, work stays visible       | on main, #137 | Errors with no field keep the old box                                                                                       |
+| 3. "Open in DriveConstructor" on exercises | on main, #137 | Pumps P-1 to P-3 only; rule to agree: only values the exercise states. P-1 Pump 4 needs 220 %, list stops at 2.0            |
+| M1. Fix the comparison                     | on main, #137 | Tooltip bug fix in #139; axis direction and one-application rule need A. Matveev                                            |
+| M2. Protect students' work                 | on main, #137 | Drafts list, Continue draft, Back up all (round 2: one Export, ticked or all, to a dated file), undo delete, import confirm |
 
-Statuses: not started, in progress, on demo (commit), approved, on main (PR).
-Phase 1 is on main (#137): every item above.
+Phase 1 is on main (#137): every item above. Statuses: not started, in progress,
+on demo (commit), approved, on main (PR).
 
 **Phase 2 checklist**
 
@@ -77,12 +77,15 @@ Phase 1 is on main (#137): every item above.
 | 13. Numbers in the reader's language | on main, #147 | English outside a browser (scripts, the tutor)                                                                             |
 | 11. Labelled buttons (with 17, 18)   | on main, #147 | Primary button in Fluent 2 blue, #0f6cbd                                                                                   |
 | 9. Candidate cards                   | on main, #147 | Key values per component (`keyParams`) for A. Matveev to review                                                            |
-| 14. Report as a hand-in page         | on demo       | Inputs, chosen components, date, Print or save as PDF (two A4 pages); an incomplete system lists what is missing           |
-| M4. Comparison for hand-in           | on demo       | Values table under the diagram (values only: students explain the differences), prints the comparison only                 |
-| 12. In-page dialogs                  | on demo       | All ten browser pop-ups; name checks; My systems tests in every browser                                                    |
-| M3. A real list                      | not started   | Round 3                                                                                                                    |
+| 14. Report as a hand-in page         | on main, #148 | Inputs, chosen components, date, Print or save as PDF (two A4 pages); an incomplete system lists what is missing           |
+| M4. Comparison for hand-in           | on main, #148 | Values table under the diagram (values only: students explain the differences), prints the comparison only                 |
+| 12. In-page dialogs                  | on main, #152 | All ten browser pop-ups; name checks; My systems tests in every browser                                                    |
+| M3. A real list                      | deferred      | Round 3; deferred for now (2026-12-17)                                                                                     |
 | 16. Clearer home page                | not started   | Round 3                                                                                                                    |
-| M5. Phones                           | on demo       | At 390 px rows are already cards and the comparison stacks; nav labels (19), flush-left action bars, smaller home pictures |
+| M5. Phones                           | on main, #153 | At 390 px rows are already cards and the comparison stacks; nav labels (19), flush-left action bars, smaller home pictures |
+| One action bar per page              | on main, #151 | System actions left, the page action right; My systems rows link by name (Rename, Duplicate on the system page)            |
+| System not in this browser           | on main, #154 | A deleted or foreign id explains itself and offers My systems / New system (or the draft)                                  |
+| User's guide (exercise book)         | in progress   | New screenshots and steps for the current UI; A. Matveev to review                                                         |
 | 10. Candidate table view             | not started   | Proposed to drop: the cards already lead with the compared values                                                          |
 
 ## Method and scope

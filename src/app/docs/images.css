@@ -910,8 +910,9 @@
     height: 50%;
   }
 
-  img[alt="doc-userman1a"] {
-    width: 40%;
-    height: 40%;
+  /* the user's guide: the scheme pictures are taken at twice the size */
+  img[src*="match-wrong"],
+  img[src*="match-right"] {
+    width: 232px;
   }
 }
