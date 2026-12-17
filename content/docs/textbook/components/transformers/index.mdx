@@ -46,6 +46,13 @@ two separate windings, also for 3-winding transformers:
 | ---------------- | ----- | -------- | --------- | --------- | ---------- |
 | $$u_k$$, %       | 4.0   | 5.0      | 6.0       | 7.0       | 8.0        |
 
+These values are an assumption. The short-circuit impedance of a real converter
+transformer is set by the drive maker for each project and is often higher; no
+typical value for converter transformers was found (one drive maker asks for
+4–6 % for 12-pulse operation). A higher $$u_k$$ gives a lower short-circuit
+power on the LV side and therefore a higher voltage distortion than
+DriveConstructor estimates.
+
 ### Voltages at higher voltage (HV) side and lower voltage (LV) side
 
 ABB claims that the VSD supply transformer is usually fed by a medium voltage
