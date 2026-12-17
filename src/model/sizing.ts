@@ -473,21 +473,26 @@ function thdU(
   trafo: TrafoComponent,
   shortCircuitPower: number,
 ): number | null {
-  let scr = (shortCircuitPower * 1000) / fconverter.ratedPower;
-  if (scr < 20) {
-    scr = 20;
-  }
+  // THD(u) in % ≈ K / SCR at the converter's supply terminals (transformer LV
+  // side). SCR = short-circuit power there / converter power; the grid and
+  // the transformer impedance in series limit the short-circuit power.
+  const gridSsc = shortCircuitPower * 1000; // kVA
+  const trafoSsc = trafo.ratedPower / (trafo.impedance / 100); // kVA
+  const lvSsc = 1 / (1 / gridSsc + 1 / trafoSsc);
+  const scr = lvSsc / fconverter.ratedPower;
 
   if (fconverter.type == "2Q-2L-VSC-6p") {
-    return (200 * 100) / scr;
+    return 200 / scr;
   }
 
   if (fconverter.type == "2Q-2L-VSC-12p" && trafo.typeIII == "3-winding") {
-    return (120 * 100) / scr;
+    return 120 / scr;
   }
 
+  // 4Q (AFE): the lowest distortion of the three, in proportion to its
+  // current distortion (5 % against 15 % for 12-pulse: 120 × 5 / 15 = 40)
   if (fconverter.type == "4Q-2L-VSC" && trafo.typeIII == "2-winding") {
-    return (150 * 100) / scr;
+    return 40 / scr;
   }
 
   return null;
@@ -506,7 +511,7 @@ function thdI(
   }
 
   if (fconverter.type === "4Q-2L-VSC" && trafo.typeIII === "2-winding") {
-    return 4;
+    return 5;
   }
 
   return null;
