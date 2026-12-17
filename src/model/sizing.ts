@@ -479,10 +479,7 @@ function thdU(
   const gridSsc = shortCircuitPower * 1000; // kVA
   const trafoSsc = trafo.ratedPower / (trafo.impedance / 100); // kVA
   const lvSsc = 1 / (1 / gridSsc + 1 / trafoSsc);
-  let scr = lvSsc / fconverter.ratedPower;
-  if (scr < 20) {
-    scr = 20;
-  }
+  const scr = lvSsc / fconverter.ratedPower;
 
   if (fconverter.type == "2Q-2L-VSC-6p") {
     return 200 / scr;
