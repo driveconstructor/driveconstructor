@@ -29,19 +29,19 @@ test("THD(u) is K / SCR at the transformer LV side, in %", () => {
     });
   }
 
-  // 190 kVA transformer, 4 % impedance: 190 / 0.04 = 4750 kVA, in series with
-  // the 1,000,000 kVA grid gives 4727.5 kVA; SCR = 4727.5 / 160 = 29.5
+  // 175 kVA transformer, 4 % impedance: 175 / 0.04 = 4375 kVA, in series with
+  // the 1,000,000 kVA grid gives 4355.9 kVA; SCR = 4355.9 / 160 = 27.2
   expect(system.components.fconverter!.ratedPower).toBe(160);
-  expect(system.components.trafo!.ratedPower).toBe(190);
+  expect(system.components.trafo!.ratedPower).toBe(175);
   expect(system.components.trafo!.impedance).toBe(4);
-  expect(system.params!.thdU).toBeCloseTo(6.769, 3); // 200 / 29.55
+  expect(system.params!.thdU).toBeCloseTo(7.346, 3); // 200 / 27.22
 });
 
 // exercise SYS-3: airport (3 %) 4Q, office (5 %) 12-pulse, factory (10 %) 6-pulse
 test.each([
-  ["2Q-2L-VSC-6p", "2-winding", 6.769],
-  ["2Q-2L-VSC-12p", "3-winding", 4.061],
-  ["4Q-2L-VSC", "2-winding", 1.354],
+  ["2Q-2L-VSC-6p", "2-winding", 7.346],
+  ["2Q-2L-VSC-12p", "3-winding", 4.408],
+  ["4Q-2L-VSC", "2-winding", 1.469],
 ])("SYS-3 THD(u) of %s", (type, typeIII, thdU) => {
   jest.spyOn(console, "log").mockImplementation(() => {});
   let system = buildSystem(
