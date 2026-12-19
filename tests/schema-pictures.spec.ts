@@ -95,3 +95,28 @@ test("schema pictures connect on one grid", async ({ page }) => {
       expect.soft(snap(edges.right, right), `${file}, right`).toEqual(right);
   }
 });
+
+// the lines meet on the page only when neighbours touch and have the same
+// top and height
+for (const [screen, width] of [
+  ["desktop", 1280],
+  ["phone", 390],
+] as const) {
+  test(`schema pictures join on the page (${screen})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const kind of ["pump-fc", "wind-gb-fc-tr", "conveyor-gb-fc-tr"]) {
+      await page.goto(`/systems/${kind}/`);
+      const images = page.getByRole("group").getByRole("img");
+      await expect(images.last()).toBeVisible();
+      const boxes = await images.evaluateAll((all) =>
+        all.map((image) => image.getBoundingClientRect().toJSON()),
+      );
+      for (const [i, box] of boxes.slice(1).entries()) {
+        const at = `${kind}, between pictures ${i + 1} and ${i + 2}`;
+        expect.soft(box.top, at).toBeCloseTo(boxes[i].top, 1);
+        expect.soft(box.height, at).toBeCloseTo(boxes[i].height, 1);
+        expect.soft(box.left, at).toBeCloseTo(boxes[i].right, 1);
+      }
+    }
+  });
+}
