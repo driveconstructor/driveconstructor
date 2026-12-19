@@ -7,7 +7,6 @@ const config = [
   {
     ignores: [
       ".next/**",
-      ".source/**",
       "out/**",
       "playwright-report/**",
       "test-results/**",

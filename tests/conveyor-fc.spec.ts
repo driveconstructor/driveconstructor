@@ -24,7 +24,7 @@ test("Defaults", async ({ page }) => {
   );
 
   await expect(page.getByTestId("emachine[0].type")).toContainText("PMSM");
-  await expect(page.getByTestId("emachine[0].price")).toContainText("187794");
+  await expect(page.getByTestId("emachine[0].price")).toContainText("187,794");
   await expect(page.getByTestId("emachine[0].ratedPower")).toContainText("110");
   await expect(page.getByTestId("emachine[0].ratedSpeed")).toContainText("100");
   await expect(page.getByTestId("emachine[0].ratedVoltageY")).toContainText(
@@ -47,46 +47,46 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("emachine[0].footprint")).toContainText(
     "2.2177",
   );
-  await expect(page.getByTestId("emachine[0].weight")).toContainText("6096.2");
+  await expect(page.getByTestId("emachine[0].weight")).toContainText("6,096.2");
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
     "PM-110-LV-400-SH500-ACS-IP2x-CI-100-B3-IE4",
   );
 
   await page.getByRole("spinbutton", { name: "Rated torque, kNm:" }).fill("20");
 
-  await expect(page.getByTestId("emachine[0].price")).toContainText("318749");
-  await expect(page.getByTestId("emachine[0].ratedPower")).toContainText("250");
+  await expect(page.getByTestId("emachine[0].price")).toContainText("276,888");
+  await expect(page.getByTestId("emachine[0].ratedPower")).toContainText("200");
   await expect(page.getByTestId("emachine[0].ratedSpeed")).toContainText("100");
   await expect(page.getByTestId("emachine[0].efficiency100")).toContainText(
-    "97.67",
+    "97.77",
   );
   await expect(page.getByTestId("emachine[0].ratedCurrent")).toContainText(
-    "389",
+    "311",
   );
-  await expect(page.getByTestId("emachine[0].volume")).toContainText("3.3591");
+  await expect(page.getByTestId("emachine[0].volume")).toContainText("2.81");
   await expect(page.getByTestId("emachine[0].footprint")).toContainText(
-    "3.3944",
+    "3.1944",
   );
   await expect(page.getByTestId("emachine[0].weight")).toContainText(
-    "11757.01",
+    "9,834.88",
   );
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
-    "PM-250-LV-400-SH630-ACS-IP2x-CI-100-B3-IE4",
+    "PM-200-LV-400-SH560-ACS-IP2x-CI-100-B3-IE4",
   );
 
   await page.getByRole("spinbutton", { name: "Max speed, rpm:" }).fill("200");
 
-  await expect(page.getByTestId("emachine[0].price")).toContainText("284895");
-  await expect(page.getByTestId("emachine[0].ratedPower")).toContainText("630");
+  await expect(page.getByTestId("emachine[0].price")).toContainText("266,817");
+  await expect(page.getByTestId("emachine[0].ratedPower")).toContainText("560");
   await expect(page.getByTestId("emachine[0].ratedSpeed")).toContainText("200");
   await expect(page.getByTestId("emachine[0].efficiency100")).toContainText(
-    "94.83",
+    "94.74",
   );
   await expect(page.getByTestId("emachine[0].ratedCurrent")).toContainText(
-    "1009",
+    "898",
   );
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
-    "PM-630-LV-400-SH630-ACS-IP2x-CI-200-B3-IE4",
+    "PM-560-LV-400-SH560-ACS-IP2x-CI-200-B3-IE4",
   );
 
   // Check that min speed automatically adjusted
@@ -98,7 +98,7 @@ test("Defaults", async ({ page }) => {
   // With lower duty cycle, the thermally equivalent torque is lower, so a
   // smaller motor fits
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
-    "PM-500-LV-400-SH560-ACS-IP2x-CI-200-B3-IE4",
+    "PM-450-LV-400-SH560-ACS-IP2x-CI-200-B3-IE4",
   );
 
   await page.getByTestId("emachine[0].<selected>").click();

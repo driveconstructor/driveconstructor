@@ -210,7 +210,9 @@ function findStage(
 
 export function getEfficiency100(type: StageTypeAlias, gearRatio: number) {
   switch (type) {
+    // textbook: helical 98 %; it gives no value for planetary and bevel
     case "helical":
+      return 0.98;
     case "planetary":
     case "bevel":
       return 0.99;

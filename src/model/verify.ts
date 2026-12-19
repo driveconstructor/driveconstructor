@@ -1,5 +1,6 @@
 import { ComponentsType } from "./component";
 import { SystemParamsType } from "./system-params";
+import { numberLocale } from "./utils";
 
 const names: Record<keyof ComponentsType, string> = {
   gearbox: "Gearbox",
@@ -96,5 +97,5 @@ function isEfficiency(value: number) {
 function number(value: number | undefined) {
   return value == null || !Number.isFinite(value)
     ? String(value)
-    : value.toLocaleString("en-US", { maximumSignificantDigits: 4 });
+    : value.toLocaleString(numberLocale(), { maximumSignificantDigits: 4 });
 }

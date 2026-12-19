@@ -14,7 +14,7 @@ conveyors, turbines and winches/winders). So, is it recommended first to learn
 more about the components and systems and then work with the applications.
 
 To solve the problems you need to run _DriveConstructor_ and, if you are new to
-this online course, use the Texbook.
+this online course, use the Textbook.
 
 # User's guide
 
@@ -26,21 +26,21 @@ Look through the textbook and the exercise book before you start.
 
 For starting press "Select" button.
 
-![doc-userman1](./images/userman1.png)
+![Main page of DriveConstructor with notes on the menu and the Select and Help buttons](./images/guide/main-page.png)
 
 #### Tips
 
-Right-click on the "Exercizes" menu and choose "Open Link in New Tab". Do the
+Right-click on the "Exercises" menu and choose "Open Link in New Tab". Do the
 same for "Textbook". Then you can have both software and the books available on
-the three open pages in you browser.
-
-![doc-userman1a](./images/userman1a.png)
+the three open pages in your browser.
 
 ### Page "Select topology for your system"
 
 Select one of the four proposed topologies by pressing the respective "New
-system" button. Only two topologies are taken as examples below. The ways of
+System" button. Only two topologies are taken as examples below. The ways of
 working with all the topologies are identical.
+
+![Page Select topology for your system with a note on the New System button](./images/guide/topology.png)
 
 ### Page "Drive train with just variable speed drive"
 
@@ -49,70 +49,82 @@ of the components and the software chooses suitable component candidates from
 catalogues and presents them to the user (the catalogues are not possible to see
 in this version of DriveConstructor).
 
-![doc-userman2](./images/userman2.png)
+The line under the title shows what is still to choose. Click on a component in
+the scheme to see and change its parameters; "Advanced parameters" shows all of
+them.
+
+![Page Drive train with just variable speed drive with notes on the progress line, the scheme, Advanced parameters, the chart and Show report](./images/guide/design.png)
 
 Sometimes the software proposes two candidates for some component. Then it is
-necessary to choose one of them by checking the checkbox in the first column.
+necessary to choose one of them by pressing "Select" on its card.
 
-![doc-userman3](./images/userman3.png)
+![Two frequency converter candidates, each with a Select button](./images/guide/candidates.png)
 
 ### Page "Drive train with voltage step down"
 
 Transformer is a very important component taking the grid voltage down to the
 level desired for the frequency converter and the machine.
 
-![doc-userman4](./images/userman4.png)
+![Transformer parameters on the page Drive train with voltage step down](./images/guide/trafo.png)
 
 By default the voltage on LV side of transformer is 650-700 V. You can choose
 this to some other level as shown below. Transformer ratio recalculates
-automatically. You can adjust the ratio by setting different "tappings".
+automatically. You can adjust the ratio by setting different "tappings" (under
+"Advanced parameters").
 
-![doc-userman5](./images/userman5.png)
+![Voltage LV set to 380-440 V and tappings set to +2.5 %, with the new transformation ratio](./images/guide/trafo-tappings.png)
 
 When choosing types of frequency converter and winding type of transformer, make
 sure lines on the icons match each other. Avoid situations where e.g.
 transformer with 3-winding is connected to frequency converter destined for
 2-winding transformer...
 
-![doc-userman6](./images/userman6.png)
+![Wrong: a 3-winding transformer with a 6-pulse converter](./images/guide/match-wrong-1.png)
+
+![Wrong: a 2-winding transformer with a 12-pulse converter](./images/guide/match-wrong-2.png)
+
+![Right: a 3-winding transformer with a 12-pulse converter](./images/guide/match-right.png)
 
 The first two topologies above are wrong and only the third one is correct!
 
-Note that all parameters in "System" table of the report are for system as the
-whole, meaning for example the price is sum of prices of all components, the
-efficiency is product of efficiencies of all components, etc.
+When every component is chosen, press "Show report". Note that all parameters in
+"System parameters" of the report are for system as the whole, meaning for
+example the price is sum of prices of all components, the efficiency is product
+of efficiencies of all components, etc. "Print or save as PDF" gives the report
+on two A4 pages, for example to hand in.
 
-![doc-userman15](./images/userman15.png)
+![Report of a system with notes on Save and on System parameters](./images/guide/report.png)
 
 ### Benchmarking of systems
 
-When the report is generated as shown below, it is possible to save the system
-(all system's parameters) in "My Systems" for comparison with other system
-variants. Follow the following steps:
+The system (all system's parameters) can be saved in "My systems" for comparison
+with other system variants. Follow the following steps:
 
-##### STEP 1. Press "Save system"
+##### STEP 1. Press "Save"
 
-![doc-userman7](./images/userman7.png)
+"Save" is under the title, on the report and on the system's page.
 
-##### STEP 2. Choose some name for the system and press "Save system"
+##### STEP 2. Choose some name for the system and press "Save"
 
 Then your system gets saved in "My systems" under the given name.
 
-![doc-userman8](./images/userman8.png)
+![The Save system dialog with the name System 1](./images/guide/save-dialog.png)
 
 ##### STEP 3. Open "My systems"
 
 Here you can see key parameters of the saved system:
 
-![doc-userman9](./images/userman9.png)
+![My systems with one saved system](./images/guide/my-systems-one.png)
+
+Systems are kept in this browser only. To keep them safe or to move them to
+another computer, export them to a file and import the file there.
 
 To benchmark systems one needs at least two of them. To set parameters of the
 second system the user should go through the main page of DriveConstructor as
-described in the next steps.
+described in the next steps. (To try a variant of the same system, open it and
+press "Duplicate" instead.)
 
 ##### STEP 4. Press on "DriveConstructor" in the upper left corner
-
-![doc-userman10](./images/userman10.png)
 
 You come to the main page.
 
@@ -120,21 +132,19 @@ You come to the main page.
 
 ##### STEP 6. Choose the system topology for the second system
 
-![doc-userman11](./images/userman11.png)
-
 ##### STEP 7. Configure the system by setting all the parameters and save it in "My systems" the same way as you did for the first system
 
 ##### STEP 8. Open "My systems"
 
-##### STEP 9. To benchmark the two systems, check both boxes under "Select" and press "Compare"
+##### STEP 9. To benchmark the two systems, tick both of them and press "Go to comparison"
 
-![doc-userman12](./images/userman12.png)
+Only systems of one application can be compared.
 
-Then the graph appear as below:
+![My systems with two ticked systems and the Go to comparison button](./images/guide/my-systems-compare.png)
 
-![doc-userman13](./images/userman13.png)
+Then the graph appears as below, with the values in the table under it:
 
-Use feedback form for any comments, proposals and reporting problems to the
-course developers
+![Comparison of the two systems: a radar chart and a table of values](./images/guide/comparison.png)
 
-![doc-userman14](./images/userman14.png)
+Use "Send feedback" in the menu for any comments, proposals and reporting
+problems to the course developers.

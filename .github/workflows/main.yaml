@@ -78,6 +78,11 @@ jobs:
       - name: Run playwright
         run: npm run test:e2e
 
+      # every step of the user's guide still works; the pictures are retaken
+      # locally with npm run docs:screenshots
+      - name: Check the user's guide steps
+        run: npx playwright test --config playwright.screenshots.config.ts
+
       - name: Upload playwright report
         uses: actions/upload-artifact@v7
         if: always()

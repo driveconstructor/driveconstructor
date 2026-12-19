@@ -13,12 +13,14 @@ import {
 import {
   createMechanism,
   findConverterCandidates,
+  forMotor,
   getTrafoRatio,
   Mechanism,
   withCandidates,
   withGearbox,
 } from "./sizing";
 import { getModel, System } from "./system";
+import { formatNumber, numberLocale } from "./utils";
 import { findVoltageY, Voltage } from "./voltage";
 
 export type NoCandidateReasons = Partial<Record<keyof CandidatesType, string>>;
@@ -70,6 +72,8 @@ function explain(system: System): NoCandidateReasons {
       getApplicationType(system.kind),
     );
   }
+
+  mechanism = forMotor(mechanism, input.emachine);
 
   if (candidates.gearbox?.length === 0) {
     // sizing does not offer motors for a system without its gearbox
@@ -210,7 +214,7 @@ function cableLossReason(system: System, mechanism: Mechanism): string | null {
 }
 
 function percent(value: number) {
-  return `${value.toLocaleString("en-US", { maximumSignificantDigits: 3 })} %`;
+  return `${value.toLocaleString(numberLocale(), { maximumSignificantDigits: 3 })} %`;
 }
 
 function withAny(start: string, blocking: string[], what: string) {
@@ -278,7 +282,7 @@ function blockingOptions(
 }
 
 function deratingNote(derating: number) {
-  return derating < 1 ? ` (voltage derating ${derating.toFixed(2)})` : "";
+  return derating < 1 ? ` (voltage derating ${formatNumber(derating, 2)})` : "";
 }
 
 function span(ranges: FcVoltageY[]) {
@@ -288,7 +292,7 @@ function span(ranges: FcVoltageY[]) {
 }
 
 function number(value: number) {
-  return value.toLocaleString("en-US", { maximumFractionDigits: 0 });
+  return value.toLocaleString(numberLocale(), { maximumFractionDigits: 0 });
 }
 
 function volts(value: number) {
@@ -300,16 +304,18 @@ function rpm(value: number) {
 }
 
 function kNm(nm: number) {
-  return (nm / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 });
+  return (nm / 1000).toLocaleString(numberLocale(), {
+    maximumFractionDigits: 1,
+  });
 }
 
 // Nm below 1 kNm, so that small loads do not show as "0 kNm"
 function torque(nm: number) {
   return nm < 1000
-    ? `${nm.toLocaleString("en-US", { maximumSignificantDigits: 3 })} Nm`
+    ? `${nm.toLocaleString(numberLocale(), { maximumSignificantDigits: 3 })} Nm`
     : `${kNm(nm)} kNm`;
 }
 
 function kW(kw: number) {
-  return `${kw.toLocaleString("en-US", { maximumSignificantDigits: 3 })} kW`;
+  return `${kw.toLocaleString(numberLocale(), { maximumSignificantDigits: 3 })} kW`;
 }

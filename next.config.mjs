@@ -6,10 +6,10 @@ const nextConfig = {
   images: { unoptimized: true },
   trailingSlash: true,
   basePath: "",
+  distDir: "out",
   env: {
     build_at: new Date().toISOString(),
   },
-  distDir: "out",
 };
 
 const withMDX = createMDX();

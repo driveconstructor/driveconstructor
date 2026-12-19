@@ -35,10 +35,10 @@ test("results that are not physical are not shown, with the reason", () => {
     ),
   ]);
 
-  // 3.5 km keeps a little efficiency, but no converter fits: the cable is
+  // 3.4 km keeps a little efficiency, but no converter fits: the cable is
   // named as the reason, not the converter
-  expect(explainNoCandidates(sized(3500)).fconverter).toMatch(
-    /^No converter fits because of the cable losses: the cable efficiency is only 2.7 %/,
+  expect(explainNoCandidates(sized(3400)).fconverter).toMatch(
+    /^No converter fits because of the cable losses: the cable efficiency is only 1.02 %/,
   );
 
   // without a cable (converter on the motor) the results stay

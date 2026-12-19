@@ -32,17 +32,16 @@ const pump: [string, string, number][] = [
 ];
 
 test("explains why exercise cases have no motor or converter", () => {
-  // EM-7 and FC-4 at El Alto (4150 m), FC-1 pump on 6 kV
-  expect(size("pump-fc", [...pump, ["emachine", "altitude", 4150]])).toEqual({
-    emachine:
-      "No 3,300 V motor fits the required rating and the inputs. The motor must be rated for 758 V (voltage derating 0.53), so the next motor voltage is 3,300 V.",
-    cable: "No motor, so no cable is sized.",
-    fconverter: "No motor, so no converter is sized.",
-  });
+  // EM-7 at El Alto (4150 m): with the textbook's voltage derating (0.69)
+  // the motor is rated for 660 V, and the case has a design
+  expect(size("pump-fc", [...pump, ["emachine", "altitude", 4150]])).toEqual(
+    {},
+  );
+  // FC-4: the converter at El Alto still has no voltage class
   expect(
     size("pump-fc", [...pump, ["fconverter", "altitude", 4150]]).fconverter,
   ).toBe(
-    "No converter voltage fits: the converter must be rated for 590 V (voltage derating 0.68), between the 360–420 V and 594–693 V ranges.",
+    "No converter voltage fits: the converter must be rated for 539 V (voltage derating 0.74), between the 380–440 V and 594–693 V ranges.",
   );
   expect(
     size("pump-fc", [
@@ -53,7 +52,7 @@ test("explains why exercise cases have no motor or converter", () => {
       ["grid", "voltage", 6000],
     ]).fconverter,
   ).toBe(
-    "2Q-2L-VSC-6p converters are for 360–693 V, and the converter must be rated for 6,000 V.",
+    "2Q-2L-VSC-6p converters are for 380–693 V, and the converter must be rated for 6,000 V.",
   );
 });
 

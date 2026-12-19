@@ -7,6 +7,7 @@ import {
   NumberOfRunsType,
 } from "./cable";
 import { CableComponent } from "./cable-component";
+import { cableAltitudeFactor } from "./derating";
 import { DFIM_CABLE_LOSS_FACTOR, DFIM_CABLE_QUANTITY_FACTOR } from "./dfim";
 import { EMachineComponent } from "./emachine-component";
 
@@ -15,8 +16,9 @@ const Voltage = [1, 3, 6, 10, 15];
 export function findCableComponent(
   cable: Cable,
   emachine: EMachineComponent,
+  altitude: number,
 ): CableComponent[] {
-  const calculatedCable = calculateCable(cable, emachine);
+  const calculatedCable = calculateCable(cable, emachine, altitude);
   if (calculatedCable == null) {
     return [];
   }
@@ -150,15 +152,22 @@ function getMaxCurrentDensity(
   workingCurrent: number,
   K1: number,
   n: number,
+  altitude: number,
 ) {
   return (
-    Math.pow(12 - (0.5 * ratedVoltageYMax) / 1000, 1.6) /
-    Math.pow(workingCurrent / n, 0.6) /
-    K1
+    (Math.pow(12 - (0.5 * ratedVoltageYMax) / 1000, 1.6) /
+      Math.pow(workingCurrent / n, 0.6) /
+      K1) *
+    cableAltitudeFactor(altitude)
   );
 }
 
-function calculateCable(cable: Cable, emachine: EMachineComponent) {
+// the cable is derated for the motor's altitude
+function calculateCable(
+  cable: Cable,
+  emachine: EMachineComponent,
+  altitude: number,
+) {
   let K1, K2;
   switch (cable.material) {
     case "copper":
@@ -184,6 +193,7 @@ function calculateCable(cable: Cable, emachine: EMachineComponent) {
         workingCurrent,
         K1,
         numberOfRuns,
+        altitude,
       );
       return { maxCurrentDensity, numberOfRuns };
     }).filter((r) => r.maxCurrentDensity > K2)[0];
@@ -193,6 +203,7 @@ function calculateCable(cable: Cable, emachine: EMachineComponent) {
       workingCurrent,
       K1,
       cable.numberOfRuns,
+      altitude,
     );
     result = { maxCurrentDensity, numberOfRuns: cable.numberOfRuns };
   }

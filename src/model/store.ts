@@ -11,12 +11,23 @@ const prefix = "dc-v1.system.";
 const draft_prefix = "draft_";
 
 export function getSystem(id: string): System {
-  const json = localStorage.getItem(prefix + id);
-  if (!json) {
+  const system = findSystem(id);
+  if (system == null) {
     throw new Error("System is not found: " + id);
   }
+  return system;
+}
 
-  return recalculate(JSON.parse(json));
+// the stored system with this id, or null when this browser has none (a
+// deleted system, or a link to one saved in another browser)
+export function findSystem(id: string): System | null {
+  const json = localStorage.getItem(prefix + id);
+  return json ? recalculate(JSON.parse(json)) : null;
+}
+
+// the id of a topology's unsaved draft, e.g. draft_pump-fc
+export function draftId(kind: string) {
+  return draft_prefix + kind;
 }
 
 // sizes a saved system again with the current model, so its results follow
@@ -231,7 +242,7 @@ export function buildSystem(
     initSystemInput(baseModel, override),
   );
 
-  const id = draft_prefix + kind;
+  const id = draftId(kind);
   const result = {
     id,
     kind,
@@ -316,6 +327,51 @@ export function getSystems(): System[] {
         .filter((v) => !isDraft(v));
 }
 
+// unsaved drafts with the student's work, one per topology, most recently
+// changed first; a draft that is still a fresh system is left out
+export function getDrafts(): System[] {
+  return typeof localStorage == "undefined"
+    ? []
+    : Object.keys(localStorage)
+        .filter((k) => k.startsWith(prefix + draft_prefix))
+        .map((k) => changedDraft(k.substring(prefix.length)))
+        .filter((d): d is System => d != null)
+        .sort((a, b) => b.timeUpdated - a.timeUpdated);
+}
+
+export function getDraft(kind: string): System | null {
+  return typeof localStorage == "undefined"
+    ? null
+    : changedDraft(draft_prefix + kind);
+}
+
+// the draft if it differs from a new system in its inputs or its chosen
+// components; null for a fresh draft and for one this version cannot read
+// (a draft is never worth breaking a page for)
+function changedDraft(id: string): System | null {
+  try {
+    const json = localStorage.getItem(prefix + id);
+    if (json == null) {
+      return null;
+    }
+    const draft = JSON.parse(json) as System;
+    const fresh = buildSystem(getModel(draft.kind));
+    const designations = (s: System) =>
+      JSON.stringify(
+        Object.entries(s.components ?? {}).map(([k, c]) => [
+          k,
+          (c as { designation?: string })?.designation,
+        ]),
+      );
+    const changed =
+      JSON.stringify(draft.input) != JSON.stringify(fresh.input) ||
+      designations(draft) != designations(fresh);
+    return changed ? recalculate(draft) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function deleteSystem(id: string) {
   localStorage.removeItem(prefix + id);
 }
@@ -324,8 +380,10 @@ export function isDraft(system: System) {
   return system.id == null || system.id.startsWith(draft_prefix);
 }
 
-export function duplicateSystem(id: string, name: string): System {
-  const system = getSystem(id);
-  const newId = generateSystemId();
-  return updateSystem({ ...system, id: newId, name });
+// a saved copy of the system as it is in memory, which may be newer than
+// the stored one; it is stored before it is opened
+export function duplicateSystem(system: System, name: string): System {
+  const copy = updateSystem({ ...system, id: generateSystemId(), name });
+  saveSystem(copy);
+  return copy;
 }

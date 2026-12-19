@@ -16,6 +16,10 @@ code in this repository.
 - `npm run test` - Run unit tests with Jest
 - `npm run test:e2e` - Run end-to-end tests with Playwright (requires built
   application)
+- `npm run docs:screenshots` - Build, then retake the user's guide pictures
+  (`content/docs/exercises/images/guide/`) with the Playwright script in
+  `docs-screenshots/`; run it after a UI change the guide shows, review and
+  commit the pictures (see README, "Screenshots in the user's guide")
 
 ### Code Quality
 
