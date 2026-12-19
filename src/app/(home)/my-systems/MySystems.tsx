@@ -209,7 +209,7 @@ export function MySystems() {
           ) : null}
         </div>
         {comparedSystems.length <= 1 ? (
-          <div>Select 2 and more systems to compare...</div>
+          <div>Select two or more systems to compare.</div>
         ) : applications.length > 1 ? (
           <div data-testid="compare-one-application">
             Compare systems of one application: the selection holds{" "}

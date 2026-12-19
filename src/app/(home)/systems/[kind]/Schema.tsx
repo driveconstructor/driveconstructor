@@ -45,8 +45,9 @@ export default function Schema({
     <div
       // where the schema is narrow (a phone, the printed report) the labels are
       // wider than the pictures, so every second one goes a line lower
+      // (the limit is in px: rem is smaller in print)
       className={`flex flex-row ${
-        labels ? "@container @max-md:[&>:nth-child(even)>span]:pt-4" : ""
+        labels ? "@container @max-[512px]:[&>:nth-child(even)>span]:pt-4" : ""
       }`}
       role="group"
     >

@@ -24,7 +24,7 @@ export default async function Page({
       title="Select topology for your system"
       text={model.systemHeader}
     >
-      <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
         {model.systems.map((m) => renderSystemModel(m, length))}
       </div>
     </PageTemplate>

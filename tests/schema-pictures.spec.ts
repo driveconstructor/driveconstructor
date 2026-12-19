@@ -138,3 +138,43 @@ for (const [screen, width] of [
     }
   });
 }
+
+// A4 is the printed report, on the width between the page margins
+for (const [screen, width] of [
+  ["small phone", 320],
+  ["large phone", 500],
+  ["tablet", 1024],
+  ["A4", 703],
+] as const) {
+  test(`schema names do not overlap (${screen})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const kind of ["wind-gb-fc-tr", "conveyor-gb-fc-tr"]) {
+      await page.goto(`/systems/${kind}/`);
+      await expect(page.getByRole("group").getByText("Grid")).toBeVisible();
+      if (screen == "A4") {
+        if (kind != "wind-gb-fc-tr") continue; // complete without choices
+        await page.goto(`/systems/${kind}/report/`);
+        await page.emulateMedia({ media: "print" });
+        await expect(page.getByRole("group").getByText("Grid")).toBeVisible();
+      }
+      const gaps = await page.getByRole("group").evaluate((group) => {
+        const names = [...group.querySelectorAll("span")].map((span) => {
+          const text = document.createRange();
+          text.selectNodeContents(span);
+          return { name: span.textContent, box: text.getBoundingClientRect() };
+        });
+        return names.flatMap((a, i) =>
+          names
+            .slice(i + 1)
+            .filter((b) => Math.abs(a.box.top - b.box.top) < a.box.height / 2)
+            .map((b) => ({
+              names: `${a.name}, ${b.name}`,
+              gap: b.box.left - a.box.right,
+            })),
+        );
+      });
+      expect(gaps.length).toBeGreaterThan(0);
+      expect(gaps.filter(({ gap }) => gap < 2)).toEqual([]);
+    }
+  });
+}

@@ -45,7 +45,7 @@ export default function Element({
       />
       {label ? (
         <span
-          className={`text-xs leading-5 whitespace-nowrap @max-md:text-[10px] ${
+          className={`text-xs leading-5 whitespace-nowrap @max-[512px]:text-[10px] ${
             active ? "font-semibold text-blue-700" : "text-gray-500"
           }`}
         >

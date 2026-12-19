@@ -57,7 +57,11 @@ export default function Progress() {
               data-testid={`progress.${s.kind}`}
             >
               {s.status == "picked" ? "✓ " : ""}
-              {s.title}: {statusText[s.status]}
+              {s.title}
+              {/* on a phone the tick is enough, so the labels take fewer lines */}
+              <span className={s.status == "picked" ? "max-sm:sr-only" : ""}>
+                : {statusText[s.status]}
+              </span>
             </a>
           </li>
         ))}
