@@ -30,7 +30,7 @@ test("Defaults", async ({ page }) => {
     "6,600",
   );
   await expect(page.getByTestId("trafo[0].currentHVmax")).toContainText(
-    "15.31",
+    "16.84",
   );
   await expect(page.getByTestId("trafo[0].currentLVmax")).toContainText(
     "144.34",

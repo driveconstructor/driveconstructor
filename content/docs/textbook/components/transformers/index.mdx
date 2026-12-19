@@ -70,6 +70,11 @@ The ranges can be chosen from the following: 2200-2500, 2500-2800, 2800-3200,
 3200-3400, 3400-4100, 4100-4300, 4300-5800, 5800-6800, 6800-9000, 9000-12000 V.
 Choose range which fits grid voltage. Default setting is "any".
 
+The transformer gets the first voltage class at or above the grid voltage, for
+example the 2500 V class on a 1000 V grid. The class sets its insulation, weight
+and price. The current of the HV winding is calculated at the real grid voltage,
+so a higher class does not require a larger rated power.
+
 ##### Voltage (LV)
 
 The ranges can be chosen from the following: 380-440, 650-700, 2400-2500,
