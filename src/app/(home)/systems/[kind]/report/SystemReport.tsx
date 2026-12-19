@@ -15,6 +15,7 @@ import Graph from "../Graph";
 import { systemProgress } from "../progress";
 import Schema from "../Schema";
 import { SystemContext } from "../System";
+import TrafoWarning from "../TrafoWarning";
 import { formatDate, renderInputValue } from "./report-values";
 import { ReportExtension } from "./ReportExtension";
 
@@ -38,6 +39,7 @@ export default function SystemReport() {
           <div className="grid gap-2 lg:grid-cols-2 print:grid-cols-2">
             <div>
               <Schema model={model} />
+              <TrafoWarning system={system} />
               <SystemParams params={system.params} />
             </div>
             <div>

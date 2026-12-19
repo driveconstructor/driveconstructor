@@ -12,6 +12,7 @@ import Param from "./Param";
 import Progress from "./Progress";
 import Schema from "./Schema";
 import { SystemContext } from "./System";
+import TrafoWarning from "./TrafoWarning";
 
 export default function Input({
   setSystem,
@@ -62,6 +63,7 @@ export default function Input({
             setSystem({ ...system, element });
           }}
         />
+        <TrafoWarning system={system} />
         <div className="border p-2">
           {/* on a phone a label and its input share a line, the slider is below */}
           <div className="grid grid-cols-2 items-center gap-2 lg:grid-cols-3">

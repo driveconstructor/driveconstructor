@@ -12,6 +12,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("Defaults", async ({ page }) => {
+  await expect(page.getByTestId("trafo-mismatch")).toHaveCount(0);
   await expect(page.getByTestId("emachine[0].designation")).toContainText(
     "IM-132-LV-660-SH280-ACS-IP2x-CI-1500-B3-IE4",
   );
@@ -61,6 +62,9 @@ test("Defaults", async ({ page }) => {
     .getByLabel("Integrated or stand-alone:")
     .selectOption("integrated");
   await expect(page.getByLabel("Windings:")).toHaveValue("multi-winding");
+  await expect(page.getByTestId("trafo-mismatch")).toContainText(
+    "2-winding transformer",
+  );
   await expect(page.getByTestId("trafo[0].typeIII")).toContainText(
     "multi-winding",
   );

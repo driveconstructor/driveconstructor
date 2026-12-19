@@ -36,7 +36,6 @@ const pictures: Record<string, [number[] | null, number[] | null]> = {
   "el-fconverter-4Q-ML-SCHB-VSC.svg": [wire, threeWires],
   "el-fconverter-2L-dfim.svg": [dfim, wire],
   "el-fconverter-3L-dfim.svg": [dfim, wire],
-  "el-fconverter-ML-4Q-dfim.svg": [dfim, wire],
   "el-trafo.svg": [wire, wire],
   "el-trafo-3-winding.svg": [twoWires, wire],
   "el-trafo-multi-winding.svg": [threeWires, wire],

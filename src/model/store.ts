@@ -34,9 +34,11 @@ export function draftId(kind: string) {
 // model fixes. The chosen components are picked again in order by
 // designation (the same product, with recalculated values); a choice that is
 // no longer a candidate ends the selection there. The saved time is kept.
+// An option that is no longer offered is replaced, as after an input change.
 function recalculate(saved: System): System {
   try {
-    let system = withCandidates({ ...saved, components: {} });
+    const offered = reconcileCustomizedOptions(getModel(saved.kind), saved);
+    let system = withCandidates({ ...offered, components: {} });
     for (const name of [
       "gearbox",
       "emachine",

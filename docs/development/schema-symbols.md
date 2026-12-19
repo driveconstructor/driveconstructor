@@ -1,8 +1,18 @@
 # Schema pictures: five questions about the symbols
 
-For A. Matveev. The schema pictures were redrawn so that their lines join, but
-what each symbol means was left as it was. These five points need your decision.
-A short answer per number is enough, for example "1A, 2B, 3 yes, 4A, 5 keep".
+The schema pictures were redrawn so that their lines join, but what each symbol
+means was left as it was. These five points went to A. Matveev, who answered in
+#157 on 18 December 2026:
+
+| Question                                | Answer                                        |
+| --------------------------------------- | --------------------------------------------- |
+| 1. Converter and transformer mismatch   | **A**: allow it, show a warning. Done in #157 |
+| 2. DFIM with the SCHB converter         | **A**: not offered. Done in #157              |
+| 3. Converter symbols in the DFIM system | **No**: leave them as they are                |
+| 4. The switch at the grid               | **D**: keep the general switch                |
+| 5. The cable                            | **No change**                                 |
+
+The questions as they were asked:
 
 ## 1. Converter and transformer that do not match
 
