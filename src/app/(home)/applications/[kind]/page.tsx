@@ -1,5 +1,5 @@
 import PageTemplate from "@/app/(home)/PageTemplate";
-import Schema from "@/app/(home)/systems/[kind]/Schema";
+import Schema, { schemaLength } from "@/app/(home)/systems/[kind]/Schema";
 import applications from "@/model/application";
 import { SystemModel } from "@/model/system";
 import Link from "next/link";
@@ -17,28 +17,33 @@ export default async function Page({
     throw new Error(`${kind} is not found`);
   }
 
+  const length = Math.max(...model.systems.map(schemaLength));
+
   return (
     <PageTemplate
       title="Select topology for your system"
       text={model.systemHeader}
     >
       <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-4">
-        {model.systems.map(renderSystemModel)}
+        {model.systems.map((m) => renderSystemModel(m, length))}
       </div>
     </PageTemplate>
   );
 }
 
-function renderSystemModel(model: SystemModel): React.ReactNode {
+function renderSystemModel(
+  model: SystemModel,
+  length: number,
+): React.ReactNode {
   return (
     <div
       key={model.kind}
-      className="flex flex-col rounded border border-gray-200 bg-white p-2"
+      // the rows of the page's grid, so titles and texts of neighbours line up
+      className="row-span-4 grid grid-rows-subgrid rounded border border-gray-200 bg-white p-2"
     >
-      <Schema model={model} />
-      <h2 className="section-title py-4">{model.title}</h2>
-      <div className="grow"></div>
-      <div className="justify-end">{model.description}</div>
+      <Schema model={model} length={length} />
+      <h2 className="section-title pt-2">{model.title}</h2>
+      <div>{model.description}</div>
       <div className="m-3 flex flex-wrap justify-end gap-1 self-end whitespace-nowrap">
         <NewSystemButton kind={model.kind} />
         <Link className="btn" href="/docs/textbook/systems/">

@@ -96,6 +96,24 @@ test("schema pictures connect on one grid", async ({ page }) => {
   }
 });
 
+test("the schemas of an application have one scale", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/applications/wind/");
+  const heights = await page
+    .getByRole("group")
+    .getByRole("img")
+    .evaluateAll((all) =>
+      all.map((image) => Math.round(image.getBoundingClientRect().height)),
+    );
+  expect(heights.length).toBe(28);
+  expect(new Set(heights).size).toBe(1);
+
+  const titles = await page
+    .getByRole("heading", { level: 2 })
+    .evaluateAll((all) => all.map((h) => h.getBoundingClientRect().top));
+  expect(new Set(titles).size).toBe(1);
+});
+
 // the lines meet on the page only when neighbours touch and have the same
 // top and height
 for (const [screen, width] of [

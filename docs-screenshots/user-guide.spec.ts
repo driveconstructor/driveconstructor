@@ -267,8 +267,8 @@ test("Benchmarking", async ({ page }) => {
     {
       target: systemParams,
       text: "Values for the drive train as a whole",
-      dx: 0,
-      dy: 140,
+      dx: 110,
+      dy: 86,
       width: 320,
       box: true,
     },

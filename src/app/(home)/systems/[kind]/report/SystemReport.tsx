@@ -38,7 +38,7 @@ export default function SystemReport() {
         <div>
           <div className="grid gap-2 lg:grid-cols-2 print:grid-cols-2">
             <div>
-              <Schema model={model} />
+              <Schema model={model} labels />
               <TrafoWarning system={system} />
               <SystemParams params={system.params} />
             </div>
