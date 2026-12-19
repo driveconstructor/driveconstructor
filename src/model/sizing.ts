@@ -41,6 +41,9 @@ export type Mechanism = {
   torqueOverload: number | null;
   ratedMinimalSpeed: number | null;
   currentK: number | null;
+  // the largest rated torque offered: a motor is not oversized more than
+  // 1 / 0.6 (set by forMotor; otherwise ratedTorque / 0.6)
+  maximumRatedTorque?: number;
 };
 
 function efficiencyClass(em: EMachineComponent): number {
@@ -86,8 +89,7 @@ export function createMechanism(system: System): Mechanism {
     )["input"];
     return {
       ratedSpeed: input.pump.ratedSpeed,
-      ratedTorque:
-        input.pump.ratedTorque / input.emachine.overallTorqueDerating,
+      ratedTorque: input.pump.ratedTorque,
       powerOnShaft: input.pump.powerOnShaft,
       minimalSpeed: input.pump.minimalSpeed,
       ratedMinimalSpeed:
@@ -108,9 +110,8 @@ export function createMechanism(system: System): Mechanism {
 
     return {
       ratedSpeed: input.wind.ratedSpeed,
-      // kNm => Nm; derated as for pumps
-      ratedTorque:
-        (input.wind.ratedTorque * 1000) / input.emachine.overallTorqueDerating,
+      // kNm => Nm
+      ratedTorque: input.wind.ratedTorque * 1000,
       powerOnShaft: input.wind.powerOnShaft,
       minimalSpeed: 0,
       ratedMinimalSpeed: input.wind.ratedSpeedOfBlades,
@@ -124,7 +125,7 @@ export function createMechanism(system: System): Mechanism {
     system.kind == "winch-gb-fc-tr"
   ) {
     const input = system.input as WinchFc["input"];
-    return createWinchOrConveyor(input.winch, input.emachine);
+    return createWinchOrConveyor(input.winch);
   } else if (
     system.kind == "conveyor-fc" ||
     system.kind == "conveyor-gb-fc" ||
@@ -132,26 +133,39 @@ export function createMechanism(system: System): Mechanism {
     system.kind == "conveyor-gb-fc-tr"
   ) {
     const input = system.input as ConveyorFc["input"];
-    return createWinchOrConveyor(input.conveyor, input.emachine);
+    return createWinchOrConveyor(input.conveyor);
   } else {
     throw new Error("Unsupported type");
   }
 }
 
-function createWinchOrConveyor(input: Winch | Conveyor, emachine: EMachine) {
+function createWinchOrConveyor(input: Winch | Conveyor) {
   const currentK = getCurrentK(input);
 
   return {
     ratedSpeed: input.ratedSpeed,
-    // the thermally equivalent torque for the duty, derated as for pumps
-    ratedTorque:
-      (input.ratedTorque * 1000 * input.dutyCorrection) /
-      emachine.overallTorqueDerating,
+    // the thermally equivalent torque for the duty
+    ratedTorque: input.ratedTorque * 1000 * input.dutyCorrection,
     powerOnShaft: input.powerOnShaft,
     minimalSpeed: input.minimalSpeed,
     ratedMinimalSpeed: input.minimalSpeed,
     torqueOverload: input.torqueOverload * 1000,
     currentK,
+  };
+}
+
+// The mechanism carries the load torque: the gearbox is sized for it. The
+// motor must be rated for that torque divided by its derating (altitude and
+// ambient temperature), which can be above or below 100 %. The limit on
+// oversizing stays with the larger of the two, so a derating above 100 %
+// (below 40 °C) does not leave out motors that are larger for another
+// reason (starting torque, low speed, a medium-voltage motor).
+export function forMotor(mechanism: Mechanism, emachine: EMachine): Mechanism {
+  const ratedTorque = mechanism.ratedTorque / emachine.overallTorqueDerating;
+  return {
+    ...mechanism,
+    ratedTorque,
+    maximumRatedTorque: Math.max(mechanism.ratedTorque, ratedTorque) / 0.6,
   };
 }
 
@@ -284,7 +298,7 @@ export function withCandidates(system: System): System {
     : findEMachineCandidates(
         system.input.emachine,
         system.input.grid,
-        mechanism,
+        forMotor(mechanism, system.input.emachine),
         trafoRatio,
         system,
       );
@@ -295,7 +309,11 @@ export function withCandidates(system: System): System {
 
   let cable: CableComponent[] = [];
   if (components.emachine) {
-    cable = findCableComponent(system.input.cable, components.emachine);
+    cable = findCableComponent(
+      system.input.cable,
+      components.emachine,
+      system.input.emachine.altitude,
+    );
     if (cable.length == 1) {
       components = { ...components, cable: cable[0] };
     }
@@ -473,21 +491,26 @@ function thdU(
   trafo: TrafoComponent,
   shortCircuitPower: number,
 ): number | null {
-  let scr = (shortCircuitPower * 1000) / fconverter.ratedPower;
-  if (scr < 20) {
-    scr = 20;
-  }
+  // THD(u) in % ≈ K / SCR at the converter's supply terminals (transformer LV
+  // side). SCR = short-circuit power there / converter power; the grid and
+  // the transformer impedance in series limit the short-circuit power.
+  const gridSsc = shortCircuitPower * 1000; // kVA
+  const trafoSsc = trafo.ratedPower / (trafo.impedance / 100); // kVA
+  const lvSsc = 1 / (1 / gridSsc + 1 / trafoSsc);
+  const scr = lvSsc / fconverter.ratedPower;
 
   if (fconverter.type == "2Q-2L-VSC-6p") {
-    return (200 * 100) / scr;
+    return 200 / scr;
   }
 
   if (fconverter.type == "2Q-2L-VSC-12p" && trafo.typeIII == "3-winding") {
-    return (120 * 100) / scr;
+    return 120 / scr;
   }
 
+  // 4Q (AFE): the lowest distortion of the three, in proportion to its
+  // current distortion (5 % against 15 % for 12-pulse: 120 × 5 / 15 = 40)
   if (fconverter.type == "4Q-2L-VSC" && trafo.typeIII == "2-winding") {
-    return (150 * 100) / scr;
+    return 40 / scr;
   }
 
   return null;
@@ -506,7 +529,7 @@ function thdI(
   }
 
   if (fconverter.type === "4Q-2L-VSC" && trafo.typeIII === "2-winding") {
-    return 4;
+    return 5;
   }
 
   return null;

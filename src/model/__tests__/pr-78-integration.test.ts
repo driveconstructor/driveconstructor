@@ -146,11 +146,15 @@ describe("PR #78 integration", () => {
       ratedVoltageY: { max: 440 },
     } as EMachineComponent;
 
-    const scim = findCableComponent(cable, machine)[0];
-    const dfim = findCableComponent(cable, {
-      ...machine,
-      type: "DFIM",
-    })[0];
+    const scim = findCableComponent(cable, machine, 1000)[0];
+    const dfim = findCableComponent(
+      cable,
+      {
+        ...machine,
+        type: "DFIM",
+      },
+      1000,
+    )[0];
 
     expect(dfim.length).toBe(133);
     expect(dfim.voltageDrop).toBeCloseTo(scim.voltageDrop);

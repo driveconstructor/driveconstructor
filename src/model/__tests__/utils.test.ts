@@ -1,9 +1,14 @@
 import { describe, expect, test } from "@jest/globals";
 import { CrossSection } from "../cable";
 import { ShaftHeight } from "../emachine";
-import { haveSameContent, splitRange } from "../utils";
+import { formatNumber, haveSameContent, splitRange } from "../utils";
 
 describe("utils", () => {
+  test("numbers follow the reader's language", () => {
+    expect(formatNumber(37893.456, 2, "en-US")).toBe("37,893.46");
+    expect(formatNumber(37893.456, 2, "de-DE")).toBe("37.893,46");
+    expect(formatNumber(0.5, 2, "en-US")).toBe("0.5");
+  });
   test("parse range type", () => {
     expect(splitRange("123-456")).toStrictEqual({ min: 123, max: 456 });
     expect(() => splitRange("123-a")).toThrow();

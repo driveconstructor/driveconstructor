@@ -25,7 +25,9 @@ test("Defaults", async ({ page }) => {
     "D-S-00175-06600-AC-IP5x",
   );
   await expect(page.getByTestId("trafo[0].voltageLVmax")).toContainText("700");
-  await expect(page.getByTestId("trafo[0].voltageHVmax")).toContainText("6600");
+  await expect(page.getByTestId("trafo[0].voltageHVmax")).toContainText(
+    "6,600",
+  );
   await expect(page.getByTestId("trafo[0].currentHVmax")).toContainText(
     "16.84",
   );
@@ -48,13 +50,13 @@ test("Defaults", async ({ page }) => {
   await expect(page.getByTestId("trafo[0].weight")).toContainText("859.94");
   await expect(page.getByTestId("trafo[0].height")).toContainText("1.24");
   await expect(page.getByTestId("trafo[0].width")).toContainText("1.03");
-  await expect(page.getByTestId("trafo[0].price")).toContainText("5734");
+  await expect(page.getByTestId("trafo[0].price")).toContainText("5,734");
   await expect(page.getByTestId("trafo[0].depth")).toContainText("0.6847");
   await expect(page.getByTestId("trafo[0].designation")).toContainText(
     "D-S-00175-06600-AC-IP5x",
   );
   await page.getByTestId("trafo.<icon>").click();
-  await page.getByText("More...").first().click();
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
   await page
     .getByLabel("Integrated or stand-alone:")
     .selectOption("integrated");
@@ -80,6 +82,6 @@ test("Change voltage", async ({ page }) => {
   );
   await expect(page.getByTestId("fconverter[0].<selected>")).toBeChecked();
   await expect(page.getByTestId("trafo[0].designation")).toContainText(
-    "D-S-00175-06600-AC-IP5x",
+    "D-S-00160-06600-AC-IP5x",
   );
 });

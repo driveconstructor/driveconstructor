@@ -19,6 +19,7 @@ import {
 } from "./fconverter";
 import { FcVoltageY } from "./fconverter-voltage";
 import { FilterComponent } from "./filter-component";
+import { formatNumber } from "./utils";
 
 export type FConverterComponent = {
   voltage: FcVoltageY;
@@ -49,6 +50,7 @@ export type FConverterComponent = {
 
 export const FConverterComponentModel: ComponentModel<FConverterComponent> = {
   kind: "fconverter",
+  keyParams: ["type", "price", "ratedPower", "efficiency100"],
   title: "Frequency converter",
   params: {
     type: {
@@ -58,7 +60,7 @@ export const FConverterComponentModel: ComponentModel<FConverterComponent> = {
     ...RatedPowerParam,
     voltage: {
       label: "Voltage, V",
-      render: (v) => v.min + "-" + v.max,
+      render: (v) => `${formatNumber(v.min)}-${formatNumber(v.max)}`,
     },
     workingVoltage: {
       label: "Working voltage, V",

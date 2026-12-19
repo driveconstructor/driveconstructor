@@ -15,6 +15,12 @@ import {
   FcProtectionModel,
   FcProtectionType,
 } from "./cooling-protection";
+import {
+  converterAltitudeFactor,
+  converterAltitudeVoltageFactor,
+  converterAmbientFactor,
+  converterCoolantFactor,
+} from "./derating";
 import type { EMachineTypeAlias } from "./emachine";
 import { Environment, EnvironmentModel } from "./environment";
 import { SystemElement } from "./system";
@@ -130,25 +136,16 @@ function FConverterElement(
         label: "Voltage derating",
         type: "number",
         precision: 4,
-        value: (fc, input) => {
-          const K = input?.grid.voltage < 1000 ? 0.00015 : 0.0001;
-
-          return fc.altitude > 2000 ? 1 - K * (fc.altitude - 2000) : 1;
-        },
+        value: (fc) => converterAltitudeVoltageFactor(fc.altitude),
       },
       overallCurrentDerating: {
         label: "Overall current derating",
         type: "number",
         precision: 4,
         value: (fc) => {
-          const deratingA =
-            fc.altitude > 1000 ? 1 - 0.000066 * (fc.altitude - 1000) : 1;
-
-          const K1 = fc.ambientTemperature > 40 ? 0.02 : 0.005;
-          const K2 = fc.coolantTemperature > 35 ? 0.02 : 0.005;
-
-          const deratingT = 1 - K1 * (fc.ambientTemperature - 40);
-          const deratingC = 1 - K2 * (fc.coolantTemperature - 35);
+          const deratingA = converterAltitudeFactor(fc.altitude);
+          const deratingT = converterAmbientFactor(fc.ambientTemperature);
+          const deratingC = converterCoolantFactor(fc.coolantTemperature);
 
           switch (fc.cooling) {
             case "air":

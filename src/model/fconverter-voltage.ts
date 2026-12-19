@@ -25,6 +25,11 @@ export function findFcVoltageY(voltage: number): FcVoltageY | null {
     return null;
   }
 
+  // textbook: the 400 V converters cover 380-440 V
+  if (value == 400) {
+    return { min: 380, value, max: 440, type };
+  }
+
   return {
     min: Math.round(value * 0.9),
     value,

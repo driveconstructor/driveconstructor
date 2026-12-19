@@ -28,6 +28,7 @@ export type CableComponent = Cable & {
 
 export const CableComponentModel: ComponentModel<CableComponent> = {
   kind: "cable",
+  keyParams: ["price", "crossSection", "numberOfRuns", "voltageDrop", "losses"],
   title: "Cable",
   params: {
     ...LengthParam,

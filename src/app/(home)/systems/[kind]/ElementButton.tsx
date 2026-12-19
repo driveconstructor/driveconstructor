@@ -2,6 +2,7 @@
 
 import { useContext } from "react";
 import Element from "./Element";
+import { elementLabel } from "./element-label";
 import { SystemContext } from "./System";
 
 export default function ElementButton({
@@ -15,10 +16,12 @@ export default function ElementButton({
 
   const model = context.model.input[name];
   const dummy = Object.keys(model.params).length == 0;
+  const label = elementLabel(context.model, name);
 
   return (
     <Element
       name={name}
+      label={label}
       icon={model.icon}
       width={(model.iconScale ??= 1) * 80}
       height={80}
