@@ -96,6 +96,24 @@ test("schema pictures connect on one grid", async ({ page }) => {
   }
 });
 
+test("the schemas of an application have one scale", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/applications/wind/");
+  const heights = await page
+    .getByRole("group")
+    .getByRole("img")
+    .evaluateAll((all) =>
+      all.map((image) => Math.round(image.getBoundingClientRect().height)),
+    );
+  expect(heights.length).toBe(28);
+  expect(new Set(heights).size).toBe(1);
+
+  const titles = await page
+    .getByRole("heading", { level: 2 })
+    .evaluateAll((all) => all.map((h) => h.getBoundingClientRect().top));
+  expect(new Set(titles).size).toBe(1);
+});
+
 // the lines meet on the page only when neighbours touch and have the same
 // top and height
 for (const [screen, width] of [
@@ -117,6 +135,46 @@ for (const [screen, width] of [
         expect.soft(box.height, at).toBeCloseTo(boxes[i].height, 1);
         expect.soft(box.left, at).toBeCloseTo(boxes[i].right, 1);
       }
+    }
+  });
+}
+
+// A4 is the printed report, on the width between the page margins
+for (const [screen, width] of [
+  ["small phone", 320],
+  ["large phone", 500],
+  ["tablet", 1024],
+  ["A4", 703],
+] as const) {
+  test(`schema names do not overlap (${screen})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const kind of ["wind-gb-fc-tr", "conveyor-gb-fc-tr"]) {
+      await page.goto(`/systems/${kind}/`);
+      await expect(page.getByRole("group").getByText("Grid")).toBeVisible();
+      if (screen == "A4") {
+        if (kind != "wind-gb-fc-tr") continue; // complete without choices
+        await page.goto(`/systems/${kind}/report/`);
+        await page.emulateMedia({ media: "print" });
+        await expect(page.getByRole("group").getByText("Grid")).toBeVisible();
+      }
+      const gaps = await page.getByRole("group").evaluate((group) => {
+        const names = [...group.querySelectorAll("span")].map((span) => {
+          const text = document.createRange();
+          text.selectNodeContents(span);
+          return { name: span.textContent, box: text.getBoundingClientRect() };
+        });
+        return names.flatMap((a, i) =>
+          names
+            .slice(i + 1)
+            .filter((b) => Math.abs(a.box.top - b.box.top) < a.box.height / 2)
+            .map((b) => ({
+              names: `${a.name}, ${b.name}`,
+              gap: b.box.left - a.box.right,
+            })),
+        );
+      });
+      expect(gaps.length).toBeGreaterThan(0);
+      expect(gaps.filter(({ gap }) => gap < 2)).toEqual([]);
     }
   });
 }

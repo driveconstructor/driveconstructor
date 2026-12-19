@@ -9,7 +9,7 @@ import { useDialog } from "../../Dialog";
 export default function NewSystemButton({ kind }: { kind: SystemKind }) {
   const router = useRouter();
   const { askConfirm } = useDialog();
-  // "New System" replaces the unsaved draft of this topology, so the draft
+  // "New system" replaces the unsaved draft of this topology, so the draft
   // is offered first; localStorage is read after hydration
   const [draftTime, setDraftTime] = useState(null as number | null);
   useEffect(() => {
@@ -51,7 +51,7 @@ export default function NewSystemButton({ kind }: { kind: SystemKind }) {
           router.push(`/systems/${kind}?id=${result.id}`);
         }}
       >
-        New System
+        New system
       </button>
     </>
   );

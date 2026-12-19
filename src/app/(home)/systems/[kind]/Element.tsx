@@ -21,8 +21,9 @@ export default function Element({
   active?: boolean;
   onClick?: () => void;
 }) {
+  const Tag = onClick ? "button" : "div";
   return (
-    <button
+    <Tag
       onClick={onClick}
       aria-pressed={onClick ? Boolean(active) : undefined}
       className={`flex min-w-0 flex-col items-center ${
@@ -44,13 +45,13 @@ export default function Element({
       />
       {label ? (
         <span
-          className={`text-xs leading-5 whitespace-nowrap max-sm:text-[10px] ${
+          className={`text-xs leading-5 whitespace-nowrap @max-[512px]:text-[10px] ${
             active ? "font-semibold text-blue-700" : "text-gray-500"
           }`}
         >
           {label}
         </span>
       ) : null}
-    </button>
+    </Tag>
   );
 }
