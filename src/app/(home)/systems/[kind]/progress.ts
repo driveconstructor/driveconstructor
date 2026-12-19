@@ -29,8 +29,11 @@ export function systemProgress(system: System): {
   });
 
   const first = steps.find((s) => s.status != "picked");
-  const next =
-    system.params != null || first == null
+  // with every component picked, the results can still fail a check
+  // (system.problems says why); then only other inputs help
+  const next = system.problems
+    ? "Change the inputs"
+    : system.params != null || first == null
       ? null
       : first.status == "none"
         ? `No ${lower(first.title)} fits these inputs: change the inputs`

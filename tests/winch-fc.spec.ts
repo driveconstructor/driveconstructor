@@ -36,3 +36,27 @@ test("Range limits keep their decimals", async ({ page }) => {
     "Enter a value from 0.1 to 1.8",
   );
 });
+
+test("A cable that loses everything gives a reason, not results", async ({
+  page,
+}) => {
+  const values = encodeURIComponent(
+    JSON.stringify([["cable", "length", 5000]]),
+  );
+  // the first page must be open before the next one is asked for
+  await expect(page.getByTestId("emachine[0].designation")).toBeVisible();
+  await page.goto(`/systems/winch-fc/?values=${values}`);
+  await page.getByTestId("emachine[0].<selected>").check();
+  await page.getByTestId("fconverter[0].<selected>").check();
+
+  await expect(page.getByTestId("system.<problems>")).toContainText(
+    "The results are not shown: The cable would lose 79.17 kW",
+  );
+  // every component is picked, but there is nothing to save or report
+  await expect(page.getByTestId("progress-next")).toHaveText(
+    "Change the inputs",
+  );
+  await expect(
+    page.getByRole("button", { name: "Show report" }),
+  ).toBeDisabled();
+});
