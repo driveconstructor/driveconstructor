@@ -70,7 +70,7 @@ export function findCableComponent(
             // motor's rated power
             const carriedPower =
               (Math.sqrt(3) *
-                emachine.ratedVoltageY.value *
+                emachine.workingVoltage *
                 emachine.workingCurrent *
                 emachine.cosFi100) /
               1000;

@@ -86,6 +86,6 @@ test("Change voltage", async ({ page }) => {
   );
   await expect(page.getByTestId("fconverter[0].<selected>")).toBeChecked();
   await expect(page.getByTestId("trafo[0].designation")).toContainText(
-    "D-S-00160-06600-AC-IP5x",
+    "D-S-00175-06600-AC-IP5x",
   );
 });

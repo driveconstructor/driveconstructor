@@ -23,7 +23,7 @@ import { getEfficiency100, getPartialEfficiency } from "./emachine-efficiency";
 import { emachineDesignation, emachineTypeFilter } from "./emachine-utils";
 import { Mechanism } from "./sizing";
 import { System } from "./system";
-import { VoltageY } from "./voltage";
+import { getWorkingVoltage, VoltageY } from "./voltage";
 
 export const ERatedSynchSpeed = [
   3000, 1500, 1000, 750, 600, 500, 400, 300, 200, 100,
@@ -98,9 +98,11 @@ export function findEmCandidates(
   em: EMachine,
   typeSpeedTorqueList: TypeSpeedTorque[],
   ratedVoltageY: VoltageY,
+  supplyVoltage: number,
   mechanismTorqueOverload: number | null,
   system: System,
 ): EMachineComponent[] {
+  const workingVoltage = getWorkingVoltage(ratedVoltageY, supplyVoltage);
   return EMachineCooling.filter((c) => em.cooling == null || c == em.cooling)
     .flatMap((cooling) =>
       EMachineFrameMaterial.filter(
@@ -158,7 +160,7 @@ export function findEmCandidates(
                   );
                   const workingCurrent = getWorkingCurrent(
                     typeSpeedTorque,
-                    ratedCurrent,
+                    (ratedCurrent * ratedVoltageY.value) / workingVoltage,
                   );
                   const torqueOverload = getTorqueOverload(
                     typeSpeedTorque.type,
@@ -219,6 +221,7 @@ export function findEmCandidates(
                     efficiency25,
                     ratedCurrent,
                     workingCurrent,
+                    workingVoltage,
                     torqueOverload,
                     cosFi100,
                     cosFi75,
@@ -282,13 +285,14 @@ function getRatedCurrent(
   );
 }
 
-// The motor current at the operating point. Below base speed (constant flux)
+// The motor current at the operating point, from the full-load current at the
+// working voltage. Below base speed (constant flux)
 // the current follows the torque; above it (field weakening) the motor runs
 // at constant power, so the current follows the power. The DFIM keeps its
 // earlier rule: its stator current is a separate question.
 function getWorkingCurrent(
   typeSpeedTorque: TypeSpeedTorque,
-  ratedCurrent: number,
+  fullLoadCurrent: number,
 ): number {
   const { mechanism } = typeSpeedTorque;
   const aboveBaseSpeed =
@@ -296,11 +300,13 @@ function getWorkingCurrent(
   const followsPower =
     typeSpeedTorque.type == "DFIM" ? !aboveBaseSpeed : aboveBaseSpeed;
   if (followsPower) {
-    return (ratedCurrent * mechanism.powerOnShaft) / typeSpeedTorque.ratedPower;
+    return (
+      (fullLoadCurrent * mechanism.powerOnShaft) / typeSpeedTorque.ratedPower
+    );
   }
   // load torque in Nm from kW and rpm
   const torque = (mechanism.powerOnShaft / mechanism.ratedSpeed) * 9.55 * 1000;
-  return (ratedCurrent * torque) / typeSpeedTorque.ratedTorque;
+  return (fullLoadCurrent * torque) / typeSpeedTorque.ratedTorque;
 }
 
 function getK2(type: EMachineTypeAlias) {
