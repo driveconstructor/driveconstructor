@@ -25,6 +25,16 @@ export function findSystem(id: string): System | null {
   return json ? recalculate(JSON.parse(json)) : null;
 }
 
+// A DFIM is no longer offered with the SCHB converter, so a system saved with
+// it gets a converter type that is. Other saved inputs stay as they are, also
+// those no longer offered (an old filter): they can still be sized.
+function withDfimConverter(saved: System): System {
+  const { emachine, fconverter } = saved.input;
+  return emachine.type == "DFIM" && fconverter.type == "4Q-ML-SCHB-VSC"
+    ? reconcileCustomizedOptions(getModel(saved.kind), saved)
+    : saved;
+}
+
 // the id of a topology's unsaved draft, e.g. draft_pump-fc
 export function draftId(kind: string) {
   return draft_prefix + kind;
@@ -34,11 +44,12 @@ export function draftId(kind: string) {
 // model fixes. The chosen components are picked again in order by
 // designation (the same product, with recalculated values); a choice that is
 // no longer a candidate ends the selection there. The saved time is kept.
-// An option that is no longer offered is replaced, as after an input change.
 function recalculate(saved: System): System {
   try {
-    const offered = reconcileCustomizedOptions(getModel(saved.kind), saved);
-    let system = withCandidates({ ...offered, components: {} });
+    let system = withCandidates({
+      ...withDfimConverter(saved),
+      components: {},
+    });
     for (const name of [
       "gearbox",
       "emachine",
