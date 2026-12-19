@@ -23,7 +23,12 @@ export default function Schema({
   );
 
   return (
-    <div className="flex flex-row" role="group">
+    <div
+      // on a phone the labels are wider than the pictures, so every second one
+      // goes a line lower
+      className="flex flex-row max-sm:[&>:nth-child(even)>span]:pt-4"
+      role="group"
+    >
       {elements}
     </div>
   );
