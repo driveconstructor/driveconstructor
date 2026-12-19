@@ -71,10 +71,11 @@ export const LowVoltageType: FConverterTypeAlias[] = [
   "4Q-2L-VSC",
 ];
 
+// no SCHB: its cells need separate supplies, which the rotor circuit of a
+// DFIM does not have
 export const DFIMConverterType = [
   "4Q-2L-VSC",
   "4Q-3L-NPC-VSC",
-  "4Q-ML-SCHB-VSC",
 ] as const satisfies readonly FConverterTypeAlias[];
 
 export const converterOptionsList: Record<
