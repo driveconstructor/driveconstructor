@@ -32,3 +32,35 @@ test("a saved system keeps its choices after a model change", () => {
   expect(reopened.components).toEqual(current);
   expect(reopened.params).toEqual(system.params);
 });
+
+test("a saved system keeps a filter that is no longer offered", () => {
+  // saved before the filters followed the converter type: 4Q with no filter
+  let system = buildSystem(getModel("pump-fc"));
+  system = withCandidates({
+    ...system,
+    input: {
+      ...system.input,
+      fconverter: {
+        ...system.input.fconverter,
+        type: "4Q-2L-VSC",
+        gridSideFilter: "no",
+      },
+    },
+    components: {},
+  } as typeof system);
+  for (const c of ["emachine", "cable", "fconverter"]) {
+    const [first] = (system.candidates as any)[c];
+    system = withCandidates({
+      ...system,
+      components: { ...system.components, [c]: first },
+    });
+  }
+  expect(system.params).not.toBeNull();
+
+  saveSystem({ ...system, id: "saved" });
+  const reopened = getSystem("saved");
+
+  expect(reopened.input).toEqual(system.input);
+  expect(reopened.components).toEqual(system.components);
+  expect(reopened.params).toEqual(system.params);
+});

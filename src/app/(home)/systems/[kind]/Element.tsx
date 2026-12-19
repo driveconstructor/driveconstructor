@@ -1,7 +1,12 @@
 import Image, { StaticImageData } from "next/image";
 
+// One picture of the schema. Its lines go on in the next picture, so the
+// pictures must touch and have the same scale: the frame is a ring, which takes
+// no room, and on a narrow screen all pictures shrink by the same factor,
+// whatever the length of their labels.
 export default function Element({
   name,
+  label,
   icon,
   width,
   height,
@@ -9,6 +14,7 @@ export default function Element({
   onClick,
 }: {
   name?: string;
+  label?: string;
   icon: StaticImageData;
   width: number;
   height: number;
@@ -18,12 +24,33 @@ export default function Element({
   return (
     <button
       onClick={onClick}
-      className={`${active ? "border-blue-400 bg-slate-100" : ""} ${
-        onClick ? "border hover:border-blue-400" : "cursor-default"
+      aria-pressed={onClick ? Boolean(active) : undefined}
+      className={`flex min-w-0 flex-col items-center ${
+        active ? "bg-slate-100" : ""
+      } ${
+        onClick
+          ? `ring-1 ring-inset hover:ring-blue-400 ${active ? "ring-blue-500" : "ring-gray-200"}`
+          : "cursor-default"
       }`}
+      style={{ flex: `0 1 ${width}px` }}
       data-testid={onClick ? `${name}.<icon>` : undefined}
     >
-      <Image src={icon.src} alt="element" width={width} height={height} />
+      <Image
+        className="h-auto w-full"
+        src={icon.src}
+        alt={label ?? "element"}
+        width={width}
+        height={height}
+      />
+      {label ? (
+        <span
+          className={`text-xs leading-5 whitespace-nowrap max-sm:text-[10px] ${
+            active ? "font-semibold text-blue-700" : "text-gray-500"
+          }`}
+        >
+          {label}
+        </span>
+      ) : null}
     </button>
   );
 }

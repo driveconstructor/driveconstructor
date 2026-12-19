@@ -35,9 +35,10 @@ describe("sizing utilities", () => {
   });
 
   test("fc voltage", () => {
+    // textbook: 380-440 V
     expect(findFcVoltageY(400)).toStrictEqual({
-      min: 360,
-      max: 420,
+      min: 380,
+      max: 440,
       type: "LV",
       value: 400,
     });

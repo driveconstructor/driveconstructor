@@ -1,3 +1,4 @@
+import { formatNumber } from "@/model/utils";
 import { useContext, useState } from "react";
 import ParamInput from "./ParamInput";
 import ParamSelect from "./ParamSelect";
@@ -10,10 +11,14 @@ export default function Param({
   name,
   handleChange,
   setErrors,
+  errors = [],
+  onRestore,
 }: {
   name: string;
   handleChange: ChangeHandler;
   setErrors: (errors: string[]) => void;
+  errors?: string[];
+  onRestore?: () => void;
 }) {
   const context = useContext(SystemContext);
   const element = context.system.element;
@@ -28,14 +33,16 @@ export default function Param({
       handleChange(null);
     } else if (paramModel.type == "number") {
       if (v == "") {
-        setErrors([`${paramModel.label}: Invalid value`]);
+        setErrors(["Enter a number"]);
         return;
       }
 
       const num = Number(v);
       const range = paramModel.range;
       if (range != null && (range.min > num || range.max < num)) {
-        setErrors([`${paramModel.label}: Value out of range`]);
+        setErrors([
+          `Enter a value from ${formatNumber(range.min, 6)} to ${formatNumber(range.max, 6)}`,
+        ]);
         return;
       }
 
@@ -50,6 +57,7 @@ export default function Param({
       id={name}
       value={inputValue}
       model={paramModel}
+      invalid={errors.length > 0}
       onChange={(v) => {
         setErrors([]);
         setInputValue(v);
@@ -61,6 +69,7 @@ export default function Param({
       id={name}
       value={inputValue}
       model={paramModel}
+      invalid={errors.length > 0}
       onChange={(v) => {
         setErrors([]);
         setInputValue(v);
@@ -81,6 +90,21 @@ export default function Param({
         {paramModel.label}:
       </label>
       {input}
+      {errors.length > 0 ? (
+        <div
+          id={`${name}-error`}
+          role="alert"
+          className="flex items-center gap-2 text-sm text-red-700 col-span-2 lg:col-span-3"
+          data-testid={`${name}.<error>`}
+        >
+          {errors.join(" ")}
+          {onRestore ? (
+            <button className="underline" onClick={onRestore}>
+              Restore the last valid value
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </>
   );
 }

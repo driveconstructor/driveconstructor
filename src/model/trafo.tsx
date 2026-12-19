@@ -8,6 +8,12 @@ import {
   FcCoolingModel,
   FcCoolingType,
 } from "./cooling-protection";
+import {
+  machineAltitudeFactor,
+  machineAltitudeVoltageFactor,
+  machineAmbientFactor,
+  transformerCoolantFactor,
+} from "./derating";
 import { Environment, EnvironmentModel } from "./environment";
 import { System, SystemElement } from "./system";
 export const TrafoVoltageHV = [
@@ -144,18 +150,17 @@ export const TrafoElement: SystemElement<Trafo> = {
       type: "number",
       precision: 4,
       value: (trafo) => {
-        const deratingA =
-          trafo.altitude > 1000 ? 1 - 0.00008 * (trafo.altitude - 1000) : 1;
+        const deratingA = machineAltitudeFactor(trafo.altitude);
 
         switch (trafo.cooling) {
           case "air": {
-            const K1 = trafo.ambientTemperature > 40 ? -0.008 : 0;
-            const deratingT = 1 + K1 * (trafo.ambientTemperature - 40);
-            return deratingA * deratingT;
+            return deratingA * machineAmbientFactor(trafo.ambientTemperature);
           }
           case "water": {
-            const deratingC = 1 - 0.008 * (trafo.coolantTemperature - 35);
-            const deratingT = 1 - 0.004 * (trafo.ambientTemperature - 40);
+            const deratingC = transformerCoolantFactor(
+              trafo.coolantTemperature,
+            );
+            const deratingT = machineAmbientFactor(trafo.ambientTemperature);
 
             const derating1 = deratingA * deratingC;
             const derating2 = deratingA * deratingT;
@@ -168,8 +173,7 @@ export const TrafoElement: SystemElement<Trafo> = {
       label: "Voltage derating",
       type: "number",
       precision: 4,
-      value: (trafo) =>
-        trafo.altitude > 2000 ? 1 - 0.00015 * (trafo.altitude - 2000) : 1,
+      value: (trafo) => machineAltitudeVoltageFactor(trafo.altitude),
     },
   },
   customize(model, trafo) {

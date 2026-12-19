@@ -12,11 +12,15 @@ import {
 } from "./gearbox-sizing";
 import {
   createMechanism,
+  findConverterCandidates,
+  forMotor,
   getTrafoRatio,
+  Mechanism,
   withCandidates,
   withGearbox,
 } from "./sizing";
 import { getModel, System } from "./system";
+import { formatNumber, numberLocale } from "./utils";
 import { findVoltageY, Voltage } from "./voltage";
 
 export type NoCandidateReasons = Partial<Record<keyof CandidatesType, string>>;
@@ -68,6 +72,8 @@ function explain(system: System): NoCandidateReasons {
       getApplicationType(system.kind),
     );
   }
+
+  mechanism = forMotor(mechanism, input.emachine);
 
   if (candidates.gearbox?.length === 0) {
     // sizing does not offer motors for a system without its gearbox
@@ -130,7 +136,8 @@ function explain(system: System): NoCandidateReasons {
         ? "No cable, so no converter is sized."
         : components.cable == null
           ? "Select a cable to size the converter."
-          : converterReason(
+          : (cableLossReason(system, mechanism) ??
+            converterReason(
               input.fconverter.type,
               components.emachine!.type,
               input.grid.voltage,
@@ -143,7 +150,7 @@ function explain(system: System): NoCandidateReasons {
                   "emachine",
                   "cable",
                 ]),
-            ));
+            )));
   }
 
   if (candidates.trafo?.length === 0) {
@@ -202,6 +209,23 @@ function converterReason(
   }
 
   return withAny(`No ${type} converter fits`, blockingOptions(), "converters");
+}
+
+// the converter current is raised by the cable losses: when converters fit
+// with a lossless cable, the cable is the reason
+function cableLossReason(system: System, mechanism: Mechanism): string | null {
+  const { emachine, cable } = system.components;
+  if (
+    cable!.efficiency100 >= 100 ||
+    findConverterCandidates(system, mechanism, emachine!, 100).length == 0
+  ) {
+    return null;
+  }
+  return `No converter fits because of the cable losses: the cable efficiency is only ${percent(cable!.efficiency100)}, so the cable is too long for this motor current and voltage.`;
+}
+
+function percent(value: number) {
+  return `${value.toLocaleString(numberLocale(), { maximumSignificantDigits: 3 })} %`;
 }
 
 function withAny(start: string, blocking: string[], what: string) {
@@ -269,7 +293,7 @@ function blockingOptions(
 }
 
 function deratingNote(derating: number) {
-  return derating < 1 ? ` (voltage derating ${derating.toFixed(2)})` : "";
+  return derating < 1 ? ` (voltage derating ${formatNumber(derating, 2)})` : "";
 }
 
 function span(ranges: FcVoltageY[]) {
@@ -279,7 +303,7 @@ function span(ranges: FcVoltageY[]) {
 }
 
 function number(value: number) {
-  return value.toLocaleString("en-US", { maximumFractionDigits: 0 });
+  return value.toLocaleString(numberLocale(), { maximumFractionDigits: 0 });
 }
 
 function volts(value: number) {
@@ -291,16 +315,18 @@ function rpm(value: number) {
 }
 
 function kNm(nm: number) {
-  return (nm / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 });
+  return (nm / 1000).toLocaleString(numberLocale(), {
+    maximumFractionDigits: 1,
+  });
 }
 
 // Nm below 1 kNm, so that small loads do not show as "0 kNm"
 function torque(nm: number) {
   return nm < 1000
-    ? `${nm.toLocaleString("en-US", { maximumSignificantDigits: 3 })} Nm`
+    ? `${nm.toLocaleString(numberLocale(), { maximumSignificantDigits: 3 })} Nm`
     : `${kNm(nm)} kNm`;
 }
 
 function kW(kw: number) {
-  return `${kw.toLocaleString("en-US", { maximumSignificantDigits: 3 })} kW`;
+  return `${kw.toLocaleString(numberLocale(), { maximumSignificantDigits: 3 })} kW`;
 }

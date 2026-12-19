@@ -3,7 +3,6 @@ import React from "react";
 import dfimCableIcon from "../images/el-cable-dfim.svg";
 import dfimFConverter2LIcon from "../images/el-fconverter-2L-dfim.svg";
 import dfimFConverter3LIcon from "../images/el-fconverter-3L-dfim.svg";
-import dfimFConverterML4QIcon from "../images/el-fconverter-ML-4Q-dfim.svg";
 import applications from "./application";
 import { Cable } from "./cable";
 import {
@@ -98,6 +97,8 @@ export type System = (
 ) & {
   // to make type script access different types for systems
   input: Record<string, Record<string, any>>;
+  // why the results are not shown: a sized system failed a check
+  problems?: string[];
 };
 
 export type SystemKind = System["kind"];
@@ -197,21 +198,6 @@ function customizeSystemModel(
           fconverter: {
             ...fconverter,
             icon: dfimFConverter3LIcon,
-          },
-          cable: {
-            ...model.input.cable,
-            icon: dfimCableIcon,
-          },
-        },
-      };
-    } else if (input.fconverter.type == "4Q-ML-SCHB-VSC") {
-      return {
-        ...model,
-        input: {
-          ...model.input,
-          fconverter: {
-            ...fconverter,
-            icon: dfimFConverterML4QIcon,
           },
           cable: {
             ...model.input.cable,

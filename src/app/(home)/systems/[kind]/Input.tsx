@@ -1,34 +1,48 @@
 "use client";
 
 import { withCandidates } from "@/model/sizing";
-import { createSystem, updateParam } from "@/model/store";
+import { updateParam } from "@/model/store";
 import { System } from "@/model/system";
-import { useRouter } from "next/navigation";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import Candidates from "./Candidates";
 import DfimExportActions from "./DfimExportActions";
 import Errors from "./Errors";
 import Graph from "./Graph";
 import Param from "./Param";
+import Progress from "./Progress";
 import Schema from "./Schema";
 import { SystemContext } from "./System";
+import TrafoWarning from "./TrafoWarning";
 
 export default function Input({
   setSystem,
+  onInvalidChange,
 }: {
   setSystem: (system: System) => void;
+  onInvalidChange?: (invalid: boolean) => void;
 }) {
   const [errors, setErrors] = useState([] as string[]);
+  // the input field the errors belong to; null for other errors
+  const [errorField, setErrorField] = useState(null as string | null);
   const [showMore, setShowMore] = useState(false);
   const [update, setUpdate] = useState({ exclude: "", count: 0 });
   const { system, model } = useContext(SystemContext);
+  // the motor candidate under the mouse, for the system it was hovered in: a
+  // pick or an input change makes a new system, which ends the highlight even
+  // when no mouse-leave follows (a tap on a phone, a row that was replaced)
+  const [hover, setHover] = useState(
+    null as { system: System; designation: string | null } | null,
+  );
+  const hovered = hover?.system == system ? hover.designation : null;
 
   const resetErrors = () => {
     setUpdate({ exclude: "", count: update.count + 1 });
     setErrors([]);
+    setErrorField(null);
   };
 
-  const router = useRouter();
+  const invalid = errors.length > 0;
+  useEffect(() => onInvalidChange?.(invalid), [invalid, onInvalidChange]);
 
   return (
     <div
@@ -40,15 +54,19 @@ export default function Input({
       }}
     >
       <div>
+        <Progress />
         <Schema
           model={model}
           onSelect={(element) => {
             setErrors([]);
+            setErrorField(null);
             setSystem({ ...system, element });
           }}
         />
+        <TrafoWarning system={system} />
         <div className="border p-2">
-          <div className="grid gap-2 lg:grid-cols-3">
+          {/* on a phone a label and its input share a line, the slider is below */}
+          <div className="grid grid-cols-2 items-center gap-2 lg:grid-cols-3">
             {Object.entries(model.input)
               .filter(([k, _]) => k == system.element)
               .flatMap(([_, v]) => Object.entries(v.params))
@@ -70,60 +88,82 @@ export default function Input({
                       ? model.validate(updated)
                       : [];
                     setErrors(errors);
+                    setErrorField(errors.length > 0 ? k : null);
                     if (errors.length == 0) {
                       setSystem(updated);
                       setUpdate({ exclude: k, count: update.count + 1 });
                     }
                   }}
-                  setErrors={setErrors}
+                  setErrors={(errors) => {
+                    setErrors(errors);
+                    setErrorField(errors.length > 0 ? k : null);
+                  }}
+                  errors={k == errorField ? errors : []}
+                  onRestore={resetErrors}
                 ></Param>
               ))}
           </div>
         </div>
         <DfimExportActions
           system={system}
-          onError={(message) => setErrors([message])}
+          onError={(message) => {
+            setErrors([message]);
+            setErrorField(null);
+          }}
         />
-        <div className="flex gap-2 p-2">
+        <div className="flex flex-wrap gap-2 p-2">
           <button
             className="btn flex-none"
-            onClick={() => setShowMore(!showMore)}
-          >
-            {showMore ? "Less..." : "More..."}
-          </button>
-          <div className="grow" />
-          <button
-            hidden={system.params == null}
-            className="btn flex-none"
-            onClick={() =>
-              router.push(`/systems/${model.kind}/report/?id=${system.id}`)
-            }
-          >
-            Show report
-          </button>
-          <button
-            className="btn"
+            aria-expanded={showMore}
             onClick={() => {
-              const newSystem = createSystem(model);
-              setErrors([]);
-              setSystem(newSystem);
-              setUpdate({ exclude: "", count: update.count + 1 });
-              router.push(`/systems/${model.kind}/?id=${newSystem.id}`);
+              // hiding a field with an error would leave the error unseen,
+              // so the field goes back to its last valid value
+              if (showMore && errors.length > 0) {
+                resetErrors();
+              }
+              setShowMore(!showMore);
             }}
           >
-            Reset
+            {showMore ? "Hide advanced parameters" : "Advanced parameters"}
           </button>
         </div>
-        <div hidden={errors.length == 0}>
+        {system.problems ? (
+          <div
+            className="px-2 pb-2 text-sm text-gray-500 break-normal"
+            data-testid="system.<problems>"
+          >
+            {["The results are not shown:", ...system.problems].join(" ")}
+          </div>
+        ) : null}
+        <div hidden={errors.length == 0 || errorField != null}>
           <Errors errors={errors} handleDismissClick={resetErrors}></Errors>
         </div>
       </div>
-      <div hidden={errors.length != 0}>
-        <Graph />
+      <div
+        className={errors.length != 0 ? "pointer-events-none opacity-40" : ""}
+        aria-hidden={errors.length != 0}
+      >
+        {errors.length != 0 ? (
+          <div className="text-center text-sm">
+            Results for the last valid inputs
+          </div>
+        ) : null}
+        <Graph highlight={hovered} />
       </div>
-      <div className="lg:col-span-2" hidden={errors.length != 0}>
-        <div className="text-2xl">Candidates</div>
+      <div
+        className={
+          "lg:col-span-2" +
+          (errors.length != 0 ? " pointer-events-none opacity-40" : "")
+        }
+        aria-hidden={errors.length != 0}
+      >
+        <h2 className="section-title pt-4">Candidates</h2>
         <Candidates
+          onHover={(kind, designation) => {
+            if (kind == "emachine") {
+              setHover({ system, designation });
+            }
+          }}
           onSelect={(name, candidate) => {
             const updated = {
               ...system,

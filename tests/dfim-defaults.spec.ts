@@ -78,7 +78,7 @@ test("selecting DFIM reconciles the converter and filter defaults", async ({
 
   await page.getByTestId("fconverter.<icon>").click();
   await expect(page.getByLabel("Type:")).toHaveValue("4Q-2L-VSC");
-  await page.getByRole("button", { name: "More..." }).first().click();
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
   await expect(page.getByLabel("Grid side filter:")).toHaveValue("sin");
   await expect(page.getByLabel("Machine side filter:")).toHaveValue("no");
 
@@ -98,7 +98,7 @@ test("DFIM matches the thesis 2.1 MW reference system", async ({ page }) => {
 
   await configureDfimReference(page);
   await page.getByTestId("wind.<icon>").click();
-  await page.getByRole("button", { name: "More..." }).first().click();
+  await page.getByRole("button", { name: "Advanced parameters" }).click();
 
   await expect(page.getByLabel("Power on shaft, kW:")).toHaveValue("2104.1");
   await expect(page.getByLabel("Rated speed of the blades, rpm:")).toHaveValue(
@@ -107,7 +107,7 @@ test("DFIM matches the thesis 2.1 MW reference system", async ({ page }) => {
   await expect(page.getByLabel("Overspeed, rpm:")).toHaveValue("26");
   await expect(page.getByLabel("Rated torque, kNm:")).toHaveValue("939");
   await expect(page.getByTestId("emachine[0].ratedPower")).toContainText(
-    "2500",
+    "2,500",
   );
 });
 
