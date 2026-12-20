@@ -4,17 +4,17 @@ The options of
 [#158](https://github.com/driveconstructor/driveconstructor/pull/158), kept in
 case we want another style later.
 
-| Style              | Home page                  | Schema             |
-| ------------------ | -------------------------- | ------------------ |
-| A. Blue            |                            |                    |
-| B. Black and white | **in the app** (1B and 2A) |                    |
-| C. Before #158     |                            | **in the app** now |
-| D. Side view       |                            |                    |
-| E. Solid           |                            |                    |
-| F. In a circle     |                            |                    |
+| Style              | Home page                  | Schema         |
+| ------------------ | -------------------------- | -------------- |
+| A. Blue            |                            |                |
+| B. Black and white | **in the app** (1B and 2A) | **in the app** |
+| C. Before #158     |                            |                |
+| D. Side view       |                            |                |
+| E. Solid           |                            |                |
+| F. In a circle     |                            |                |
 
-A. Matveev chose 1B and 2A on 2026-12-19. The schema symbols (questions 3-5) are
-not decided yet.
+A. Matveev chose 1B and 2A for the home page on 2026-12-19. The schema uses
+style B for the conveyor, the winch and the turbine to match.
 
 ![Home page pictures, A to F](home-overview.png)
 

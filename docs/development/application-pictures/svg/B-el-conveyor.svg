@@ -3,7 +3,7 @@
   <path d="M36 66H132a34 34 0 0 1 0 68H36a34 34 0 0 1 0-68z"/>
   <circle cx="36" cy="100" r="26"/>
   <circle cx="132" cy="100" r="26"/>
-  <rect x="38" y="30" width="46" height="36" fill="none"/>
+  <rect x="38" y="30" width="46" height="36"/>
   <path d="M104 46H142M131 36L143 46L131 56" stroke-width="3"/>
   <path d="M164 87H200M164 113H200"/>
 </svg>
