@@ -56,8 +56,8 @@ export const WinchGbFcModel: Model<WinchGbFc> = {
   title: "Drive train with speed gearing",
   description: (
     <div>
-      This simple system topology can be used when it is possible to find a
-      motor matching speed of the winch drum and when both, the motor and the
+      This solution can be used when the winch drum has too low rated speed to
+      be matched by an available electric motor and when both, the motor and the
       FC, have similar voltage rating to that of the grid.
     </div>
   ),
@@ -144,8 +144,10 @@ export const WinchGbFcTrModel: Model<WinchGbFcTr> = {
   description: (
     <div>
       This solution can be used when the winch drum has too low rated speed to
-      be matched by an electric motor, and the braking resistor is used for
-      burning energy generated when lowering the weight.
+      be matched by an electric motor, and the transformer is used for matching
+      the voltage in the grid and FC&apos;s rated voltage and for galvanic
+      insulation. The braking resistor is used for burning energy generated when
+      lowering the weight.
     </div>
   ),
   input: {
