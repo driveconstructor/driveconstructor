@@ -12,8 +12,10 @@ import {
 } from "./gearbox-sizing";
 import {
   createMechanism,
+  findConverterCandidates,
   forMotor,
   getTrafoRatio,
+  Mechanism,
   withCandidates,
   withGearbox,
 } from "./sizing";
@@ -134,19 +136,21 @@ function explain(system: System): NoCandidateReasons {
         ? "No cable, so no converter is sized."
         : components.cable == null
           ? "Select a cable to size the converter."
-          : converterReason(
+          : (cableLossReason(system, mechanism) ??
+            converterReason(
               input.fconverter.type,
               components.emachine!.type,
               input.grid.voltage,
               input.fconverter.voltageDerating,
               trafoRatio,
+              input.trafo != null,
               () =>
                 blockingOptions(system, "fconverter", [
                   "gearbox",
                   "emachine",
                   "cable",
                 ]),
-            ));
+            )));
   }
 
   if (candidates.trafo?.length === 0) {
@@ -164,6 +168,7 @@ function converterReason(
   gridVoltage: number,
   derating: number,
   trafoRatio: number,
+  hasTrafo: boolean,
   blockingOptions: () => string[],
 ): string {
   const allowed = converterOptionsList[emachineType];
@@ -178,6 +183,14 @@ function converterReason(
   const range = ranges.find((v) => v.min <= voltage && voltage <= v.max);
   const needs = `the converter must be rated for ${volts(voltage)}${deratingNote(derating)}`;
 
+  // systems without a transformer offer only low-voltage converters; the grid
+  // voltage, not the derated one, as derating is solved otherwise
+  const lowVoltageMax = ranges.filter((v) => v.type == "LV").pop()!.max;
+  const noTrafo =
+    !hasTrafo && gridVoltage > lowVoltageMax
+      ? ` Without a transformer only low-voltage converters (up to ${volts(lowVoltageMax)}) are offered; for this grid choose a system with a transformer.`
+      : "";
+
   if (range == null) {
     const below = ranges.filter((v) => v.max < voltage).pop();
     const above = ranges.find((v) => v.min > voltage);
@@ -185,16 +198,34 @@ function converterReason(
       `No converter voltage fits: ${needs}, ` +
       (below && above
         ? `between the ${span([below])} and ${span([above])} ranges.`
-        : `outside the converter voltages (${span(ranges)}).`)
+        : `outside the converter voltages (${span(ranges)}).`) +
+      noTrafo
     );
   }
 
   const supported = FConverterVoltageTypes[type];
   if (!supported.includes(range.type)) {
-    return `${type} converters are for ${span(ranges.filter((v) => supported.includes(v.type)))}, and ${needs}.`;
+    return `${type} converters are for ${span(ranges.filter((v) => supported.includes(v.type)))}, and ${needs}.${noTrafo}`;
   }
 
   return withAny(`No ${type} converter fits`, blockingOptions(), "converters");
+}
+
+// the converter current is raised by the cable losses: when converters fit
+// with a lossless cable, the cable is the reason
+function cableLossReason(system: System, mechanism: Mechanism): string | null {
+  const { emachine, cable } = system.components;
+  if (
+    cable!.efficiency100 >= 100 ||
+    findConverterCandidates(system, mechanism, emachine!, 100).length == 0
+  ) {
+    return null;
+  }
+  return `No converter fits because of the cable losses: the cable efficiency is only ${percent(cable!.efficiency100)}, so the cable is too long for this motor current and voltage.`;
+}
+
+function percent(value: number) {
+  return `${value.toLocaleString(numberLocale(), { maximumSignificantDigits: 3 })} %`;
 }
 
 function withAny(start: string, blocking: string[], what: string) {

@@ -38,7 +38,7 @@ export default function SystemReport() {
         <div>
           <div className="grid gap-2 lg:grid-cols-2 print:grid-cols-2">
             <div>
-              <Schema model={model} />
+              <Schema model={model} labels />
               <TrafoWarning system={system} />
               <SystemParams params={system.params} />
             </div>
@@ -76,8 +76,15 @@ function Missing({ system, back }: { system: System; back: string }) {
     >
       <div className="flex items-center gap-1 font-semibold">
         <ExclamationCircleIcon className="h-5" aria-hidden />
-        The system is not complete yet, so it has no results.
+        {system.problems
+          ? "The results are not shown."
+          : "The system is not complete yet, so it has no results."}
       </div>
+      {system.problems?.map((p) => (
+        <p key={p} className="pt-1">
+          {p}
+        </p>
+      ))}
       {next ? <p className="pt-1">{next}.</p> : null}
       <ul className="list-disc pt-1 pl-6">
         {open.map((s) => (

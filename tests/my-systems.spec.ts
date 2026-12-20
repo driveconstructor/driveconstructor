@@ -186,12 +186,12 @@ test("Export and delete", async ({ page }) => {
 
   await page.getByRole("button", { name: "Deselect all" }).click();
   await expect(
-    page.getByText("Select 2 and more systems to compare..."),
+    page.getByText("Select two or more systems to compare."),
   ).toBeVisible();
 
   await page.getByTestId("system[1].<select>").check();
   await expect(
-    page.getByText("Select 2 and more systems to compare..."),
+    page.getByText("Select two or more systems to compare."),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Delete selected" }).click();
