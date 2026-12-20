@@ -30,5 +30,9 @@ belt with boxes, `conveyor-2c` the inclined belt with loose material.
    - home page: `svg/E-pump.svg` to `src/images/app-pump.svg`
    - schema: `svg/D-el-wind.svg` to `src/images/el-wind.svg`
 2. Run `npm run docs:screenshots` and commit the changed guide pictures.
+3. For a schema symbol, also redraw the pictures in
+   `content/docs/exercises/images/` that show it: `cn_em_fc.png` and
+   `cn_gb_em_fc.png` (conveyor), `wt_gb_fc_tr.png` (turbine). Each is a row of
+   the `src/images/el-*.svg` symbols, 200 x 200 px each.
 
 A change of a schema symbol needs A. Matveev's review.
