@@ -8,9 +8,9 @@
   <circle cx="74" cy="107" r="6" stroke-width="2.5"/>
   <circle cx="100" cy="107" r="6" stroke-width="2.5"/>
   <circle cx="126" cy="107" r="6" stroke-width="2.5"/>
-  <rect x="44" y="52" width="44" height="40" fill="#bfdbfe"/>
+  <rect x="44" y="52" width="44" height="40" fill="#fff"/>
   <path d="M60 52v12h12v-12" stroke-width="2.5"/>
-  <rect x="112" y="62" width="36" height="30" fill="#bfdbfe"/>
+  <rect x="112" y="62" width="36" height="30" fill="#fff"/>
   <path d="M124 62v12h12v-12" stroke-width="2.5"/>
   <path d="M66 148V180M134 148V180"/>
   <path d="M14 180H186"/>

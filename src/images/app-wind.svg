@@ -2,7 +2,7 @@
   fill="none" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
   <path d="M96 86L90 180M104 86L110 180"/>
   <path d="M50 180H150"/>
-  <g fill="#bfdbfe">
+  <g fill="#fff">
     <path transform="rotate(14 100 78)" d="M95 70C86 50 92 26 101 8C107 28 110 50 105 70z"/>
     <path transform="rotate(134 100 78)" d="M95 70C86 50 92 26 101 8C107 28 110 50 105 70z"/>
     <path transform="rotate(254 100 78)" d="M95 70C86 50 92 26 101 8C107 28 110 50 105 70z"/>
