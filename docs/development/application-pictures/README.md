@@ -16,6 +16,12 @@ case we want another style later.
 A. Matveev chose 1B and 2A for the home page on 2026-12-19. The schema uses
 style B for the conveyor, the winch and the turbine to match.
 
+The schema winch changed on 2026-12-21: style B's drum read as a ladder at
+schema size, so the app uses option 4 below, a drum in side view with a load
+(`svg/winch-4-el-winch.svg`). Style B's winch is still `svg/B-el-winch.svg`.
+
+![Schema winch, options 1 to 4](schema-winch-options.png)
+
 ![Home page pictures, A to F](home-overview.png)
 
 ![Schema symbols, A to F](schema-overview.png)
