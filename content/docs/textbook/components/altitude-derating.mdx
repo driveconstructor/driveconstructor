@@ -55,3 +55,8 @@ _Table 2. Voltage derating $$k_v$$ as function of altitude._
 As the cable between the machine and the converter can be long (in special cases
 up to several km) the altitude can be quite different for the machine and the
 converter.
+
+At high altitude a motor may need insulation for a higher voltage. On a 400 V
+supply at 2240 m, for example, _DriveConstructor_ chooses a 660 V motor. The
+supply is still 400 V, so the motor current is calculated at 400 V. The cable,
+the converter and the transformer are chosen for this current.

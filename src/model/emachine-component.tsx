@@ -44,6 +44,7 @@ export type EMachineComponent = {
   ratedCurrent: number;
   ratedTorque: number;
   workingCurrent: number;
+  workingVoltage: number;
   torqueOverload: number;
   cosFi100: number;
   cosFi75: number;
@@ -102,6 +103,10 @@ export const EMachineComponentModel: ComponentModel<EMachineComponent> = {
     },
     workingCurrent: {
       label: "Working current, A",
+      advanced: true,
+    },
+    workingVoltage: {
+      label: "Working voltage, V",
       advanced: true,
     },
     torqueOverload: {

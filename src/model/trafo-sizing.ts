@@ -49,9 +49,8 @@ export function findTrafoCandidates(
   trafo: Trafo,
   emachine: EMachineComponent,
 ): TrafoComponent[] {
-  return Voltage.filter(
-    (voltageLVmax) => voltageLVmax >= splitRange(trafo.sideVoltageLV).max,
-  )
+  const sideVoltageLVmax = splitRange(trafo.sideVoltageLV).max;
+  return Voltage.filter((voltageLVmax) => voltageLVmax >= sideVoltageLVmax)
     .flatMap((voltageLVmax) =>
       Voltage.filter(
         (voltageHVmax) => voltageHVmax >= trafo.sideVoltageHV,
@@ -74,8 +73,11 @@ export function findTrafoCandidates(
                         const currentHVmax =
                           (ratedPower * 1000) /
                           (Math.sqrt(3) * trafo.sideVoltageHV);
+                        // likewise the LV winding: at most the top of its
+                        // chosen range, not the voltage class above it
                         const currentLVmax =
-                          (ratedPower * 1000) / (Math.sqrt(3) * voltageLVmax);
+                          (ratedPower * 1000) /
+                          (Math.sqrt(3) * sideVoltageLVmax);
                         const efficiency100 =
                           (0.98 + (0.005 * (ratedPower / 1000)) / 15) * 100;
                         const weight =

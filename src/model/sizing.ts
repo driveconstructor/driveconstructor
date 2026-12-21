@@ -178,8 +178,8 @@ function findEMachineCandidates(
   system: System,
 ): EMachineComponent[] {
   const typeSpeedAndTorqueList = findTypeSpeedTorque(emachine.type, mechanism);
-  const deratedVoltage = grid.voltage / emachine.voltageDerating / trafoRatio;
-  const voltageY = findVoltageY(deratedVoltage);
+  const supplyVoltage = grid.voltage / trafoRatio;
+  const voltageY = findVoltageY(supplyVoltage / emachine.voltageDerating);
   if (voltageY == null) {
     return [];
   }
@@ -188,6 +188,7 @@ function findEMachineCandidates(
     emachine,
     typeSpeedAndTorqueList,
     voltageY,
+    supplyVoltage,
     mechanism.torqueOverload,
     system,
   );

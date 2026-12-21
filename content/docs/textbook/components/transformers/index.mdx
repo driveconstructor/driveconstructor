@@ -48,10 +48,10 @@ two separate windings, also for 3-winding transformers:
 
 These values are an assumption. The short-circuit impedance of a real converter
 transformer is set by the drive maker for each project and is often higher; no
-typical value for converter transformers was found (one drive maker asks for
-4–6 % for 12-pulse operation). A higher $$u_k$$ gives a lower short-circuit
-power on the LV side and therefore a higher voltage distortion than
-DriveConstructor estimates.
+typical value for converter transformers was found (one drive maker asks for 4–6
+% for 12-pulse operation). A higher $$u_k$$ gives a lower short-circuit power on
+the LV side and therefore a higher voltage distortion than DriveConstructor
+estimates.
 
 ### Voltages at higher voltage (HV) side and lower voltage (LV) side
 
@@ -80,6 +80,9 @@ so a higher class does not require a larger rated power.
 The ranges can be chosen from the following: 380-440, 650-700, 2400-2500,
 2900-3100, 3200-3400, 4100-4200, 5900-6700 V. Choose range which fits FC
 voltage. Default setting is "any".
+
+The current of the LV winding is calculated at the highest voltage of the chosen
+range, not at the voltage class above it.
 
 ### Transformation ratio
 
