@@ -229,8 +229,8 @@
   }
 
   img[alt="doc-afe-dc2l-dfe"] {
-    width: 20%;
-    height: 20%;
+    width: 40%;
+    height: 40%;
   }
 
   img[alt="doc-afe-dc2l-dfe12-ing"] {
@@ -239,8 +239,8 @@
   }
 
   img[alt="doc-afe-dc2l-dfe12"] {
-    width: 20%;
-    height: 20%;
+    width: 40%;
+    height: 40%;
   }
 
   img[alt="doc-afe-dc2l-afe-ing"] {
@@ -249,8 +249,8 @@
   }
 
   img[alt="doc-afe-dc2l-afe"] {
-    width: 20%;
-    height: 20%;
+    width: 40%;
+    height: 40%;
   }
 
   img[alt="doc-afe-dc3l-dfe12-ing"] {
@@ -259,8 +259,8 @@
   }
 
   img[alt="doc-afe-dc3l-afe12"] {
-    width: 20%;
-    height: 20%;
+    width: 40%;
+    height: 40%;
   }
 
   img[alt="doc-afe-dc3l-afe-ing"] {
@@ -269,8 +269,8 @@
   }
 
   img[alt="doc-afe-dc3l-afe"] {
-    width: 20%;
-    height: 20%;
+    width: 40%;
+    height: 40%;
   }
 
   img[alt="doc-schb-2"] {
@@ -284,8 +284,8 @@
   }
 
   img[alt="doc-sc-hb-simple2"] {
-    width: 20%;
-    height: 20%;
+    width: 40%;
+    height: 40%;
   }
 
   img[alt="doc-schb-afe-cell"] {
@@ -294,8 +294,8 @@
   }
 
   img[alt="doc-sc-hb-simple3"] {
-    width: 20%;
-    height: 20%;
+    width: 40%;
+    height: 40%;
   }
 
   img[alt="doc-fc-lo-ho"] {
@@ -914,5 +914,20 @@
   img[src*="match-wrong"],
   img[src*="match-right"] {
     width: 232px;
+  }
+
+  /* the converters' icon designations: larger on a phone, where 40 % of the
+     column is too small to read the labels */
+  @media (max-width: 640px) {
+    img[alt="doc-afe-dc2l-dfe"],
+    img[alt="doc-afe-dc2l-dfe12"],
+    img[alt="doc-afe-dc2l-afe"],
+    img[alt="doc-afe-dc3l-afe12"],
+    img[alt="doc-afe-dc3l-afe"],
+    img[alt="doc-sc-hb-simple2"],
+    img[alt="doc-sc-hb-simple3"] {
+      width: 80%;
+      height: 80%;
+    }
   }
 }
