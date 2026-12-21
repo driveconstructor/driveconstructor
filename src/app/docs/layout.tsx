@@ -17,20 +17,18 @@ export default function Layout({ children }: { children: ReactNode }) {
       >
         <DocsLayout
           tree={source.pageTree}
-          sidebar={{
-            tabs: [
-              {
-                title: "Text book",
-                description: "Text book description",
-                url: "/docs/textbook",
-              },
-              {
-                title: "Exercises",
-                description: "Exercises description",
-                url: "/docs/exercises",
-              },
-            ],
-          }}
+          tabs={[
+            {
+              title: "Text book",
+              description: "Text book description",
+              url: "/docs/textbook",
+            },
+            {
+              title: "Exercises",
+              description: "Exercises description",
+              url: "/docs/exercises",
+            },
+          ]}
           {...baseOptions}
         >
           {children}
