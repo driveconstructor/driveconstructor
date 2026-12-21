@@ -1,10 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"
   fill="none" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M14 86H50M14 114H50M14 78V122" />
-  <path d="M116 60V30M152 78V30M108 30H160"/>
-  <path d="M152 76A58 58 0 1 1 116 59"/>
-  <circle cx="100" cy="114" r="36" fill="#bfdbfe"/>
-  <path d="M88 94L122 114L88 134z" fill="#fff"/>
-  <path d="M70 164L58 180M142 162L154 180"/>
-  <path d="M44 180H168"/>
+  <path d="M14 88H52M14 120H52M14 78V130"/>
+  <path d="M120 58V26M152 104V26M110 26H162"/>
+  <path d="M70 146L58 180M130 146L142 180M40 180H160"/>
+  <circle cx="100" cy="104" r="52" fill="#bfdbfe"/>
+  <path d="M80 70V138L138 104Z" fill="#fff"/>
 </svg>
