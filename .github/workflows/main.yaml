@@ -7,14 +7,15 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
-# Pushes to main deploy to staging one at a time. Each pull request gets its own
-# group, so PR runs can't cancel a deploy and a new push replaces the PR's
-# older run.
+# A newer run replaces an older one that is still running: a push to main
+# cancels the older deploy, as the newer one deploys everything again, and a
+# push to a pull request cancels that PR's older run. Each pull request has its
+# own group, so PR runs never cancel a deploy.
 concurrency:
   group:
     ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) ||
     'pages' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   build:
