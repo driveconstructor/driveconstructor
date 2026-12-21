@@ -1,5 +1,10 @@
 import { createMDX } from "fumadocs-mdx/next";
 
+// The build time, set once: Next.js loads this file in several processes, and
+// the page and /version.json must show the same time (NewVersionNote). The
+// processes it starts inherit the variable.
+process.env.DC_BUILD_AT ??= new Date().toISOString();
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "export",
@@ -8,7 +13,7 @@ const nextConfig = {
   basePath: "",
   distDir: "out",
   env: {
-    build_at: new Date().toISOString(),
+    build_at: process.env.DC_BUILD_AT,
   },
 };
 

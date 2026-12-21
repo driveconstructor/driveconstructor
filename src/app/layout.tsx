@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { Inter } from "next/font/google";
 import favicon from "../images/logo.svg";
+import NewVersionNote from "./NewVersionNote";
 import "./global.css";
 
 const inter = Inter({
@@ -36,7 +37,10 @@ export default function RootLayout({
       <head>
         <meta httpEquiv="Content-Security-Policy" content={cspHeader} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <NewVersionNote />
+      </body>
     </html>
   );
 }

@@ -9,7 +9,6 @@ import Link from "next/link";
 import React from "react";
 import { logo, title } from "./branding.mjs";
 import { DialogProvider } from "./Dialog";
-import NewVersionNote from "./NewVersionNote";
 
 export const metadata = {
   title,
@@ -92,7 +91,6 @@ export default function RootLayout({
       <main className="mb-auto px-4">
         <DialogProvider>{children}</DialogProvider>
       </main>
-      <NewVersionNote />
       <footer className="flex flex-wrap justify-end gap-x-3 p-2 text-xs sm:gap-x-1">
         {/* on a phone the parts wrap, so the dots between them are left out */}
         <span>

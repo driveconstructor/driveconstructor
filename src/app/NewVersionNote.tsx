@@ -10,8 +10,30 @@ const INTERVAL = 60_000;
 
 let checked = 0;
 
-// whether the site has a newer build than this page; null when not checked
-async function siteIsNewer(): Promise<boolean | null> {
+// The site build that a Reload, or Close, already answered: GitHub can serve
+// the old page for up to 10 minutes after an update, so a reload may bring it
+// back. The note then waits for the next update instead of coming back.
+const ANSWERED = "dc-new-version-answered";
+
+const answered = () => {
+  try {
+    return sessionStorage.getItem(ANSWERED);
+  } catch {
+    return null;
+  }
+};
+
+const answer = (build: string) => {
+  try {
+    sessionStorage.setItem(ANSWERED, build);
+  } catch {
+    // storage blocked: the note may come back after a reload
+  }
+};
+
+// the site's build when it is newer than this page's; null otherwise or when
+// not checked
+async function newerSiteBuild(): Promise<string | null> {
   if (BUILD == null || Date.now() - checked < INTERVAL) {
     return null;
   }
@@ -23,7 +45,9 @@ async function siteIsNewer(): Promise<boolean | null> {
     }
     const { build } = await response.json();
     // newer only: a cached, older version.json is no reason to reload
-    return typeof build == "string" && build > BUILD;
+    return typeof build == "string" && build > BUILD && build != answered()
+      ? build
+      : null;
   } catch {
     // offline or blocked: try again at the next check
     return null;
@@ -36,14 +60,14 @@ async function siteIsNewer(): Promise<boolean | null> {
  * Never reloads by itself, so nothing the visitor is doing is interrupted.
  */
 export default function NewVersionNote() {
-  const [newer, setNewer] = useState(false);
+  const [newer, setNewer] = useState<string | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
     const check = () =>
-      siteIsNewer().then((isNewer) => {
-        if (isNewer) {
-          setNewer(true);
+      newerSiteBuild().then((build) => {
+        if (build != null) {
+          setNewer(build);
         }
       });
     const onVisible = () => {
@@ -56,7 +80,7 @@ export default function NewVersionNote() {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [pathname]);
 
-  if (!newer) {
+  if (newer == null) {
     return null;
   }
   return (
@@ -68,9 +92,24 @@ export default function NewVersionNote() {
       <button
         type="button"
         className="btn btn-sm btn-primary"
-        onClick={() => window.location.reload()}
+        onClick={() => {
+          answer(newer);
+          window.location.reload();
+        }}
       >
         Reload
+      </button>
+      <button
+        type="button"
+        aria-label="Close"
+        title="Close"
+        className="-mr-2 rounded px-2 text-lg leading-none text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+        onClick={() => {
+          answer(newer);
+          setNewer(null);
+        }}
+      >
+        ×
       </button>
     </div>
   );
