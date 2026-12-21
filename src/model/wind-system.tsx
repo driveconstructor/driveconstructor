@@ -137,9 +137,9 @@ export const WindGbFcTrModel: Model<WindGbFcTr> = {
   description: (
     <div>
       This solution can be used when the turbine blades have too low rated speed
-      to be matched by the double-fed machine, and the transformer is used for
-      matching the voltage in the grid and FC&apos;s and for galvanic
-      insulation.
+      to be matched by an available generator, and the transformer is used for
+      matching the voltage in the grid and FC&apos;s rated voltage and for
+      galvanic insulation.
     </div>
   ),
   input: {
