@@ -36,6 +36,8 @@ Check it yourself:
 
 **Question 1.** Is the new SYS-1 answer what you expect students to find?
 
+_Waiting for the answer._
+
 ## SYS-3. THD
 
 THD(u) changes because of the THD(u) fix (#106: the ×100 error, and THD(u) at
@@ -66,6 +68,8 @@ These are the answers you saw in #106, with slightly higher THD(u) values
 because of the smaller transformer.
 
 **Question 2.** Is the new SYS-3 answer what you expect students to find?
+
+**Answer (A. Matveev, 2026-12-22): yes.**
 
 ## How to answer
 
