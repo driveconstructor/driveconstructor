@@ -34,8 +34,10 @@ test("an old page after Reload, or Close, waits for the next update", async ({
   // GitHub still serves the old page: the reload brings it back
   await page.route("**/version.json", serve(NEWER));
   await page.goto("/");
+  // listen before the reload: it can ask for version.json before it is done
+  let checked = page.waitForRequest("**/version.json");
   await note(page).getByRole("button", { name: "Reload" }).click();
-  await page.waitForRequest("**/version.json");
+  await checked;
   await page.waitForTimeout(500);
   await expect(note(page)).toHaveCount(0);
 
@@ -46,8 +48,9 @@ test("an old page after Reload, or Close, waits for the next update", async ({
   await expect(note(page)).toBeVisible();
   await note(page).getByRole("button", { name: "Close" }).click();
   await expect(note(page)).toHaveCount(0);
+  checked = page.waitForRequest("**/version.json");
   await page.reload();
-  await page.waitForRequest("**/version.json");
+  await checked;
   await page.waitForTimeout(500);
   await expect(note(page)).toHaveCount(0);
 });
