@@ -49,6 +49,20 @@ export function isWithinDfimSpeedRange(
   );
 }
 
+// The largest rated torque offered. A motor that must be larger for the
+// overload is not oversized: at a low duty the overload, not the heating,
+// sets its size.
+function maximumRatedTorque(
+  type: EMachineTypeAlias,
+  mechanism: Mechanism,
+): number {
+  const forOverload = (mechanism.torqueOverload ?? 0) / getTorqueOverload(type);
+  return Math.max(
+    mechanism.maximumRatedTorque ?? mechanism.ratedTorque / 0.6,
+    forOverload / 0.6,
+  );
+}
+
 export function findTypeSpeedTorque(
   type: EMachineTypeAlias | null,
   mechanism: Mechanism,
@@ -81,8 +95,7 @@ export function findTypeSpeedTorque(
             isWithinDfimSpeedRange(mechanism.ratedSpeed, o.ratedSynchSpeed)) &&
           o.ratedSpeed <= mechanism.ratedSpeed * 2 &&
           o.ratedTorque >= mechanism.ratedTorque &&
-          o.ratedTorque <
-            (mechanism.maximumRatedTorque ?? mechanism.ratedTorque / 0.6) &&
+          o.ratedTorque < maximumRatedTorque(o.type, mechanism) &&
           o.ratedTorque * o.ratedSpeed >=
             mechanism.ratedSpeed * mechanism.ratedTorque &&
           (mechanism.ratedMinimalSpeed == null ||
