@@ -56,7 +56,12 @@ less than half of the direct drive.
 **Question 2.** Is the gearbox with a 2000 kW motor the right lowest-cost answer
 for case 3?
 
-**Answer (A. Matveev, 2026-12-24): does not know.**
+**Answer (A. Matveev, 2026-12-24): does not know. Decision (owner, 2026-12-24):
+yes.** The 2000 kW motor is the closest one in the catalog: low-voltage SCIMs at
+500–600 rpm go up to about 500 kW, and at 100 rpm a 1000 rpm motor may carry
+only 60 % of its torque. Open question for after the release: the model applies
+this low-speed limit to forced-ventilated motors (IC416) too; it did so before
+this release as well.
 
 ## Question 3. WT-2, 1 MW turbine, lowest cost
 
@@ -80,7 +85,10 @@ becomes the cheapest. The 500 kW turbine keeps its answer.
 **Question 3.** Is it right that the DFIM is now the cheapest for the 1 MW
 turbine?
 
-**Answer (A. Matveev, 2026-12-24): does not know.**
+**Answer (A. Matveev, 2026-12-24): does not know. Decision (owner, 2026-12-24):
+yes.** At full torque the generator draws its rated current, so its converter
+must be sized for it; with another gear ratio, which the exercise asks students
+to try, the SCIM runs closer to its rated speed.
 
 ## For information, no question
 
@@ -102,5 +110,4 @@ turbine?
 
 ## How to answer
 
-Reply "1 yes, 2 yes, 3 yes" if all are right. If something is wrong, tell us
-which line. After this round the release can go out.
+All three answered on 2026-12-24; the release can go out.
