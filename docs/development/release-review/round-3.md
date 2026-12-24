@@ -108,6 +108,6 @@ to try, the SCIM runs closer to its rated speed.
   Some motors and converters change size, and the numbers students record change
   with them.
 
-## How to answer
+## Status
 
 All three answered on 2026-12-24; the release can go out.
