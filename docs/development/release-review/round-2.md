@@ -40,6 +40,8 @@ For the narrow passage: the motors' axial lengths are 2.17 m (400 rpm), 2.30 m
 
 **Question 1.** Is the new C-1 answer what you expect students to find?
 
+**Answer (A. Matveev, 2026-12-24): yes.**
+
 ## C-2. Design for applications with different duties
 
 50 kNm, 75–150 rpm, helical gearbox 1:5. The table of the exercise:
@@ -67,6 +69,8 @@ Staging:
 
 **Question 2.** Is the new C-2 answer what you expect students to find?
 
+**Answer (A. Matveev, 2026-12-24): yes.**
+
 ## EM-10. Thermal capacity & insulation class
 
 9 kNm, 200–230 rpm, 690 V grid, direct drive.
@@ -88,6 +92,18 @@ Staging:
 [80 %](https://driveconstructor-staging.github.io/systems/conveyor-fc/?values=%5B%5B%22conveyor%22%2C%22ratedTorque%22%2C9%5D%2C%5B%22conveyor%22%2C%22maximumSpeed%22%2C230%5D%2C%5B%22conveyor%22%2C%22minimalSpeed%22%2C200%5D%2C%5B%22conveyor%22%2C%22duty%22%2C80%5D%2C%5B%22grid%22%2C%22voltage%22%2C690%5D%5D).
 
 **Question 3.** Is the new EM-10 answer what you expect students to find?
+
+**Answer (A. Matveev, 2026-12-24): yes.** Students keep the default overload of
+20 %; the numbers above use it.
+
+## Also answered on 2026-12-24
+
+- **FC-2, pump 4 (5 MW):** with the converter rule of #129 (102 % at 30 °C), no
+  converter in the list is large enough for an induction motor; only a PM motor
+  works. A. Matveev: "It is OK for the exercise."
+- **A low duty still gives a motor (#173):** A. Matveev: "At any duty there
+  should be selected some motor. The closest suitable motor shouldn't be
+  rejected because it is 'too large'."
 
 ## How to answer
 
