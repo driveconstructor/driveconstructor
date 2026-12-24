@@ -186,6 +186,25 @@ with your own git credentials, so you need write access to the
 `driveconstructor-experimental` organization. The demo site holds one branch at
 a time, and the footer shows the deployed commit.
 
+### Release to production
+
+Production is updated by a pull request into
+`driveconstructor/driveconstructor.github.io`. Do not merge the staging
+repository into it directly: that deletes `CNAME`, and with it the
+driveconstructor.com domain, and the older files that open pages still ask for.
+Prepare a release branch instead:
+
+```
+.github/scripts/prepare-release.sh
+.github/scripts/prepare-release.sh --push <staging commit>
+```
+
+The first command only builds the branch in a temporary folder and prints a
+summary: the staging commit, its test result, what was merged to `main` later
+and is not included, and any page the release would remove. The second publishes
+the branch for the staging commit that was checked; open the pull request from
+it by hand. To roll back, revert the merge in the production repository.
+
 ## Reference implementation
 
 The reference implementation for
