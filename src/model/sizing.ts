@@ -177,23 +177,48 @@ function findEMachineCandidates(
   trafoRatio: number,
   system: System,
 ): EMachineComponent[] {
-  const typeSpeedAndTorqueList = findTypeSpeedTorque(emachine.type, mechanism);
   const supplyVoltage = grid.voltage / trafoRatio;
   const voltageY = findVoltageY(supplyVoltage / emachine.voltageDerating);
   if (voltageY == null) {
     return [];
   }
 
-  const catalog = findEmCandidates(
-    emachine,
-    typeSpeedAndTorqueList,
-    voltageY,
-    supplyVoltage,
-    mechanism.torqueOverload,
-    system,
-  );
+  const catalog = (m: Mechanism) =>
+    findEmCandidates(
+      emachine,
+      findTypeSpeedTorque(emachine.type, m),
+      voltageY,
+      supplyVoltage,
+      m.torqueOverload,
+      system,
+    );
 
-  return distinctEmBySecondaryParams(catalog);
+  let candidates = catalog(mechanism);
+  if (candidates.length == 0) {
+    // Every motor that fits is larger than the limit on oversizing allows:
+    // offer the closest one of each type and speed instead of none. A.
+    // Matveev, 2026-12-24: "The closest suitable motor shouldn't be rejected
+    // because it is too large."
+    candidates = closestOfEachTypeAndSpeed(
+      catalog({ ...mechanism, maximumRatedTorque: Infinity }),
+    );
+  }
+
+  return distinctEmBySecondaryParams(candidates);
+}
+
+function closestOfEachTypeAndSpeed(
+  candidates: EMachineComponent[],
+): EMachineComponent[] {
+  const key = (c: EMachineComponent) => `${c.type} ${c.ratedSynchSpeed}`;
+  const smallest = new Map<string, number>();
+  for (const c of candidates) {
+    const found = smallest.get(key(c));
+    if (found == null || c.ratedPower < found) {
+      smallest.set(key(c), c.ratedPower);
+    }
+  }
+  return candidates.filter((c) => c.ratedPower == smallest.get(key(c)));
 }
 
 // keeps a selected component only if it is still one of the candidates, so a
