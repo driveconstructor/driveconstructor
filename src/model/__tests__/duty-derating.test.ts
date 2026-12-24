@@ -28,3 +28,21 @@ test("duty and torque derating size the motor of a conveyor", () => {
   // 50 °C ambient: torque derating 0.92
   expect(motors(["emachine", "ambientTemperature", 50])).toBe(900);
 });
+
+test("a low duty still gives a motor that carries the overload", () => {
+  // the default direct drives, 20 % overload; no motor was offered at 50 %
+  for (const [kind, element, power] of [
+    ["conveyor-fc", "conveyor", 90],
+    ["winch-fc", "winch", 45],
+  ] as const) {
+    const model = getModel(kind);
+    const system = updateParam(
+      model,
+      { ...buildSystem(model), element },
+      "duty",
+      50,
+    );
+    const motors = system.candidates.emachine!;
+    expect(Math.min(...motors.map((em) => em.ratedPower))).toBe(power);
+  }
+});
