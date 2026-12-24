@@ -87,18 +87,15 @@ function explain(system: System): NoCandidateReasons {
     } else if (
       findTypeSpeedTorque(input.emachine.type, mechanism).length == 0
     ) {
-      // the load power, to tell a load below the smallest motor or above the
-      // largest one (a motor is not oversized more than 1 / 0.6 in torque)
+      // the load power, to tell a load above the largest motor (a load below
+      // the smallest one gets the smallest motor)
       const power = (mechanism.ratedTorque * mechanism.ratedSpeed) / 9550;
-      const smallest = ERatedPower[0];
       const largest = ERatedPower[ERatedPower.length - 1];
       reasons.emachine =
         `No motor rating for ${torque(mechanism.ratedTorque)} at ${rpm(mechanism.ratedSpeed)}` +
-        (power < smallest * 0.6
-          ? `: the load (${kW(power)}) is below the smallest motor, ${smallest} kW, which would be oversized more than 1.67 times.`
-          : power > largest
-            ? `: the load (${kW(power)}) is above the largest motor, ${number(largest)} kW.`
-            : ".");
+        (power > largest
+          ? `: the load (${kW(power)}) is above the largest motor, ${number(largest)} kW.`
+          : ".");
     } else if (onlyDfimWithOtherProtection(system)) {
       reasons.emachine =
         "Only a DFIM fits, and DFIM is not offered with IP21/23 protection. Choose IP54/55.";

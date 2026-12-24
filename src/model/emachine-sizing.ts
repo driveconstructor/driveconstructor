@@ -53,6 +53,32 @@ export function findTypeSpeedTorque(
   type: EMachineTypeAlias | null,
   mechanism: Mechanism,
 ): TypeSpeedTorque[] {
+  const offered = typeSpeedTorque(type, mechanism);
+  if (offered.length > 0 || mechanism.maximumRatedTorque === Infinity) {
+    return offered;
+  }
+  // Every motor that fits is larger than the limit on oversizing allows: offer
+  // the closest one of each type and speed instead of none (A. Matveev,
+  // 2026-12-24: "The closest suitable motor shouldn't be rejected because it
+  // is too large").
+  const closest = new Map<string, TypeSpeedTorque>();
+  for (const o of typeSpeedTorque(type, {
+    ...mechanism,
+    maximumRatedTorque: Infinity,
+  })) {
+    const key = `${o.type} ${o.ratedSynchSpeed}`;
+    const found = closest.get(key);
+    if (found == null || o.ratedTorque < found.ratedTorque) {
+      closest.set(key, o);
+    }
+  }
+  return [...closest.values()];
+}
+
+function typeSpeedTorque(
+  type: EMachineTypeAlias | null,
+  mechanism: Mechanism,
+): TypeSpeedTorque[] {
   return ERatedSynchSpeed.flatMap((ratedSynchSpeed) =>
     EMachineType.filter((t) => type == null || t == type).flatMap((type) =>
       ERatedPower.map((ratedPower) => {
