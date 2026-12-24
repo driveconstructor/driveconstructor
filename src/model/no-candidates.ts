@@ -85,7 +85,10 @@ function explain(system: System): NoCandidateReasons {
     if (voltageY == null) {
       reasons.emachine = `The motor would need ${volts(voltage)}${deratingNote(derating)}, above the highest motor voltage (${volts(Voltage[Voltage.length - 1])} + 5 %).`;
     } else if (
-      findTypeSpeedTorque(input.emachine.type, mechanism).length == 0
+      findTypeSpeedTorque(input.emachine.type, {
+        ...mechanism,
+        maximumRatedTorque: Infinity,
+      }).length == 0
     ) {
       // the load power, to tell a load above the largest motor (a load below
       // the smallest one gets the smallest motor)

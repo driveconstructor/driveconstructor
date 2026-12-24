@@ -40,3 +40,16 @@ test("a wide speed range that needs a larger motor still gets one", () => {
   expect(Math.min(...offered)).toBe(200);
   expect(offered.length).toBeLessThan(5);
 });
+
+test("the closest motor that also carries the overload is offered", () => {
+  // small winch at 50 % duty: the smallest motor above the limit cannot carry
+  // the overload, the next larger one can
+  const offered = motors("winch-fc", [
+    ["winch", "emptyDrumDiameter", 0.1],
+    ["winch", "fullDrumDiameter", 0.1],
+    ["winch", "forceOnLine", 10],
+    ["winch", "speedOfLine", 0.5],
+    ["winch", "duty", 50],
+  ]);
+  expect(offered).toContain(5.5);
+});
