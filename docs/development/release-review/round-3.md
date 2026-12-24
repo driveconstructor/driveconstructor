@@ -31,6 +31,8 @@ not fit and go on to the other motor types; now the SCIM fits.
 **Question 1.** Is it right that the SCIM now fits in EM-9? If not, how should
 the exercise change, for example a different shaft height?
 
+**Answer (A. Matveev, 2026-12-24): yes.**
+
 ## Question 2. C-4, case 3 (20–100 rpm, 50 kNm)
 
 The exercise asks for the lowest investment cost, with or without a gearbox.
@@ -54,6 +56,8 @@ less than half of the direct drive.
 **Question 2.** Is the gearbox with a 2000 kW motor the right lowest-cost answer
 for case 3?
 
+**Answer (A. Matveev, 2026-12-24): does not know.**
+
 ## Question 3. WT-2, 1 MW turbine, lowest cost
 
 Planetary-planetary-helical gearbox 1:100, transformer, 10 kV grid.
@@ -75,6 +79,8 @@ becomes the cheapest. The 500 kW turbine keeps its answer.
 
 **Question 3.** Is it right that the DFIM is now the cheapest for the 1 MW
 turbine?
+
+**Answer (A. Matveev, 2026-12-24): does not know.**
 
 ## For information, no question
 
