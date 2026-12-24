@@ -6,8 +6,9 @@ other 103 exercise cases on the website today with the version to be released.
 In most of them the components are a little different: converters are often
 larger (#128, #129) and motors often smaller (#150), as in rounds 1 and 2. But
 the answer stays the same: the same option is the cheapest, and the comparison
-the exercise asks for comes out the same way. **Three exercises change their
-answer**, below.
+the exercise asks for comes out the same way. **Two exercises change their
+answer**, below. A third question was withdrawn after the code review, because
+it used the wrong turbine.
 
 ## Question 1. EM-9, shaft height and mounting
 
@@ -63,50 +64,61 @@ only 60 % of its torque. Open question for after the release: the model applies
 this low-speed limit to forced-ventilated motors (IC416) too; it did so before
 this release as well.
 
-## Question 3. WT-2, 1 MW turbine, lowest cost
+## Question 3 (withdrawn). WT-2, 1 MW turbine
 
-Planetary-planetary-helical gearbox 1:100, transformer, 10 kV grid.
-
-| Generator       |                      Today |                         New |
-| --------------- | -------------------------: | --------------------------: |
-| SCIM            | €362,060, converter 800 kW | €397,574, converter 1400 kW |
-| PMSM            | €365,405, converter 800 kW | €394,338, converter 1250 kW |
-| DFIM            | €384,047, converter 200 kW |  €383,510, converter 200 kW |
-| **Lowest cost** |                       SCIM |                    **DFIM** |
-
-The SCIM and PMSM generators run below their base speed, so their current now
-follows the torque (#128) and their converters grow from 800 kW to 1250–1400 kW.
-The DFIM converter carries only the slip power and stays at 200 kW, so the DFIM
-becomes the cheapest. The 500 kW turbine keeps its answer.
-
-[Staging, DFIM](https://driveconstructor-staging.github.io/systems/wind-gb-fc-tr/?values=%5B%5B%22wind%22%2C%22rotorDiameter%22%2C74%5D%2C%5B%22wind%22%2C%22ratedWindSpeed%22%2C8.5%5D%2C%5B%22grid%22%2C%22voltage%22%2C10000%5D%2C%5B%22emachine%22%2C%22type%22%2C%22DFIM%22%5D%2C%5B%22gearbox%22%2C%22numberOfStages%22%2C3%5D%2C%5B%22gearbox%22%2C%22stage1Type%22%2C%22planetary%22%5D%2C%5B%22gearbox%22%2C%22stage1Ratio%22%2C5%5D%2C%5B%22gearbox%22%2C%22stage2Type%22%2C%22planetary%22%5D%2C%5B%22gearbox%22%2C%22stage2Ratio%22%2C5%5D%2C%5B%22gearbox%22%2C%22stage3Type%22%2C%22helical%22%5D%2C%5B%22gearbox%22%2C%22stage3Ratio%22%2C4%5D%5D),
-[staging, SCIM](https://driveconstructor-staging.github.io/systems/wind-gb-fc-tr/?values=%5B%5B%22wind%22%2C%22rotorDiameter%22%2C74%5D%2C%5B%22wind%22%2C%22ratedWindSpeed%22%2C8.5%5D%2C%5B%22grid%22%2C%22voltage%22%2C10000%5D%2C%5B%22emachine%22%2C%22type%22%2C%22SCIM%22%5D%2C%5B%22gearbox%22%2C%22numberOfStages%22%2C3%5D%2C%5B%22gearbox%22%2C%22stage1Type%22%2C%22planetary%22%5D%2C%5B%22gearbox%22%2C%22stage1Ratio%22%2C5%5D%2C%5B%22gearbox%22%2C%22stage2Type%22%2C%22planetary%22%5D%2C%5B%22gearbox%22%2C%22stage2Ratio%22%2C5%5D%2C%5B%22gearbox%22%2C%22stage3Type%22%2C%22helical%22%5D%2C%5B%22gearbox%22%2C%22stage3Ratio%22%2C4%5D%5D).
-
-**Question 3.** Is it right that the DFIM is now the cheapest for the 1 MW
-turbine?
-
-**Answer (A. Matveev, 2026-12-24): does not know. Decision (owner, 2026-12-24):
-yes.** At full torque the generator draws its rated current, so its converter
-must be sized for it; with another gear ratio, which the exercise asks students
-to try, the SCIM runs closer to its rated speed.
+**Withdrawn on 2026-12-24 after the code review.** The question compared a
+turbine from our test cases (74 m rotor at 8.5 m/s: about 730 kW at 15 rpm), not
+the exercise's turbine. With the turbines as WT-2 gives them (500 kW at 20 rpm,
+1 MW at 17 rpm, 3 MW at 15 rpm, gearbox 1:100), the cheapest generator does not
+change: SCIM, PMSM and DFIM, today and in the release. The converters still grow
+(for example 1000 → 1600 kW for the 1 MW PMSM), because the current follows the
+torque (#128).
 
 ## For information, no question
 
-- **WT-1, 2 MW turbine with SCIM:** no converter is large enough any more, as in
-  FC-2 (pump 4), which you accepted. The lightest design, with PMSM, is
-  unchanged.
+- **WT-1:** with the turbines as the exercise gives them (1 MW at 17 rpm, 2 MW
+  at 15 rpm, gearbox 1:100), the lightest gearbox and generator stay the same:
+  PMSM for 1 MW, DFIM for 2 MW (the only one that fits, today as well). An
+  earlier version of this note said the SCIM no longer fits at 2 MW; that was
+  for a 1.5 MW test turbine.
 - **P-6, container height:** today the converter is 37 kW for the 200 kW motor
   at every height, so the price does not depend on where it stands. The motor
   current is now calculated at the real supply voltage (#161): the converter is
   160 kW at 400 and 800 m and, with the altitude derating, 200 kW at 1200 and
   2000 m (€54,347 and about €56,500).
-- **W-3:** the motors with the 1:5 and 1:25 gearboxes are one size smaller (500
-  instead of 560 kW, 315 instead of 355 kW). Whether the wire breaks depends on
-  the inertia, which we did not recalculate.
+- **W-3:** the motors change size, and with them the inertia (1:25 gearbox: 7944
+  → 7094 kgm² referred to the drum). With a simple model of the wire (it
+  stretches at 5 m/s, the torque is removed after 1 s, then the force speeds up
+  the drum and the motor) the wire holds in every design, today and in the
+  release; the largest stretch changes by at most 0.2 m, against 10 m at which
+  it breaks.
 - **Every other exercise** (P-1 to P-5, W-1, W-2, C-3, C-5, SYS-2, SYS-4 to
   SYS-6, EM-1 to EM-8, FC-1, FC-3 to FC-6): the same option is the cheapest.
   Some motors and converters change size, and the numbers students record change
   with them.
+
+## Checked after the code review
+
+- **WT-2, 3 MW** (15 rpm): only the DFIM fits, today and in the release.
+- **WT-3:** the inertia of the drive train referred to the rotor, with the
+  cheapest PM generator: 1 stage 50 t·m² (unchanged), 2 stages 91 → 88 t·m², 3
+  stages 329 → 295 t·m². The order, and so the conclusion, stays; the overspeed
+  numbers change a little.
+- **WT-4:** the lowest cost of energy stays with the 2-stage gearbox and the
+  converter in the nacelle, for the ocean turbine (1 and 3 km) and the river
+  turbine.
+- **WT-5:** the most efficient design under €20,000 is still a 1-stage gearbox
+  with a PMSM, and the cheapest is still a 1-stage gearbox with a SyRM. The
+  lightest design may change: of the gear ratios we tried, a 1-stage PMSM is now
+  the lightest (261 kg) instead of a 2-stage PMSM (275 kg), and the 2-stage PMSM
+  now costs a little over €20,000 (€20,184).
+- **C-4, cases 1, 2 and 4:** the gearbox stays cheaper than the direct drive.
+  The efficiencies at 100 % load change by 0.1 to 1.2 points.
+- **EM-9, other motor types:** the PMSM and SyRM have a 180 mm shaft, today and
+  in the release.
+- **P-6:** the converter now costs about €2,000 more at 1200 and 2000 m than at
+  400 and 800 m. Which container site is cheapest also depends on the cable
+  lengths the student assumes, which the app does not decide.
 
 ## Status
 
