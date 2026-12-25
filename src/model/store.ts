@@ -44,6 +44,12 @@ export function draftId(kind: string) {
 // model fixes. The chosen components are picked again in order by
 // designation (the same product, with recalculated values); a choice that is
 // no longer a candidate ends the selection there. The saved time is kept.
+function roundedPowerName(designation: string) {
+  const parts = designation.split("-");
+  parts[1] = Number(parts[1]).toFixed(0);
+  return parts.join("-");
+}
+
 function recalculate(saved: System): System {
   try {
     let system = withCandidates({
@@ -62,7 +68,13 @@ function recalculate(saved: System): System {
         continue; // not chosen, or the only candidate
       }
       const same = ((system.candidates as any)[name] ?? []).find(
-        (c: { designation: string }) => c.designation == chosen.designation,
+        (c: { designation: string; ratedPower?: number }) =>
+          c.designation == chosen.designation ||
+          // motors saved before 2026-12-25 had the power rounded ("IM-2-…"
+          // for 1.5 and 2.2 kW): the rounded name and the same power
+          (name == "emachine" &&
+            c.ratedPower == chosen.ratedPower &&
+            roundedPowerName(c.designation) == chosen.designation),
       );
       if (same == null) {
         break;

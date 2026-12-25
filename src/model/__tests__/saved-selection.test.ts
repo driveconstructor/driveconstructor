@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from "@jest/globals";
 import { withCandidates } from "../sizing";
-import { buildSystem, getSystem, saveSystem } from "../store";
+import { buildSystem, getSystem, saveSystem, updateParam } from "../store";
 import { getModel } from "../system";
 
 beforeEach(() => localStorage.clear());
@@ -63,4 +63,25 @@ test("a saved system keeps a filter that is no longer offered", () => {
   expect(reopened.input).toEqual(system.input);
   expect(reopened.components).toEqual(system.components);
   expect(reopened.params).toEqual(system.params);
+});
+
+test("a saved small motor is found by its old rounded name", () => {
+  // before 2026-12-25 a 1.1 kW motor was named "IM-1-…"
+  const model = getModel("pump-fc");
+  let system = buildSystem(model);
+  system = updateParam(model, { ...system, element: "pump" }, "flow", 1);
+  system = updateParam(model, { ...system, element: "pump" }, "head", 1);
+  const [first] = system.candidates.emachine!;
+  expect(first.designation).toMatch(/^IM-1\.1-/);
+  system = withCandidates({
+    ...system,
+    components: { ...system.components, emachine: first },
+  });
+  const old = first.designation.replace("IM-1.1-", "IM-1-");
+  saveSystem({
+    ...system,
+    id: "saved",
+    components: { emachine: { ...first, designation: old } },
+  });
+  expect(getSystem("saved").components.emachine).toEqual(first);
 });
