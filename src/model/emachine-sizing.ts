@@ -505,17 +505,20 @@ export function calculateEMachinePrice(
   );
 }
 
-// K14 = 0,975 for IC411 IP54/55,
+// The price is divided by K14: a smaller value is a more expensive motor.
+// K14 = 0,975 for IC411 IP54/55 (DFIM: 1),
 // K14 = 0,9 for IC411 IP21/23,
-// K14 = 1 for IC416 IP54/55,
-// K14 = 0,925 for IC416 IP21/23,
 // K14 = 0,85 for IC71W
+// IC416: 0,975 of the value for IC411, so 2,6 % more expensive. A. Matveev,
+// 2026-12-25: "Ic416 should not be cheaper for the same motor size as it
+// contains extra small motor driving a cooling fan". The ratio is the one the
+// DFIM model already used.
 
 function getK14(
   type: EMachineTypeAlias,
   cooling: EMachineCoolingType,
   protection: EMachineProtectionType,
-) {
+): number {
   switch (cooling) {
     case "IC411":
       switch (protection) {
@@ -527,17 +530,12 @@ function getK14(
           return 0.9;
       }
     case "IC416":
-      switch (protection) {
-        case "IP54/55":
-          // The DFIM model uses 0.975 for forced ventilation.
-          return type == "DFIM" ? 0.975 : 1;
-        case "IP21/23":
-          return 0.925;
-      }
+      return 0.975 * getK14(type, "IC411", protection);
     case "IC71W":
       return 0.85;
   }
 }
+
 function getTorqueOverload(type: EMachineTypeAlias) {
   switch (type) {
     case "SCIM":
