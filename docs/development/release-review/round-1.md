@@ -36,7 +36,8 @@ Check it yourself:
 
 **Question 1.** Is the new SYS-1 answer what you expect students to find?
 
-**Answer: yes** (2026-12-22), taken from A. Matveev's approval of the two rules behind it, #128 and #129.
+**Answer: yes** (2026-12-22), taken from A. Matveev's approval of the two rules
+behind it, #128 and #129.
 
 ## SYS-3. THD
 

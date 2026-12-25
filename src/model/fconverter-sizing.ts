@@ -56,12 +56,22 @@ export function findFcConverters(
   applicationType: ApplicationType,
   currentK: number | null,
   emachineType: EMachineTypeAlias | null = null,
+  // false: every converter of the type and voltage, whatever its current
+  checkCurrent = true,
 ): FConverterComponent[] {
   const deratedVoltage =
     systemVoltage / fconverter.voltageDerating / trafoRatio;
 
   // For DFIM, apply a power derating factor to allow smaller converters
   const converterPowerFraction = getConverterPowerFraction(emachineType);
+  const current = requiredConverterCurrent(
+    applicationType,
+    cableEfficiency100,
+    fconverter.overallCurrentDerating,
+    emachineWorkingCurrent,
+    currentK,
+    emachineType,
+  );
 
   return FConverterType.filter((type) => type == fconverter.type)
     .flatMap((type) =>
@@ -245,18 +255,12 @@ export function findFcConverters(
     )
     .filter((fc) => FConverterVoltageFiltering[fc.type](fc))
     .filter((fc) => {
-      const efficiencyK =
-        applicationType == "wind" ? 1 : cableEfficiency100 / 100;
-      const current =
-        (emachineWorkingCurrent /
-          fconverter.overallCurrentDerating /
-          efficiencyK) *
-        converterPowerFraction;
-
-      if (currentK) {
-        return fc.currentHO >= current * currentK;
+      if (!checkCurrent) {
+        return true;
       }
-
+      if (currentK) {
+        return fc.currentHO >= current;
+      }
       return (
         fc.currentLO >= current &&
         isWithinFloorConverterOversizingLimit(
@@ -267,6 +271,24 @@ export function findFcConverters(
         )
       );
     });
+}
+
+// the current the converter must carry: the motor current (for DFIM its slip
+// share), raised by the derating and the cable losses; with currentK, the
+// current at overload, which the converter's high-overload current must carry
+export function requiredConverterCurrent(
+  applicationType: ApplicationType,
+  cableEfficiency100: number,
+  overallCurrentDerating: number,
+  emachineWorkingCurrent: number,
+  currentK: number | null,
+  emachineType: EMachineTypeAlias | null,
+): number {
+  const efficiencyK = applicationType == "wind" ? 1 : cableEfficiency100 / 100;
+  const current =
+    (emachineWorkingCurrent / overallCurrentDerating / efficiencyK) *
+    getConverterPowerFraction(emachineType);
+  return currentK ? current * currentK : current;
 }
 
 function getK1(cooling: FcCoolingType) {
