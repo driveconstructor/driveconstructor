@@ -9,10 +9,10 @@ status, decisions, findings, and session log as the integration progresses.
 
 Special thanks to [@Skevig](https://github.com/Skevig) for his valuable
 contribution through
-[PR #78](https://github.com/driveconstructor/driveconstructor/pull/78). The
-DFIM functionality and its engineering model are based on the work developed
-and documented in his master's thesis. His research provided the foundation
-for this integration.
+[PR #78](https://github.com/driveconstructor/driveconstructor/pull/78). The DFIM
+functionality and its engineering model are based on the work developed and
+documented in his master's thesis. His research provided the foundation for this
+integration.
 
 ## Objective
 
