@@ -33,7 +33,8 @@ export function emachineDesignation(
       result.push("XXX");
   }
 
-  result.push(typeSpeedTorque.ratedPower.toFixed(0));
+  // as in the catalog: 1.1, not 1 (1.5 and 2.2 kW were both "2")
+  result.push(String(typeSpeedTorque.ratedPower));
   result.push(ratedVoltageY.type);
 
   result.push(ratedVoltageY.value.toFixed(0));
