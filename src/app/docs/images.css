@@ -922,7 +922,7 @@
   }
 
   /* the converters' icon designations: on a phone 30 % of the column is too
-     small to read the labels; as wide as most topologies above them */
+     small to read the labels; two thirds of the topologies above them */
   @media (max-width: 640px) {
     img[alt="doc-afe-dc2l-dfe"],
     img[alt="doc-afe-dc2l-dfe12"],
@@ -931,8 +931,8 @@
     img[alt="doc-afe-dc3l-afe"],
     img[alt="doc-sc-hb-simple2"],
     img[alt="doc-sc-hb-simple3"] {
-      width: 60%;
-      height: 60%;
+      width: 40%;
+      height: 40%;
     }
   }
 }
