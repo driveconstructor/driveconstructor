@@ -3,6 +3,10 @@ import { CandidatesType, ComponentsType } from "./component";
 import { ERatedPower } from "./emachine";
 import { findTypeSpeedTorque } from "./emachine-sizing";
 import { converterOptionsList } from "./fconverter";
+import {
+  findFcConverters,
+  requiredConverterCurrent,
+} from "./fconverter-sizing";
 import { FConverterVoltageTypes } from "./fconverter-types";
 import { FcVoltage, FcVoltageY, findFcVoltageY } from "./fconverter-voltage";
 import {
@@ -138,6 +142,7 @@ function explain(system: System): NoCandidateReasons {
           ? "Select a cable to size the converter."
           : (cableLossReason(system, mechanism) ??
             converterReason(
+              () => converterCurrent(system, mechanism),
               input.fconverter.type,
               components.emachine!.type,
               input.grid.voltage,
@@ -163,6 +168,7 @@ function explain(system: System): NoCandidateReasons {
 }
 
 function converterReason(
+  current: () => { needed: number; largest: number } | null,
   type: keyof typeof FConverterVoltageTypes,
   emachineType: keyof typeof converterOptionsList,
   gridVoltage: number,
@@ -208,7 +214,49 @@ function converterReason(
     return `${type} converters are for ${span(ranges.filter((v) => supported.includes(v.type)))}, and ${needs}.${noTrafo}`;
   }
 
-  return withAny(`No ${type} converter fits`, blockingOptions(), "converters");
+  const blocking = blockingOptions();
+  const amps = blocking.length == 0 ? current() : null;
+  if (amps != null && amps.needed > amps.largest) {
+    return `No ${type} converter carries the current: it must carry ${number(amps.needed)} A for this motor, and the largest one for ${volts(voltage)} carries ${number(amps.largest)} A. Choose another motor.${noTrafo}`;
+  }
+  return withAny(`No ${type} converter fits`, blocking, "converters");
+}
+
+// the current the converter must carry for the chosen motor and cable, and the
+// most that a converter of the chosen type and voltage carries
+function converterCurrent(
+  system: System,
+  mechanism: Mechanism,
+): { needed: number; largest: number } | null {
+  const { emachine, cable } = system.components;
+  const applicationType = getApplicationType(system.kind);
+  const all = findFcConverters(
+    system.input.grid.voltage,
+    cable!.efficiency100,
+    { ...system.input.fconverter, ratedPower: null, mounting: null },
+    emachine!.workingCurrent,
+    getTrafoRatio(system),
+    applicationType,
+    mechanism.currentK,
+    emachine!.type,
+    false,
+  );
+  if (all.length == 0) {
+    return null;
+  }
+  return {
+    needed: requiredConverterCurrent(
+      applicationType,
+      cable!.efficiency100,
+      system.input.fconverter.overallCurrentDerating,
+      emachine!.workingCurrent,
+      mechanism.currentK,
+      emachine!.type,
+    ),
+    largest: Math.max(
+      ...all.map((fc) => (mechanism.currentK ? fc.currentHO : fc.currentLO)),
+    ),
+  };
 }
 
 // the converter current is raised by the cable losses: when converters fit

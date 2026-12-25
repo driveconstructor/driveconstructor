@@ -68,3 +68,20 @@ test("a pump needs some flow and head", () => {
   expect(head.range!.min).toBeGreaterThan(0);
   expect(flow.range!.min).toBeGreaterThan(0);
 });
+
+test("says when the motor current is more than any converter carries", () => {
+  // C-2 at 100 % duty offers a 2000 kW motor at 1500 rpm; at 400 V no
+  // 2Q-2L-VSC-6p converter carries its current
+  const reasons = size("conveyor-gb-fc", [
+    ["conveyor", "ratedTorque", 50],
+    ["conveyor", "maximumSpeed", 150],
+    ["conveyor", "minimalSpeed", 75],
+    ["conveyor", "overloadAmplitude", 0],
+    ["gearbox", "stage1Ratio", 5],
+    ["grid", "voltage", 400],
+    ["emachine", "ratedPower", 2000],
+  ]);
+  expect(reasons.fconverter).toMatch(
+    /^No 2Q-2L-VSC-6p converter carries the current: it must carry [\d,]+ A for this motor, and the largest one for 400 V carries [\d,]+ A\. Choose another motor\.$/,
+  );
+});
