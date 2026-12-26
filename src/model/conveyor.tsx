@@ -105,7 +105,7 @@ export const ConveyorElement: SystemElement<Conveyor> = {
       type: "number",
       range: {
         min: 30,
-        max: 120,
+        max: 1200,
       },
       value: 60,
     },
