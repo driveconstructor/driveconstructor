@@ -88,8 +88,9 @@ describe("PR #78 integration", () => {
     expect(price("DFIM", "IE2", "IC416")).toBeGreaterThan(
       price("DFIM", "IE2", "IC411"),
     );
-    expect(price("SCIM", "IE2", "IC411")).toBeGreaterThan(
-      price("SCIM", "IE2", "IC416"),
+    // A. Matveev, 2026-12-25: IC416 has an extra motor for its fan
+    expect(price("SCIM", "IE2", "IC416")).toBeGreaterThan(
+      price("SCIM", "IE2", "IC411"),
     );
   });
 

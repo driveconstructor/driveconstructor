@@ -4,7 +4,13 @@ import { System, SystemElement, SystemParam } from "./system";
 export const StageType = ["worm", "helical", "planetary", "bevel"] as const;
 export type StageTypeAlias = (typeof StageType)[number];
 
-export const SecondaryStageType: StageTypeAlias[] = ["helical", "planetary"];
+// Stage 1 is next to the mechanism. A bevel stage is usually next to the motor,
+// after the helical one (textbook, Gearboxes, Fig. 8; A. Matveev, 2026-12-25).
+export const SecondaryStageType: StageTypeAlias[] = [
+  "helical",
+  "planetary",
+  "bevel",
+];
 
 export const NumberOfStages = [1, 2, 3] as const;
 
