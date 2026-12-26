@@ -44,3 +44,24 @@ saturation of magnetic cores in electric machines or maximum permissible current
 of the switches in the FC.
 
 Machine can thermally absorb long overloads, converter - only short ones.
+
+### Selecting the motor
+
+The motor must fit both limits:
+
+- _Overload capability_ - the highest torque of the motor must cover the highest
+  torque of the load. In _DriveConstructor_ an induction machine gives 2.4 times
+  its rated torque, PM and synchronous reluctance machines - 1.5 times.
+- _Heating_ - the losses in the windings follow the square of the torque. When
+  overloads repeat every few minutes, the temperature of the motor follows the
+  average losses, so the rated torque of the motor must cover the
+  root-mean-square (RMS) torque of one cycle:
+
+$$T_{RMS}=T\sqrt{\frac{(1+a)^2*t_{on}+t_c-t_{on}}{t_c}}$$,
+
+where $$T$$ is the torque of the load without overload, $$a$$ is the overload
+(0.5 for 50%), $$t_{on}$$ is the duration of the overload and $$t_c$$ is the
+time before it repeats.
+
+For example, an overload of 50% for 1 min every 2 min gives $$T_{RMS}=1.27*T$$,
+and the same overload every 10 min only $$1.06*T$$.

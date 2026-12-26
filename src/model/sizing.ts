@@ -20,7 +20,7 @@ import { findFcConverters } from "./fconverter-sizing";
 import { GearboxComponent, GearboxComponentModel } from "./gearbox-component";
 import { findGearbox } from "./gearbox-sizing";
 import { Grid } from "./grid";
-import { getCurrentK } from "./mechanism-params";
+import { getCurrentK, overloadHeating } from "./mechanism-params";
 import { PumpFc, PumpFcTr, PumpGbFc, PumpGbFcTr } from "./pump-system";
 import { updateSystem } from "./store";
 import { System } from "./system";
@@ -42,6 +42,9 @@ export type Mechanism = {
   torqueOverload: number | null;
   ratedMinimalSpeed: number | null;
   currentK: number | null;
+  // how much more the motor heats up because of repeated overloads, as a
+  // factor on the torque (1 if not given)
+  overloadHeating?: number;
   // the largest rated torque offered: a motor is not oversized more than
   // 1 / 0.6 (set by forMotor; otherwise ratedTorque / 0.6)
   maximumRatedTorque?: number;
@@ -158,21 +161,26 @@ function createWinchOrConveyor(
     ratedMinimalSpeed: cooling == "IC411" ? input.minimalSpeed : null,
     torqueOverload: input.torqueOverload * 1000,
     currentK,
+    overloadHeating: overloadHeating(input),
   };
 }
 
 // The mechanism carries the load torque: the gearbox is sized for it. The
-// motor must be rated for that torque divided by its derating (altitude and
-// ambient temperature), which can be above or below 100 %. The limit on
+// motor must be rated for that torque, with the heating of repeated overloads,
+// divided by its derating (altitude and ambient temperature), which can be
+// above or below 100 %. The peak of the overload is checked apart, against the
+// overload capability of the motor (findEmCandidates). The limit on
 // oversizing stays with the larger of the two, so a derating above 100 %
 // (below 40 °C) does not leave out motors that are larger for another
 // reason (starting torque, low speed, a medium-voltage motor).
 export function forMotor(mechanism: Mechanism, emachine: EMachine): Mechanism {
-  const ratedTorque = mechanism.ratedTorque / emachine.overallTorqueDerating;
+  const heatingTorque =
+    mechanism.ratedTorque * (mechanism.overloadHeating ?? 1);
+  const ratedTorque = heatingTorque / emachine.overallTorqueDerating;
   return {
     ...mechanism,
     ratedTorque,
-    maximumRatedTorque: Math.max(mechanism.ratedTorque, ratedTorque) / 0.6,
+    maximumRatedTorque: Math.max(heatingTorque, ratedTorque) / 0.6,
   };
 }
 

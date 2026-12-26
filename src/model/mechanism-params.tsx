@@ -61,6 +61,25 @@ export function dutyCorrection(mechanism: Winch | Conveyor) {
   );
 }
 
+// The heating of the motor by a repeated overload, as a factor on the load
+// torque: the losses follow the square of the torque, and an overload (up to
+// 2 min) is short for the thermal constant of a motor (tens of minutes; about
+// 10 min for the smallest), so the RMS torque of the cycle counts. A. Matveev, 2026-12-26: "Both motor overload capability
+// and thermal capabilities should fit."
+export function overloadHeating(
+  mechanism: Pick<
+    Conveyor,
+    "overloadAmplitude" | "overloadDuration" | "overloadCyclePeriod"
+  >,
+): number {
+  const share = Math.min(
+    1,
+    mechanism.overloadDuration / mechanism.overloadCyclePeriod,
+  );
+  const overload = 1 + mechanism.overloadAmplitude / 100;
+  return Math.sqrt(share * overload ** 2 + 1 - share);
+}
+
 export function getCurrentK(mechanism: Winch | Conveyor) {
   if (mechanism.overloadAmplitude > 50) {
     if (
