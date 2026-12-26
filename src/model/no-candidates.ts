@@ -94,14 +94,16 @@ function explain(system: System): NoCandidateReasons {
         maximumRatedTorque: Infinity,
       }).length == 0
     ) {
-      // the load power, to tell a load above the largest motor (a load below
-      // the smallest one gets the smallest motor)
+      // the required power, to tell a load above the largest motor (a load
+      // below the smallest one gets the smallest motor)
       const power = (mechanism.ratedTorque * mechanism.ratedSpeed) / 9550;
       const largest = ERatedPower[ERatedPower.length - 1];
+      // repeated overloads need more than the load the user entered
+      const heated = (mechanism.overloadHeating ?? 1) > 1;
       reasons.emachine =
-        `No motor rating for ${torque(mechanism.ratedTorque)} at ${rpm(mechanism.ratedSpeed)}` +
+        `No motor rating for ${torque(mechanism.ratedTorque)}${heated ? " (including the heating of the overloads)" : ""} at ${rpm(mechanism.ratedSpeed)}` +
         (power > largest
-          ? `: the load (${kW(power)}) is above the largest motor, ${number(largest)} kW.`
+          ? `: the ${heated ? "required power" : "load"} (${kW(power)}) is above the largest motor, ${number(largest)} kW.`
           : ".");
     } else if (onlyDfimWithOtherProtection(system)) {
       reasons.emachine =
