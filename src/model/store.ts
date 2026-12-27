@@ -259,6 +259,15 @@ export function buildSystem(
   model: SystemModel,
   override?: OverrideFunction,
 ): System {
+  return withCandidates(buildUnsized(model, override));
+}
+
+// a new draft system before sizing: set its inputs with setParam, then size it
+// once with withCandidates
+export function buildUnsized(
+  model: SystemModel,
+  override?: OverrideFunction,
+): System {
   const baseModel = getModel(model.kind);
   const kind = baseModel.kind;
   const input = updateSystemInput(
@@ -281,13 +290,26 @@ export function buildSystem(
     customizedModel,
     withinRanges(customizedModel, reconciled.input),
   );
-  return withCandidates({
+  return {
     ...reconciled,
     input: inputWithCalculatedParams,
-  } as System);
+  } as System;
 }
 
+// sets one input of the current element (system.element) and sizes the system
 export function updateParam(
+  model: SystemModel,
+  system: System,
+  paramName: string,
+  value: any,
+): System {
+  return withCandidates(setParam(model, system, paramName, value));
+}
+
+// sets one input like updateParam, but does not size the system. Sizing takes
+// most of the time, so to set several inputs, size once after the last one
+// with withCandidates.
+export function setParam(
   model: SystemModel,
   system: System,
   paramName: string,
@@ -317,18 +339,16 @@ export function updateParam(
     customizeModel(baseModel, reconciled),
     reconciled.input,
   );
-  const withCalculatedParams = {
+
+  // the earlier results do not belong to the new input
+  return {
     ...reconciled,
     input,
-  } as any;
-
-  const withoutComponents = {
-    ...withCalculatedParams,
     candidates: {},
     components: {},
-  };
-
-  return withCandidates(withoutComponents);
+    params: null,
+    problems: undefined,
+  } as System;
 }
 
 export function createNamedSystem(oldId: string, name: string): System {
