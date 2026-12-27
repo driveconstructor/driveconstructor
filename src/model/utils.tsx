@@ -3,6 +3,11 @@ export type Range = {
   max: number;
 };
 
+// a parameter without a range accepts any number
+export function isOutOfRange(value: number, range?: Range | null): boolean {
+  return range != null && (value < range.min || value > range.max);
+}
+
 export function splitRange(value: string): Range {
   const a = value.split("-");
   if (a.length != 2) {

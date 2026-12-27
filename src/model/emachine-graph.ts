@@ -14,44 +14,39 @@ function getSpeedPoints(emachine: EMachineComponent) {
   return result.filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b);
 }
 
+// The torque (Nm) a machine gives at a speed (rpm) of its own shaft:
+// continuously, and for a short overload. Above the rated speed the power is
+// constant. A self-ventilated (IC411) machine gives less continuously below
+// half the rated speed, down to 50 % at standstill.
+export function emachineTorque(
+  emachine: Pick<
+    EMachineComponent,
+    "cooling" | "ratedSpeed" | "ratedTorque" | "torqueOverload"
+  >,
+  speed: number,
+): { torque: number; torqueOverload: number } {
+  const { cooling, ratedSpeed, ratedTorque } = emachine;
+  const available =
+    speed > ratedSpeed ? (ratedTorque * ratedSpeed) / speed : ratedTorque;
+  const poorlyCooled = cooling === "IC411" && speed < ratedSpeed / 2;
+
+  return {
+    torque: poorlyCooled ? ratedTorque * (0.5 + speed / ratedSpeed) : available,
+    torqueOverload: available * emachine.torqueOverload,
+  };
+}
+
+// the machine's curve on the slow side of a gearbox (ratio 1: no gearbox)
 export function emachineGraphData(
   gearRatio: number,
   emachine: EMachineComponent,
 ) {
-  const speedPoints = getSpeedPoints(emachine).map((s) => s / gearRatio);
-
-  return speedPoints.map((speed) => {
-    const ratedTorque = emachine.ratedTorque * gearRatio;
-    const ratedSpeed = emachine.ratedSpeed / gearRatio;
-
-    const torqueWhenSpeedZero = ratedTorque * 0.5;
-    const result = {
-      torque: [],
-      torqueOverload: [],
-    };
-    let torque;
-    let torqueOverload;
-
-    if (speed <= ratedSpeed / 2) {
-      if (emachine.cooling !== "IC411") {
-        torque = ratedTorque;
-      } else {
-        torque = (ratedTorque * speed) / ratedSpeed + torqueWhenSpeedZero;
-      }
-      torqueOverload = ratedTorque * emachine.torqueOverload;
-    } else if (speed >= ratedSpeed) {
-      torque = (ratedSpeed * ratedTorque) / speed;
-      torqueOverload =
-        (ratedSpeed * ratedTorque * emachine.torqueOverload) / speed;
-    } else {
-      torque = ratedTorque;
-      torqueOverload = ratedTorque * emachine.torqueOverload;
-    }
-
+  return getSpeedPoints(emachine).map((speed) => {
+    const { torque, torqueOverload } = emachineTorque(emachine, speed);
     return {
-      speed,
-      torque,
-      torqueOverload,
+      speed: speed / gearRatio,
+      torque: torque * gearRatio,
+      torqueOverload: torqueOverload * gearRatio,
     };
   });
 }
