@@ -536,7 +536,8 @@ function getK14(
   }
 }
 
-function getTorqueOverload(type: EMachineTypeAlias) {
+// the torque a machine gives for a short time, as a multiple of its rated torque
+export function getTorqueOverload(type: EMachineTypeAlias) {
   switch (type) {
     case "SCIM":
     case "DFIM":

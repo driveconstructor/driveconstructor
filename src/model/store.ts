@@ -6,6 +6,7 @@ import {
   SystemModel,
   SystemParam,
 } from "./system";
+import { isOutOfRange } from "./utils";
 
 const prefix = "dc-v1.system.";
 const draft_prefix = "draft_";
@@ -160,13 +161,11 @@ function withinRanges(model: SystemModel, input: any): any {
       Object.fromEntries(
         Object.entries(values).map(([k, value]) => {
           const param = model.input[e]?.params[k];
-          const range = param?.range;
           const outOfRange =
             param?.type == "number" &&
             param.options == null &&
-            range != null &&
             typeof value == "number" &&
-            (value < range.min || value > range.max);
+            isOutOfRange(value, param.range);
           return [k, outOfRange ? param.value : value];
         }),
       ),
