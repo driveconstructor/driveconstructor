@@ -12,6 +12,10 @@ const nextConfig = {
   trailingSlash: true,
   basePath: "",
   distDir: "out",
+  // Do not let `next dev` create AGENTS.md: CLAUDE.md is written by hand, and
+  // Dependabot reports security updates.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   env: {
     build_at: process.env.DC_BUILD_AT,
   },
